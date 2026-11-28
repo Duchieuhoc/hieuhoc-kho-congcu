@@ -1,14 +1,8 @@
-GÓI: CAPNHAT_KHO__36d  (OB kiểm → thầy PUSH GitHub) — THAY gói 36a (nay đủ B18–B21)
-Mốc: [36d] · 2026-11-24 · Hóa THCS · ADDITIVE
-
-FILE — LOẠI — GHI CHÚ
-  hinh_hoa_ch06.py            THAY  Bản đủ 10 hàm (4 họ sơ đồ: bình khí · ống nghiệm · sơ đồ CN · cột lọc).
-  BAN_TRICH_HAM_HOA9_CH06.md  THAY  Regen — 10 hàm.
-  00_MUC_LUC_HAM.md           THAY  Regen — 188 hàm Python.
-  00_KHO_VERSION.txt          THAY  +mốc [36d] (gộp 36a..36c).
-  00_CAPNHAT_KHO__36d.md      MỚI   Ghi chú cập nhật.
-  kiemtra_hinh_hoa_ch06.py    MỚI   OB chạy kiểm trước push (render 11/11 + PHANH). KHÔNG push.
-  00_DANH_MUC.txt             —     File này.
-
-Push đè GitHub: hinh_hoa_ch06.py · BAN_TRICH_HAM_HOA9_CH06.md · 00_MUC_LUC_HAM.md · 00_KHO_VERSION.txt.
-Đặt "Mốc kho yêu cầu" Hóa 9 = [36d] / 2026-11-24.
+GÓI: CAPNHAT_KHO__39a  → thầy PUSH GitHub (repo hieuhoc-kho-congcu), Commit changes.
+| File | Trạng thái | Ghi chú |
+|---|---|---|
+| hinh_hoa_ch09.py | MỚI | module hình chương IX Hóa 9 — 6 hàm sơ đồ (ADDITIVE, nối 38a) |
+| kiemtra_hinh_hoa_ch09.py | MỚI | self-test (PASS 6/6) |
+| 00_KHO_VERSION.txt | CẬP NHẬT | +dòng [39a] ở đầu |
+⚠️ PUSH gói này TRƯỚC khi AI Soạn chạy B29–B32 (cần bụng kho ≥39a để có hinh_hoa_ch09).
+KHÔNG đụng hieuhoc_template.js / hinh_core.py / module chương khác (36d/37a/38a).
