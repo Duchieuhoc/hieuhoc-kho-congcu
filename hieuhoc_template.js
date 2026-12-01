@@ -1,4 +1,4 @@
-// HIEUHOC_TEMPLATE — CHÍNH THỨC | VERSION: v10.59 (2026-12-01) [40h]: kiHieuNguyenTu — kí hiệu nguyên tố IN ĐỨNG (m:sty p, như SGK) + ô số khối/số hiệu bỏ trống dùng U+200B (Word không vẽ ô giữ chỗ). Chữ ký 0 đổi → KHÔNG regen API (chỉ tem). Lộ khi OB QC HOA10_CH01_B02 (142 kí hiệu nghiêng). ADDITIVE — chỉ đổi hiển thị hàm 40g. | VERSION: v10.58 (2026-12-01) [40g]: +kiHieuNguyenTu(kiHieu, soKhoi, soHieu) — kí hiệu nguyên tử ᴬ_Z X (OMML m:sPre), ADDITIVE, không đổi hàm cũ. Trước: v10.57 [33zu] (2026-11-24): VÁ 2 LỚP LỖI WORD-ONLY CONTENT-LOSS IM LẶNG (bài học OB QC DS7_CH07_B24). (1) run() CHẶN text là MẢNG (trước: TextRun nuốt mảng → <w:t xml:space="default"/> RỖNG, mất chữ; vd mucTieu({kienThuc:[...]})). (2) kiemMay +2 cửa: bắt run RỖNG <w:t xml:space="default"/> (nội dung bị nuốt) + bắt tag KHÔNG-namespace trong document.xml (rác serialize kiểu <rootKey> do đẩy MẢNG Paragraph vào children không spread — _quetXmlRac chỉ bắt <0/> đầu phi-chữ). ADDITIVE — chữ ký hàm KHÔNG đổi → KHÔNG cần regen API; bài cũ 0 ảnh hưởng (clean B24 rebuild kiemMay=[]). | 
+// HIEUHOC_TEMPLATE — CHÍNH THỨC | VERSION: v10.60 (2026-12-01) [40i]: (1) _RE_TOAN +⇌ ⇄ ↘ ↙ (U+21CC U+21C4 U+2198 U+2199) → Cambria Math (Times New Roman thiếu glyph). (2) _lotNhanTrung KHÔNG lột khi lột xong câu rỗng — phương án trắc nghiệm là kí hiệu nguyên tố "B." (boron) / "C." (carbon) bị xoá thành rỗng. Lộ khi OB QC HOA10_CH02_B07/B08/B09. ADDITIVE — chữ ký 0 đổi. | VERSION: v10.59 (2026-12-01) [40h]: kiHieuNguyenTu — kí hiệu nguyên tố IN ĐỨNG (m:sty p, như SGK) + ô số khối/số hiệu bỏ trống dùng U+200B (Word không vẽ ô giữ chỗ). Chữ ký 0 đổi → KHÔNG regen API (chỉ tem). Lộ khi OB QC HOA10_CH01_B02 (142 kí hiệu nghiêng). ADDITIVE — chỉ đổi hiển thị hàm 40g. | VERSION: v10.58 (2026-12-01) [40g]: +kiHieuNguyenTu(kiHieu, soKhoi, soHieu) — kí hiệu nguyên tử ᴬ_Z X (OMML m:sPre), ADDITIVE, không đổi hàm cũ. Trước: v10.57 [33zu] (2026-11-24): VÁ 2 LỚP LỖI WORD-ONLY CONTENT-LOSS IM LẶNG (bài học OB QC DS7_CH07_B24). (1) run() CHẶN text là MẢNG (trước: TextRun nuốt mảng → <w:t xml:space="default"/> RỖNG, mất chữ; vd mucTieu({kienThuc:[...]})). (2) kiemMay +2 cửa: bắt run RỖNG <w:t xml:space="default"/> (nội dung bị nuốt) + bắt tag KHÔNG-namespace trong document.xml (rác serialize kiểu <rootKey> do đẩy MẢNG Paragraph vào children không spread — _quetXmlRac chỉ bắt <0/> đầu phi-chữ). ADDITIVE — chữ ký hàm KHÔNG đổi → KHÔNG cần regen API; bài cũ 0 ảnh hưởng (clean B24 rebuild kiemMay=[]). | 
 // File DUY NHẤT. Scripts require("./hieuhoc_template.js").
 /**
  * ═══════════════════════════════════════════════════════════════
@@ -421,6 +421,8 @@ function _kiemTrinhBay(xml) {
     let found = false;
     for (const seg of pText.split("\t")) {
       const nhanDoi = seg.match(/([a-h])\)\s*\1\)|([A-H])\.\s*\2\./);
+      // [40i] Cả cột CHỈ là "B. B." / "C. C." ⇒ phương án là kí hiệu nguyên tố (boron, carbon…), không phải nhãn gõ lặp.
+      if (nhanDoi && nhanDoi[2] && /^\s*([A-H])\.\s*\1\.\s*$/.test(seg)) continue;
       if (nhanDoi) { loi.push(`Nhãn nhân đôi "${nhanDoi[0]}" — template tự đánh nhãn, không gõ thêm.`); found = true; break; }
     }
     if (found) break;
@@ -587,7 +589,7 @@ const FONT_TOAN = "Cambria Math";
 // [31c] +\u2200 (U+2200) +\u2203 (U+2203) \u2014 l\u01B0\u1EE3ng t\u1EEB logic THPT (b\u00E0i M\u1EC7nh \u0111\u1EC1 DS10_CH01). Ph\u00E1t hi\u1EC7n QC pilot B01:
 //       \u2200\u2203 tr\u01B0\u1EDBc \u0111\u00E2y l\u1ECDt sang TNR (thi\u1EBFu glyph \u2192 tofu/fallback), kh\u00E1c c\u1EE5m logic \u2208\u2209\u21D2\u21D4\u211D\u2115 \u0111\u00E3 ph\u1EE7.
 // [31m] +Hy L\u1EA1p th\u01B0\u1EDDng \u03B1-\u03C9 (U+03B1\u201303C9, g\u1ED3m \u03B1 \u03C0 \u03B2 \u03B3 \u03B4 \u03B8 \u03C6\u2026) & hoa \u0391-\u03A9 (U+0391\u201303A9, g\u1ED3m \u0394 \u03A3 \u03A0 \u03A6 \u03A9) +\u00B0 (U+00B0) +\u2032 (U+2032, d\u1EF1 ph\u00F2ng f\u2032 ch\u01B0\u01A1ng \u0111\u1EA1o h\u00E0m) \u2014 k\u00FD hi\u1EC7u L\u01AF\u1EE2NG GI\u00C1C THPT loose-text (b\u00E0i DS11_CH01 pilot). Ph\u00E1t hi\u1EC7n QC pilot B01 l\u01B0\u1EE3ng gi\u00E1c: \u03B1/\u03C0/\u00B0 \u1EDF v\u0103n b\u1EA3n TH\u01AF\u1EDCNG r\u01A1i TNR \u2192 tofu/fallback (c\u00F9ng c\u01A1 ch\u1EBF l\u1ED7i B01). \u03C0/\u221E/\u00B0 B\u00CAN TRONG OMML \u0111\u00E3 an to\u00E0n; nay loose-text c\u0169ng font-proof. Additive, ch\u1EEF k\u00FD h\u00E0m KH\u00D4NG \u0111\u1ED5i \u2192 KH\u00D4NG regen BAN_TRICH/API.
-const _RE_TOAN = /[\u2200\u2203\u2208\u2209\u2115\u2124\u211A\u211D\u2205\u2282\u2283\u2284\u2286\u2288\u2216\u222A\u2229\u21D2\u21D4\u2264\u2265\u2260\u2248\u00D7\u00F7\u22C5\u2211\u220F\u221A\u221E\u2208\u22EE\u0391-\u03A9\u03B1-\u03C9\u2192\u00B0\u2032\u223D]/;  // [33zq] +\u223D (SIMILAR TO = ky hieu DONG DANG, vd \u2206ABC\u223D\u2206A'B'C') -> Cambria Math (font-proof; Times New Roman THIEU glyph U+223D = tofu). Lo B34 - bai dong dang dau tien (46 lan \u223D). [32o] +\u2248 (\u2248 ALMOST EQUAL \u2248 x\u1EA5p x\u1EC9) \u2192 Cambria Math (font-proof; lo\u1EDBi th\u1ED1ng k\u00EA s\u2248..., \u03B4\u2248... loose-text). [32j] +\u22C5 (DOT OPERATOR \cdot); C\u1EA4M \u00B7 (\u00B7) v\u1EABn b\u1ECB c\u1EEDa xuatFile ch\u1EB7n l\u00E0m d\u1EA5u nh\u00E2n
+const _RE_TOAN = /[\u2200\u2203\u2208\u2209\u2115\u2124\u211A\u211D\u2205\u2282\u2283\u2284\u2286\u2288\u2216\u222A\u2229\u21D2\u21D4\u2264\u2265\u2260\u2248\u00D7\u00F7\u22C5\u2211\u220F\u221A\u221E\u2208\u22EE\u0391-\u03A9\u03B1-\u03C9\u2192\u00B0\u2032\u223D\u21CC\u21C4\u2198\u2199]/;  // [33zq] +\u223D (SIMILAR TO = ky hieu DONG DANG, vd \u2206ABC\u223D\u2206A'B'C') -> Cambria Math (font-proof; Times New Roman THIEU glyph U+223D = tofu). Lo B34 - bai dong dang dau tien (46 lan \u223D). [32o] +\u2248 (\u2248 ALMOST EQUAL \u2248 x\u1EA5p x\u1EC9) \u2192 Cambria Math (font-proof; lo\u1EDBi th\u1ED1ng k\u00EA s\u2248..., \u03B4\u2248... loose-text). [32j] +\u22C5 (DOT OPERATOR \cdot); C\u1EA4M \u00B7 (\u00B7) v\u1EABn b\u1ECB c\u1EEDa xuatFile ch\u1EB7n l\u00E0m d\u1EA5u nh\u00E2n
 const C_BLACK = "000000";
 const C_RED = "C00000";
 const C_RED_ANSWER = "DC2626";
@@ -1266,6 +1268,8 @@ function _lotNhanTrung(item, mau, ten) {
   const lot = (s) => {
     if (typeof s !== "string") return s;
     const sach = s.replace(mau, "");
+    // [40i] Lột xong mà RỖNG ⇒ "B." / "C." là NỘI DUNG (kí hiệu boron, carbon…), không phải nhãn gõ tay.
+    if (sach !== s && sach.trim() === "") return s;
     if (sach !== s) {
       console.warn(
         `[${ten}] Đã tự bỏ nhãn gõ tay ở đầu câu: "${s.slice(0, 28)}…" — ` +

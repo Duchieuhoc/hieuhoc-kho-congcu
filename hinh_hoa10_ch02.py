@@ -399,8 +399,10 @@ def luoi_o_vi_tri(so_hang, so_cot, o, nhan_hang=None, nhan_cot=None, canh=0.8,
         b += f"\\node[font=\\bfseries] at ({(c-0.5)*a:.2f},{-(h-1.5)*a:.2f}) {{{tt}}};"
     for i, t in enumerate(nhan_hang or []):
         b += f"\\node[font=\\small\\bfseries] at (-0.3,{-(i-0.5)*a:.2f}) {{{t}}};"
+    # [40i] nhãn cột dài (VIIA…) với ô hẹp → cỡ chữ nhỏ hơn, khỏi dính nhau
+    co_cot = '\\small' if max((len(str(t)) for t in (nhan_cot or [''])), default=0) * 0.2 < a else '\\scriptsize'
     for i, t in enumerate(nhan_cot or []):
-        b += f"\\node[font=\\small\\bfseries] at ({(i+0.5)*a:.2f},{a+0.25:.2f}) {{{t}}};"
+        b += f"\\node[font={co_cot}\\bfseries] at ({(i+0.5)*a:.2f},{a+0.25:.2f}) {{{t}}};"
     return _HC.render_tikz_doc(_doc(b), out, tra_bytes)
 
 
@@ -494,21 +496,25 @@ def ban_kinh_nguyen_tu(du_lieu, mui_ten=True, canh=1.25, out='hoa10_banKinh', tr
     pmax = max(v[2] for v in du_lieu.values())
     a = canh
     b = ""
+    # [40i] nhãn _Z X đặt PHÍA TRÊN mọi hình tròn (trước: in trong tròn → tràn viền ở tròn nhỏ B, C, N, O, F…);
+    #       giãn hàng 1,2a → 1,45a cho đủ chỗ nhãn trên + số pm dưới.
+    g = 1.45 * a
+    rmax = 0.38 * a
     for (ck, nh), (Z, k, pm) in du_lieu.items():
         x = (nhs.index(nh) + 0.5) * a
-        y = -(cks.index(ck)) * 1.2 * a
+        y = -(cks.index(ck)) * g
         r = max(0.16 * a, 0.38 * a * pm / pmax)
         mau = 'pk' if _loai(Z) == 'pk' else 'kl'
         b += f"\\shade[ball color={mau}] ({x:.3f},{y:.3f}) circle ({r:.3f});"
-        b += f"\\node[font=\\scriptsize] at ({x:.3f},{y:.3f}) {{$_{{{Z}}}\\mathrm{{{k}}}$}};"
-        b += f"\\node[font=\\scriptsize] at ({x:.3f},{y-0.47*a:.3f}) {{{pm}}};"
+        b += f"\\node[font=\\scriptsize,anchor=south,inner sep=1pt] at ({x:.3f},{y+r+0.02:.3f}) {{$_{{{Z}}}\\mathrm{{{k}}}$}};"
+        b += f"\\node[font=\\scriptsize] at ({x:.3f},{y-rmax-0.2:.3f}) {{{pm}}};"
     for i, nh in enumerate(nhs):
-        b += f"\\node[font=\\small\\bfseries] at ({(i+0.5)*a:.3f},{0.62*a:.3f}) {{{_LA_MA[nh-1]}A}};"
+        b += f"\\node[font=\\small\\bfseries] at ({(i+0.5)*a:.3f},{rmax+0.62:.3f}) {{{_LA_MA[nh-1]}A}};"
     for j, ck in enumerate(cks):
-        b += f"\\node[font=\\small\\bfseries] at (-0.25,{-j*1.2*a:.3f}) {{{ck}}};"
+        b += f"\\node[font=\\small\\bfseries] at (-0.25,{-j*g:.3f}) {{{ck}}};"
     cg = {}
     if mui_ten:
-        h = (len(cks) - 1) * 1.2 * a
+        h = (len(cks) - 1) * g
         b += f"\\draw[-{{Stealth[length=7pt]}},line width=2pt,black!60] (-0.75,0.2) -- (-0.75,{-h-0.2:.3f});"
         b += _callout(-1.15, -h / 2, 1)
         w = len(nhs) * a
@@ -526,7 +532,7 @@ ban_kinh_nguyen_tu.CHU_GIAI = {1: 'Chiều tăng của bán kính nguyên tử',
 # ═══════════════════════════════════════════════════════════════════
 # 6. ong_nghiem_truoc_sau
 # ═══════════════════════════════════════════════════════════════════
-_MAU_DD = {'khong_mau': 'white', 'vang': 'yellow!60', 'vang_nhat': 'yellow!30', 'vang_nau': 'orange!55!brown',
+_MAU_DD = {'khong_mau': 'cyan!5', 'vang': 'yellow!60', 'vang_nhat': 'yellow!30', 'vang_nau': 'brown!55!orange',
            'nau': 'brown!70', 'nau_do': 'red!55!brown', 'do_cam': 'orange!80!red', 'da_cam': 'orange!75',
            'xanh_tim': 'blue!55!violet', 'tim': 'violet!60', 'xanh_lam': 'blue!45', 'xanh_luc': 'green!45',
            'luc_nhat': 'green!20!yellow!30', 'hong': 'magenta!35', 'do': 'red!60', 'trang_duc': 'black!8'}
@@ -534,6 +540,8 @@ _MAU_DD = {'khong_mau': 'white', 'vang': 'yellow!60', 'vang_nhat': 'yellow!30', 
 
 def _ong(cx, mau, ket_tua=None):
     b = f"\\fill[{mau}] ({cx-0.32:.2f},1.6) -- ({cx-0.32:.2f},0.32) arc (180:360:0.32) -- ({cx+0.32:.2f},1.6) -- cycle;"
+    # [40i] vạch mặt thoáng: dung dịch KHÔNG MÀU vẫn thấy mực chất lỏng (trước: ống trông rỗng)
+    b += f"\\draw[black!45,line width=0.6pt] ({cx-0.32:.2f},1.6) -- ({cx+0.32:.2f},1.6);"
     if ket_tua:
         b += f"\\fill[{ket_tua}] ({cx-0.32:.2f},0.32) arc (180:360:0.32) -- cycle;"
     b += f"\\draw[thuytinh,line width=1.1pt] ({cx-0.32:.2f},3.0) -- ({cx-0.32:.2f},0.32) arc (180:360:0.32) -- ({cx+0.32:.2f},3.0);"
