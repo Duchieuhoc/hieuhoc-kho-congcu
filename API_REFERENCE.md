@@ -1,5 +1,5 @@
-# API_REFERENCE.md — Tham chiếu nhanh `hieuhoc_template.js` (v10.58)
-> **Tự sinh** bởi `sinh_apiref.js` từ template v10.58 (2026-12-01) — KHÔNG sửa tay (sửa sẽ mất khi regen). Cập nhật: chạy lại `node sinh_apiref.js hieuhoc_template.js > API_REFERENCE.md`.
+# API_REFERENCE.md — Tham chiếu nhanh `hieuhoc_template.js` (v10.59)
+> **Tự sinh** bởi `sinh_apiref.js` từ template v10.59 (2026-12-01) — KHÔNG sửa tay (sửa sẽ mất khi regen). Cập nhật: chạy lại `node sinh_apiref.js hieuhoc_template.js > API_REFERENCE.md`.
 > Bản rút gọn thay template đầy đủ trong Project (tiết kiệm token). AI Soạn GỌI HÀM theo chữ ký dưới; không tự viết OOXML.
 
 ### `tieuDeKhoiTracNghiem()`
@@ -120,7 +120,7 @@ A10 [33x] — LÔGARIT — toán tử log/ln ĐỨNG (OMML m:func > m:fName, gi�
 ### `chiSoDuoi(coSo, chiSo)`
 ### `kyHieuToHop(ten, duoi, tren)`
 ### `kiHieuNguyenTu(kiHieu, soKhoi, soHieu)`
-[40g] KÍ HIỆU NGUYÊN TỬ (Hóa) — số khối A TRÊN-TRÁI, số hiệu Z DƯỚI-TRÁI kí hiệu X (OMML m:sPre, như Word "Left subscript-superscript"). Chèn thẳng vào children của Paragraph; lồng được trong phanSo/luyThua/ngoac. kiHieu: "Cl", "H", "U"… · soKhoi: A ("" nếu chỉ ghi Z) · soHieu: Z ("" nếu chỉ ghi A, vd ¹²C). Điện tích ion ghi ngoài bằng luyThua. Ví dụ: para([run("Đồng vị "), kiHieuNguyenTu("Cl", 35, 17), run(" và "), kiHieuNguyenTu("Cl", 37, 17)]). KHÔNG gõ tay ³⁵₁₇Cl bằng kí tự Unicode.
+[40g] KÍ HIỆU NGUYÊN TỬ (Hóa) — số khối A TRÊN-TRÁI, số hiệu Z DƯỚI-TRÁI kí hiệu X (OMML m:sPre, như Word "Left subscript-superscript"). Chèn thẳng vào children của Paragraph; lồng được trong phanSo/luyThua/ngoac. kiHieu: "Cl", "H", "U"… · soKhoi: A ("" nếu chỉ ghi Z) · soHieu: Z ("" nếu chỉ ghi A, vd ¹²C). Điện tích ion ghi ngoài bằng luyThua. Ví dụ: para([run("Đồng vị "), kiHieuNguyenTu("Cl", 35, 17), run(" và "), kiHieuNguyenTu("Cl", 37, 17)]). KHÔNG gõ tay ³⁵₁₇Cl bằng kí tự Unicode. [40h] Kí hiệu nguyên tố in ĐỨNG như SGK; ô bỏ trống ("") không hiện ô giữ chỗ.
 ### `triTuyetDoi(bieuThuc)`
 ### `xacSuatDK(A, B)`
 ### `kyHieuGoc(tenGoc)`
@@ -156,4 +156,4 @@ Bản tiện dụng — trả 1 Paragraph căn giữa chứa khối tuyển nghi
 `TNR` · `C_BLACK` · `C_RED` · `C_RED_ANSWER` · `C_GRAY` · `C_WHITE` · `SZ_CONTENT` · `SZ_TITLE_BAI` · `SZ_SMALL` · `SZ_MISTAKE` · `TOTAL_W` · `THO_RONG` · `THO_VUA` · `THO_HEP` · `PAGE_SIZE` · `PAGE_MARGIN` · `xuatFile` · `ICON_LIBRARY`
 
 ---
-*Tự sinh: 89 hàm + 18 hằng/tham chiếu · template v10.58 (2026-12-01) · sinh_apiref.js.*
+*Tự sinh: 89 hàm + 18 hằng/tham chiếu · template v10.59 (2026-12-01) · sinh_apiref.js.*

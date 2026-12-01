@@ -175,9 +175,20 @@ def pho_khoi_luong(vach, x_min=None, x_max=None, buoc_x=None, rong=7.5, cao=4.2,
        (< 5%) tự kéo đường dẫn lên trên cho khỏi đè trục.
        Trục hoành mặc định CO GỌN quanh vùng vạch: x_min = A_min − 2, x_max = A_max + 2,
        vạch chia 1 (khi khoảng ≤ 14) — có kí hiệu ngắt trục // sát gốc khi x_min > 0.
-       PHANH: tổng % = 100 (±0,5); cùng Z; A tăng dần không trùng; 0 < % ≤ 100."""
+       PHANH: tổng % = 100 (±0,5); cùng Z; A tăng dần không trùng; 0 < % ≤ 100.
+       [40h] phan_tram nhận SỐ hoặc CHUỖI ("10,00", "90,0"): chuỗi in NGUYÊN VĂN trên nhãn
+       (giữ đủ chữ số như đề); số → in tối đa 2 chữ số thập phân, bỏ số 0 cuối (như cũ).
+       [40h] Vạch kề nhau (Mg 24/25/26, Si 28/29/30): nhãn tự nâng so le + đường dẫn — KHÔNG cần tăng rong."""
     if not vach:
         raise ValueError("[PHANH pho] chưa khai vạch.")
+    _nhan_goc = {}
+    _v2 = []
+    for A_, Z_, kh_, pt_ in vach:
+        if isinstance(pt_, str):
+            _nhan_goc[A_] = pt_.strip()
+            pt_ = float(pt_.strip().replace(',', '.'))
+        _v2.append((A_, Z_, kh_, pt_))
+    vach = _v2
     Zs = {v[1] for v in vach}
     if len(Zs) != 1:
         raise ValueError(f"[PHANH pho] các đồng vị phải cùng Z, khai {sorted(Zs)}.")
@@ -221,16 +232,30 @@ def pho_khoi_luong(vach, x_min=None, x_max=None, buoc_x=None, rong=7.5, cao=4.2,
         b += f"\\node[left,font=\\small] at (-0.08,{t*sy:.3f}) {{${t}$}};"
     b += f"\\node[right,font=\\small] at ({rong+0.5:.3f},0) {{$m/z$}};"
     b += f"\\node[above,font=\\small] at (0,{cao+0.5:.3f}) {{$\\%$}};"
-    for A, Z, kh, pt in vach:
+    # [40h] CHỐNG CHỒNG NHÃN: đặt nhãn từ PHẢI sang TRÁI; nhãn nào đè nhãn đã đặt (vạch kề nhau,
+    #   vd Mg 24/25/26 hay Si 28/29/30) thì nâng lên trên nhãn kia + kéo đường dẫn thẳng từ đỉnh vạch
+    #   của chính nó (đường dẫn nằm bên trái các nhãn đã đặt nên không cắt chữ).
+    _da_dat = []
+    for A, Z, kh, pt in sorted(vach, key=lambda v: -v[0]):
         x = X(A)
         h = pt * sy
         b += f"\\draw[line width=1.6pt] ({x:.3f},0) -- ({x:.3f},{h:.3f});"
-        pts = f"{pt:.2f}".rstrip('0').rstrip('.')
-        pts = pts.replace('.', '{,}')
+        pts = _nhan_goc.get(A) or f"{pt:.2f}".rstrip('0').rstrip('.')
+        pts = pts.replace('.', ',').replace(',', '{,}')
         lab = f"${{}}^{{{A}}}_{{{Z}}}\\mathrm{{{kh}}}$ $({pts}\\%)$"
-        if pt < 5:
-            b += _dan(x, h, x + 0.12, h + 1.25)
-            b += f"\\node[above right,font=\\footnotesize,inner sep=1pt] at ({x+0.05:.3f},{h+1.25:.3f}) {{{lab}}};"
+        rong_nhan = 0.8 + 0.15 * len(kh + pts.replace('{,}', ','))
+        y = h + 1.25 if pt < 5 else h
+        doi = True
+        while doi:
+            doi = False
+            for (xa, xb, yy) in _da_dat:
+                if x < xb and x + rong_nhan > xa and abs(y - yy) < 0.42:
+                    y = yy + 0.45
+                    doi = True
+        _da_dat.append((x, x + rong_nhan, y))
+        if y != h:
+            b += _dan(x, h, x + 0.12, y)
+            b += f"\\node[above right,font=\\footnotesize,inner sep=1pt] at ({x+0.05:.3f},{y:.3f}) {{{lab}}};"
         else:
             b += f"\\node[above right,font=\\footnotesize,inner sep=1pt] at ({x:.3f},{h:.3f}) {{{lab}}};"
     return _HC.render_tikz_doc(_doc(b), out, tra_bytes)
@@ -482,7 +507,7 @@ def dang_orbital(loai=('s', 'px', 'py', 'pz'), out='hoa10_dangAO', tra_bytes=Fal
             b += _thuy(g) + _thuy(g + 180)
         b += _truc3d()
         lab = 'AO $s$' if k == 's' else f"AO $p_{k[1]}$"
-        b += f"\\node[font=\\small\\itshape] at (0,-1.6) {{{lab}}};"
+        b += f"\\node[font=\\small] at (0,-1.6) {{{lab}}};"   # [40h] bỏ \\itshape: chữ "AO" in đứng, s/p_x vẫn nghiêng (toán)
         b += "\\end{scope}"
     return _HC.render_tikz_doc(_doc(b), out, tra_bytes)
 

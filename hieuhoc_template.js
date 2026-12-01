@@ -1,4 +1,4 @@
-// HIEUHOC_TEMPLATE — CHÍNH THỨC | VERSION: v10.58 (2026-12-01) [40g]: +kiHieuNguyenTu(kiHieu, soKhoi, soHieu) — kí hiệu nguyên tử ᴬ_Z X (OMML m:sPre), ADDITIVE, không đổi hàm cũ. Trước: v10.57 [33zu] (2026-11-24): VÁ 2 LỚP LỖI WORD-ONLY CONTENT-LOSS IM LẶNG (bài học OB QC DS7_CH07_B24). (1) run() CHẶN text là MẢNG (trước: TextRun nuốt mảng → <w:t xml:space="default"/> RỖNG, mất chữ; vd mucTieu({kienThuc:[...]})). (2) kiemMay +2 cửa: bắt run RỖNG <w:t xml:space="default"/> (nội dung bị nuốt) + bắt tag KHÔNG-namespace trong document.xml (rác serialize kiểu <rootKey> do đẩy MẢNG Paragraph vào children không spread — _quetXmlRac chỉ bắt <0/> đầu phi-chữ). ADDITIVE — chữ ký hàm KHÔNG đổi → KHÔNG cần regen API; bài cũ 0 ảnh hưởng (clean B24 rebuild kiemMay=[]). | 
+// HIEUHOC_TEMPLATE — CHÍNH THỨC | VERSION: v10.59 (2026-12-01) [40h]: kiHieuNguyenTu — kí hiệu nguyên tố IN ĐỨNG (m:sty p, như SGK) + ô số khối/số hiệu bỏ trống dùng U+200B (Word không vẽ ô giữ chỗ). Chữ ký 0 đổi → KHÔNG regen API (chỉ tem). Lộ khi OB QC HOA10_CH01_B02 (142 kí hiệu nghiêng). ADDITIVE — chỉ đổi hiển thị hàm 40g. | VERSION: v10.58 (2026-12-01) [40g]: +kiHieuNguyenTu(kiHieu, soKhoi, soHieu) — kí hiệu nguyên tử ᴬ_Z X (OMML m:sPre), ADDITIVE, không đổi hàm cũ. Trước: v10.57 [33zu] (2026-11-24): VÁ 2 LỚP LỖI WORD-ONLY CONTENT-LOSS IM LẶNG (bài học OB QC DS7_CH07_B24). (1) run() CHẶN text là MẢNG (trước: TextRun nuốt mảng → <w:t xml:space="default"/> RỖNG, mất chữ; vd mucTieu({kienThuc:[...]})). (2) kiemMay +2 cửa: bắt run RỖNG <w:t xml:space="default"/> (nội dung bị nuốt) + bắt tag KHÔNG-namespace trong document.xml (rác serialize kiểu <rootKey> do đẩy MẢNG Paragraph vào children không spread — _quetXmlRac chỉ bắt <0/> đầu phi-chữ). ADDITIVE — chữ ký hàm KHÔNG đổi → KHÔNG cần regen API; bài cũ 0 ảnh hưởng (clean B24 rebuild kiemMay=[]). | 
 // File DUY NHẤT. Scripts require("./hieuhoc_template.js").
 /**
  * ═══════════════════════════════════════════════════════════════
@@ -322,7 +322,7 @@ function _quetXmlRac(xml) {
   const m = sach.match(/<(?![a-zA-Z_:/!?])[^>]{0,20}>/);
   return m ? m[0] : null;
 }
-// [31za] Whitelist TOÀN BỘ phần tử OMML chuẩn (ECMA-376 Part 1 §22.1, namespace m:).
+// [31za] Whitelist TOÀN BỘ phần tử OMML chuẩn (ECMA-376 Part 1 §22.1, namespace m:). [40h] +sty (§22.1.2.112, con của m:rPr — kiểu chữ toán p/b/i/bi; sót ở bản 31za).
 //   Thẻ m: NGOÀI tập này = tên element SAI CHUẨN → Word TỪ CHỐI MỞ ("unreadable content"),
 //   trong khi lxml/LibreOffice/well-formed-check LỌT (không validate schema math).
 //   Phát hiện pilot DS11_CH05_B15: gioiHan() cũ sinh <m:funcName> (phải là <m:fName>).
@@ -332,7 +332,7 @@ const _OMML_TAGS = new Set(('acc accPr aln alnScr argPr argSz bar barPr baseJc b
   + 'jc lim limLoc limLow limLowPr limUpp limUppPr lit lMargin m mathFont maxDist mc mcJc mcPr mcs mPr mr nary '
   + 'naryLim naryPr noBreak nor num objDist oMath oMathPara oMathParaPr opEmu phant phantPr plcHide pos postSp '
   + 'preSp r rad radPr rMargin rPr rSp rSpRule scr sepChr show shp smallFrac sPre sPrePr sSub sSubPr sSubSup sSubSupPr '
-  + 'sSup sSupPr strikeBLTR strikeH strikeTLBR strikeV style sub subHide sup supHide t transp type vertJc '
+  + 'sSup sSupPr strikeBLTR strikeH strikeTLBR strikeV sty style sub subHide sup supHide t transp type vertJc '
   + 'wrapIndent wrapRight zeroAsc zeroDesc zeroWid').split(/\s+/).map(s => 'm:' + s));
 function _scanOmmlLong(xml) {
   // Ancestor-depth CHÍNH XÁC bằng stack (không phụ thuộc regex kề). Bắt:
@@ -2709,20 +2709,30 @@ function kyHieuToHop(ten, duoi, tren) {
 
 // [40g] KÍ HIỆU NGUYÊN TỬ (Hóa) — số khối A TRÊN-TRÁI, số hiệu Z DƯỚI-TRÁI kí hiệu X (OMML m:sPre, như Word "Left subscript-superscript"). Chèn thẳng vào children của Paragraph; lồng được trong phanSo/luyThua/ngoac.
 // kiHieu: "Cl", "H", "U"… · soKhoi: A ("" nếu chỉ ghi Z) · soHieu: Z ("" nếu chỉ ghi A, vd ¹²C). Điện tích ion ghi ngoài bằng luyThua.
-// Ví dụ: para([run("Đồng vị "), kiHieuNguyenTu("Cl", 35, 17), run(" và "), kiHieuNguyenTu("Cl", 37, 17)]). KHÔNG gõ tay ³⁵₁₇Cl bằng kí tự Unicode.
+// Ví dụ: para([run("Đồng vị "), kiHieuNguyenTu("Cl", 35, 17), run(" và "), kiHieuNguyenTu("Cl", 37, 17)]). KHÔNG gõ tay ³⁵₁₇Cl bằng kí tự Unicode. [40h] Kí hiệu nguyên tố in ĐỨNG như SGK; ô bỏ trống ("") không hiện ô giữ chỗ.
 function kiHieuNguyenTu(kiHieu, soKhoi, soHieu) {
   // [40g] OB Hóa THPT 2026-12-01 — AI Soạn báo thiếu (GUI_OB HOA10_CH01_B01). Mirror kyHieuToHop [33z].
   //   KHÔNG dùng class MathPreSubSuperScript của thư viện docx: nó xuất <m:e> TRƯỚC <m:sub>/<m:sup>,
   //   sai thứ tự CT_SPre (sPrePr, sub, sup, e) → Word có thể đòi repair. Dựng tay đúng thứ tự chuẩn.
   //   Trả _dmath (gắn _hhComp) → lồng được trong phanSo/luyThua/ngoac.
-  const _rong = v => (v === undefined || v === null ? "" : v);
+  // [40h] (1) Ô RỖNG (soKhoi/soHieu bỏ trống — đề cố ý viết thiếu, vd ¹⁶O, ₁₆S): đặt U+200B (zero-width space)
+  //   thay chuỗi rỗng → Word/LibreOffice KHÔNG vẽ ô giữ chỗ □ ở vị trí trống.
+  //   (2) KÍ HIỆU NGUYÊN TỐ IN ĐỨNG như SGK (³⁵₁₇Cl, không *Cl*): run chuỗi của kiHieu mang <m:rPr><m:sty m:val="p"/>.
+  const _rong = v => (v === undefined || v === null || v === "" ? "\u200B" : v);
+  const _dung = x => {
+    if (typeof x !== "string" && typeof x !== "number") return _mathChild(x);
+    const r = new MathRunSized(String(x));
+    r.root.unshift(new BuilderElement({ name: "m:rPr", children: [
+      new BuilderElement({ name: "m:sty", attributes: { val: { key: "m:val", value: "p" } } }) ] }));
+    return [r];
+  };
   return _dmath(new BuilderElement({
     name: "m:sPre",
     children: [
       createMathPreSubSuperScriptProperties(),
       createMathSubScriptElement({ children: _mathChild(_rong(soHieu)) }),
       createMathSuperScriptElement({ children: _mathChild(_rong(soKhoi)) }),
-      createMathBase({ children: _mathChild(kiHieu) }),
+      createMathBase({ children: _dung(kiHieu) }),
     ],
   }));
 }
