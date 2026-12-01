@@ -1,35 +1,47 @@
 # 00_MUC_LUC_HAM — MỤC LỤC HÀM TỔNG (tra "đã-có-chưa" TRƯỚC khi viết)
 
 > **Tự sinh** bởi `sinh_mucluc.py` — TÁI DÙNG `sinh_bantrich.py` (Python) + `API_REFERENCE.md` (output `sinh_apiref.js`, JS). KHÔNG sửa tay.
-> Regen: `python3 sinh_mucluc.py > 00_MUC_LUC_HAM.md`. Sinh ngày 19/11/2026.
+> Regen: `python3 sinh_mucluc.py > 00_MUC_LUC_HAM.md`. Sinh ngày 01/12/2026.
 > **LUẬT VÀNG:** trước khi viết hàm mới → tra file này (Ctrl+F theo NGHĨA). Có hàm khớp → GỌI LẠI. Gần giống → MỞ RỘNG. Viết mới là bậc CUỐI.
 
 *Ẩn: hàm hạ tầng (`_…`) + cửa render (`ve`) theo Đ5.9. Base compose per-bài không vào kho → không liệt kê.*
 
-## Theo chương / khác  · 79 hàm
+## Theo chương / khác  · 131 hàm
 
 | Hàm | Nghĩa | File | Kiểu | Tầng |
 |---|---|---|---|---|
 | `ba_giao_tuyen(quan_he='dong_quy', nhan_mp=('(P)', '(Q)', '(R)'), nhan_gt=('a', 'b', 'c'), goc=(0.0, 0.0))` | ĐỊNH LÍ BA ĐƯỜNG GIAO TUYẾN (H4.23/H4.24): ba mặt phẳng (P),(Q),(R) đôi một cắt nhau theo BA giao tuyến PHÂN BIỆT c=(P)∩(Q), a=(R)∩(P), b=(R)∩(Q) | `hinh_hh11_ch04.py` | method | — |
 | `ba_mp(quan_he='song_song', nhan=('(P)', '(Q)', '(R)'), cat_tuyen=False)` | BA MẶT PHẲNG | `hinh_hh11_ch04.py` | method | — |
+| `ban_kinh_nguyen_tu(du_lieu, mui_ten=True, canh=1.25, out='hoa10_banKinh', tra_bytes=False)` | Lưới chu kì × nhóm A; mỗi ô một hình tròn bán kính TỈ LỆ giá trị pm, trong ghi _Z X, dưới ghi số pm | `hinh_hoa10_ch02.py` | method | — |
 | `ban_song(alpha=35, L_rieng=2.2, L_nuoc=1.6, cao=3.0, nhan_r='\\vec{v}_r', nhan_n='\\vec{v}_n', nhan_v='\\vec{v}')` | H4.17 — thuyền sang sông: hai bờ SONG SONG (d_1 dưới, d_2 trên) + tổng hợp vận tốc | `hinh_hh10_ch04.py` | method | — |
 | `bang_bien_thien(moc, dau, gia_tri, danh_dau=None, ten_bien='x', ten_dh="y'", ten_ham='y', ky_am_vc='-\\infty', ky_duong_vc='+\\infty', bar_trai=False, bar_phai=False, out='bangbienthien', tra_bytes=False, scale=1.0)` | BẢNG BIẾN THIÊN (BBT) tổng quát — chuẩn SGK Giải tích 12 (tikz) | `hinh_ds12_giaitich.py` | method | — |
+| `bang_tuan_hoan(kieu='day_du', to_mau=True, danh_dau=None, an_ki_hieu=False, chi_hien=None, mui_ten=None, so_chu_ki=None, out='hoa10_BTH', tra_bytes=False)` | Bảng tuần hoàn | `hinh_hoa10_ch02.py` | method | — |
 | `bang_xet_dau(moc, dau, ten_ham='f(x)', danh_dau=None, ky_am_vc='-\\infty', ky_duong_vc='+\\infty', out='bangxetdau', tra_bytes=False, scale=1.0)` | BẢNG XÉT DẤU tổng quát (tikz) — chuẩn SGK Việt Nam | `hinh_ds10_ch06.py` | method | — |
 | `bang_xet_dau_tam_thuc(a, b, c, ten_ham='f(x)', out='bxd_tamthuc', tra_bytes=False, scale=1.0)` | BẢNG XÉT DẤU TAM THỨC BẬC HAI f(x)=ax^2+bx+c (a!=0) — máy TỰ tính Δ, nghiệm, dấu (Đ5.9) | `hinh_ds10_ch06.py` | method | — |
 | `bat_dien(day, cao_tren=2.6, cao_duoi=2.6, dinh_tren='S', dinh_duoi="S'", ten_day=None, goc_o=(0.0, 0.0))` | BÁT DIỆN / SONG-CHÓP — hai chóp đáy ĐA GIÁC CHUNG ĐÁY, một đỉnh LÊN (dinh_tren) một đỉnh XUỐNG (dinh_duoi) — vd 2 chóp tứ giác đều ghép đáy (SBT 10.20 | `hinh_hh12_ch02.py` | method | — |
+| `be_dien_phan_nhom(out='hoa6_dienphan', tra_bytes=False)` | Sơ đồ bể điện phân aluminium oxide nóng chảy (gốc Hình 20.1) | `hinh_hoa_ch06.py` | method | — |
 | `bieu_do_ven(kieu='cat', nhan=None, phan_tu=None, to=None, bao=None, out='ven', tra_bytes=False, chuThich=None)` | BIỂU ĐỒ VEN minh hoạ tập hợp & phép toán (giấu toạ độ, Đ5.9) | `hinh_tap_hop.py` | method | — |
 | `cau_parabol_doc(W=4.0, H=2.0, xP=-2.2, nhan_nua='200 m', nhan_doc='Độ dốc tại $P$', nhan_cao='?', ten_A='A', ten_B='B', ten_P='P', out='cau_parabol', tra_bytes=False, scale=1.0)` | SƠ ĐỒ CẦU VƯỢT PARABOL (H9.5) | `hinh_ds11_giaitich.py` | method | — |
+| `chay_ethylic(out='hoa8_chay_ethylic', tra_bytes=False)` | Đốt cháy ethylic alcohol trong bát sứ (B26, mục III.1). | `hinh_hoa_ch08.py` | method | — |
 | `che_khuat(P0, P1, faces3, nsamp=200, eps=0.006, cop=0.005)` | Đoạn 3D P0→P1 bị các MẶT faces3 che tới đâu | `hinh_netkhuat.py` | method | — |
 | `chop(day, dinh='S', cao=2.6, ten_day=None, goc_o=(0.0, 0.0), hien_nhan=True, net_khuat=False)` | CHÓP đáy ĐA GIÁC bất kỳ + 1 đỉnh (apex) trên tâm đáy — phối cảnh xiên, NÉT KHUẤT tự tính theo che | `hinh_hh12_ch02.py` | method | — |
 | `chop(day, dinh='S', cao=2.6, ten_day=None, goc_o=(0.0, 0.0), hien_nhan=True, net_khuat=True)` | CHÓP đáy ĐA GIÁC bất kỳ + 1 đỉnh (apex) trên tâm đáy — phối cảnh xiên, NÉT KHUẤT tự tính theo che | `hinh_hh11_ch04.py` | method | — |
 | `chop_canh_ben_vuong(day, dinh='S', tren='A', cao=2.6, ten_day=None, goc_o=(0.0, 0.0), net_khuat=True, o_vuong=True)` | CHÓP có CẠNH BÊN ⊥ ĐÁY — apex 'dinh' nằm THẲNG TRÊN đỉnh đáy 'tren' (cạnh dinh–tren ⊥ mặt đáy; khác chop chuẩn: apex trên tâm đáy) | `hinh_hh11_ch07.py` | method | — |
 | `chop_cut_deu(n=4, canh_lon=3.2, canh_nho=1.7, cao=2.4, ten_duoi=None, ten_tren=None, goc_o=(0.0, 0.0), duong_cao=False, O='O', Ou="O'")` | CHÓP CỤT ĐỀU n cạnh — đáy lớn (dưới) ∥ đáy nhỏ (trên), tâm thẳng trục; mặt bên hình thang cân; nét khuất tự tính (đỉnh sau = đứt) | `hinh_hh11_ch07.py` | method | — |
+| `chu_giai_cau_hinh(out='hoa10_1s1', tra_bytes=False)` | Kí hiệu 1s¹ ở giữa; dẫn: '1' đầu → ① số thứ tự lớp; chỉ số trên → ② số e trong phân lớp; 's' → ③ kí hiệu phân lớp | `hinh_hoa10_ch01.py` | method | — |
+| `cong_thuc_cau_tao(spec=None, mau=None, out='hoa10_ctct', tra_bytes=False)` | Công thức cấu tạo (khai triển hoặc thu gọn) vẽ bằng TikZ thuần | `hinh_hoa10_ch03.py` | method | — |
+| `cong_thuc_electron(spec, kieu='electron', cho_nhan=None, dien_tich=None, cho_phep_ngoai_le=False, out='hoa10_ctE', tra_bytes=False)` | Công thức electron ('electron': mọi e là chấm), Lewis ('lewis': cặp chung = gạch, cặp riêng = chấm) hoặc cấu tạo ('cau_tao': chỉ gạch; liên kết cho –  | `hinh_hoa10_ch03.py` | method | — |
+| `cot_loc_than(out='hoa6_cotthan', tra_bytes=False)` | Thí nghiệm hấp phụ của bột than gỗ (gốc Hình 21.1) | `hinh_hoa_ch06.py` | method | — |
 | `cung_goc_3d(ten, nhan=None, mau='orange', br=6)` | Vẽ CUNG đánh dấu GÓC cho hình PHỐI CẢNH — KHÔNG ràng PHANH số đo | `hinh_hh11_ch07.py` | method | — |
+| `dam_may_electron(so_cham=900, out='hoa10_dammay', tra_bytes=False)` | Đám chấm dày ở tâm, thưa dần ra ngoài (đối xứng cầu) + hạt nhân đỏ ở tâm | `hinh_hoa10_ch01.py` | method | — |
 | `dang_ky(loai, ham_kiem)` | Đăng ký 1 luật kiểm cho PHANH | `hinh_core.py` | method | — |
+| `dang_orbital(loai=('s', 'px', 'py', 'pz'), out='hoa10_dangAO', tra_bytes=False)` | Hình dạng orbital trên hệ trục 3D (z lên, y phải, x chéo ra trước-trái) | `hinh_hoa10_ch01.py` | method | — |
 | `diem(ten, x, y, z, nhan='above right', mau=None, moc=True, hop_chieu=False, net_hop='dut', vecto_OM=False, O='O')` | ĐẶT ĐIỂM M theo TỌA ĐỘ (x;y;z) — dữ liệu đề; máy chiếu ra màn hình | `hinh_hh12_oxyz.py` | method | — |
 | `diem_giua(ten, A, B, ti_le=0.5, mau=None, nhan='above')` | Điểm 'ten' nằm giữa A,B | `hinh_hh12_ch02.py` | method | — |
+| `dieu_che_ethylene(out='hoa7_ethylene', tra_bytes=False)` | Sơ đồ điều chế và thử tính chất ethylene (gốc Hình 24.1, B24) | `hinh_hoa_ch07.py` | method | — |
 | `do_thi_bac_thang(doan, diem_dac=None, diem_ho=None, nhan_ham=None, xmax=1.3, ymax=1.4, xticks=(0.5, 1.0), yticks=(0.5, 1.0), xtick_lab=None, ytick_lab=None, out='bacthang', tra_bytes=False, scale=3.4)` | ĐỒ THỊ HÀM BẬC THANG / PIECEWISE-LINEAR (H5.7 — minh họa liên tục/gián đoạn) | `hinh_ds11_giaitich.py` | method | — |
 | `do_thi_cat_tiep(x0=2.2, xQ=5.0, nhan_P='P', nhan_Q='Q', nhan_tt='t', nhan_ham='y=f(x)', out='cat_tiep', tra_bytes=False, scale=1.0)` | CÁT TUYẾN & TIẾP TUYẾN (H9.3 — khi Q→P, cát tuyến PQ dần về tiếp tuyến tại P) | `hinh_ds11_giaitich.py` | method | — |
+| `do_thi_dong_hoc(duong=None, diem=None, dinh_tinh=False, truc_x=None, truc_y=None, nhan_truc=('n', 't'), noi='muot', giong=None, rong=7.0, cao=4.6, out='hoa10_dongHoc', tra_bytes=False)` | Đồ thị động học (lượng chất / nồng độ / thể tích khí – thời gian) | `hinh_hoa10_ch06.py` | method | — |
 | `do_thi_ghep(nhanh, xmin=None, xmax=None, ymin=None, ymax=None, nhan=None, hien_nhan=True, out='dothighep', tra_bytes=False)` | ĐỒ THỊ HÀM NHIỀU CÔNG THỨC — ghép nhánh tuyến tính / parabol trên từng khoảng | `hinh_ds10_ch06.py` | method | — |
 | `do_thi_ham_log(co_so=2.0, nhan=None, hien_diem=True, tong_quat=False, duong_ngang=None, nhan_ngang=None, out='dothi_log', tra_bytes=False, scale=1.0)` | ĐỒ THỊ HÀM SỐ LÔGARIT y = log_a x (SGK H6.3/H6.4) | `hinh_ds11_mu_logarit.py` | method | — |
 | `do_thi_ham_mu(co_so=2.0, nhan=None, hien_diem=True, tong_quat=False, duong_ngang=None, nhan_ngang=None, out='dothi_mu', tra_bytes=False, scale=1.0)` | ĐỒ THỊ HÀM SỐ MŨ y = a^x (SGK H6.1/H6.2) | `hinh_ds11_mu_logarit.py` | method | — |
@@ -37,12 +49,18 @@
 | `do_thi_khao_sat(ham, nhanh=None, tcd=None, tcn=None, tcx=None, diem=None, xmin=-5, xmax=5, ymin=-5, ymax=5, xtick=None, ytick=None, xticklabels=None, yticklabels=None, mau='blue', samples=300, width=8.0, height=8.0, out='dothikhaosat', tra_bytes=False, scale=1.0)` | ĐỒ THỊ KHẢO SÁT HÀM SỐ — chuẩn SGK Giải tích 12 (pgfplots) | `hinh_ds12_giaitich.py` | method | — |
 | `do_thi_luong_giac(ham='sin', out='dothi_lg', tra_bytes=False, scale=1.0)` | ĐỒ THỊ HÀM SỐ LƯỢNG GIÁC (SGK H1.14–1.17): y=sin x, y=cos x, y=tan x, y=cot x trên [-2π; 2π] | `hinh_ds11_luonggiac.py` | method | — |
 | `do_thi_nhan_dang(loai, cx=0.0, cy=0.0, r=3.0, a=1.0, b=1.0, h=0.0, k=0.0, xmin=None, xmax=None, ymin=None, ymax=None, nhan=None, out='nhandang', tra_bytes=False)` | ĐỒ THỊ NHẬN DẠNG (pgfplots) — vẽ 1 đường cong trên Oxy để hỏi "có là đồ thị hàm số?" | `hinh_ds10_ch06.py` | method | — |
+| `do_thi_tuan_hoan(diem, nhan_truc_dung, truc_y=None, ngat_chu_ki=False, cham_theo_gia_tri=False, mau_theo_loai=True, nhan_diem=True, nhan_truc_ngang='Z', rong=8.0, cao=4.5, out='hoa10_dtTH', tra_bytes=False)` | Đồ thị đại lượng tuần hoàn theo Z | `hinh_hoa10_ch02.py` | method | — |
 | `doan_oxyz(A, B, net='lien', mau=None)` | Nối 2 điểm Oxyz đã đặt (tên) — tiện ích; = doan base. | `hinh_hh12_oxyz.py` | method | — |
 | `doc_ba_do_thi(out='ba_do_thi', tra_bytes=False, scale=1.0)` | BA ĐỒ THỊ VỊ TRÍ–VẬN TỐC–GIA TỐC (H9.10 — SGK 9.32, bài đọc đồ thị) | `hinh_ds11_giaitich.py` | method | — |
+| `dong_tu_protein(out='hoa9_dongtu', tra_bytes=False)` | 3 ống nghiệm lòng trắng trứng: + HCl · hơ nóng · đun mạnh (TN B31, mục II). | `hinh_hoa_ch09.py` | method | — |
+| `dot_butane(out='hoa7_dotbutane', tra_bytes=False)` | Sơ đồ thí nghiệm đốt cháy butane (gốc Hình 23.2, B23) | `hinh_hoa_ch07.py` | method | — |
+| `dung_cu_thu_dan_dien(den_sang=None, coc=None, out='hoa10_thuDanDien', tra_bytes=False)` | Dụng cụ thử tính dẫn điện: thân hộp, đèn tín hiệu trên đỉnh ①, hai chân kim loại ② | `hinh_hoa10_ch03.py` | method | — |
 | `duong_thang(qua=None, vtcp=None, ten='\\Delta', nhan_u='\\vec u', diem_qua=None, pos=(0.0, 0.0), huong=(2.6, 1.3), ve_vtcp=True)` | ĐƯỜNG THẲNG + VTCP | `hinh_hh12_ch05.py` | method | — |
 | `duong_tron_luong_giac(goc=None, ten_M='M', hien_sin_cos=True, goc_phan_tu=False, hien_A=True, R=2.6, out='dtlg', tra_bytes=False, scale=1.0)` | ĐƯỜNG TRÒN LƯỢNG GIÁC đầy đủ (SGK H1.7/H1.9b): tâm O, bán kính 1, điểm gốc A(1;0), chiều dương (ngược kim đồng hồ) | `hinh_ds11_luonggiac.py` | method | — |
 | `duong_tron_nghiem(loai='sin', m=0.5, m_tex=None, ten1='M_1', ten2='M_2', R=2.6, out='dtng', tra_bytes=False, scale=1.0)` | ĐƯỜNG TRÒN NGHIỆM phương trình LG cơ bản (SGK Bài 4 — minh họa nghiệm sin x=m / cos x=m): đường tròn đơn vị + đường thẳng cắt tại 2 ĐIỂM NGHIỆM → chỉ  | `hinh_ds11_luonggiac.py` | method | — |
 | `duong_vuong_goc_mp(S='S', H='H', K='M', nhan_mp='(P)', u=0.0, v=0.0, cao=2.3, rw=2.2, rd=1.4, goc=(0.0, 0.0), net_SH='lien', o_vuong=True, duong=None)` | DỰNG mặt phẳng (P) + đường SH ⊥ (P) tại chân H | `hinh_hh11_ch07.py` | method | — |
+| `ester_hoa(out='hoa8_ester', tra_bytes=False)` | Ester hoá acetic acid + ethylic alcohol trong cốc nước nóng (B27, mục III.2). | `hinh_hoa_ch08.py` | method | — |
+| `gian_do_nang_luong(toa_nhiet=True, xuc_tac=False, so_giai_doan=1, nhan=None, hien_Ea=True, hien_dH=True, out='hoa10_gianDoE', tra_bytes=False)` | Giản đồ năng lượng – tiến trình phản ứng | `hinh_hoa10_ch06.py` | method | — |
 | `giao(ten, dt1, dt2, mau=None)` | ĐIỂM 'ten' = giao của 2 đường (tên) HOẶC 2 đoạn (tuple mút) | `hinh_hh12_ch02.py` | method | — |
 | `goc_luong_giac(goc_v=55.0, goc_m=None, chieu='duong', out='goc_lg', tra_bytes=False, scale=1.0)` | GÓC LƯỢNG GIÁC (SGK H1.3): tia đầu Ou (ngang), tia cuối Ov tại góc goc_v°, tia quay Om (nét đứt, tuỳ chọn) + cung cong chỉ CHIỀU quay (dương=ngược kim | `hinh_ds11_luonggiac.py` | method | — |
 | `goc_nhi_dien(canh='a', O='O', x='x', y='y', goc_mo=62.0, rw=2.3, rd=1.5, xr=1.5, nhan_mat=(None, None), vuong=False, hien_cung=True, goc=(0.0, 0.0))` | GÓC NHỊ DIỆN cạnh 'canh' — 2 nửa mặt phẳng chung bờ (gấp như quyển sách) | `hinh_hh11_ch07.py` | method | — |
@@ -57,38 +75,72 @@
 | `khoi_hop_oxyz(a, b, c, goc=(0.0, 0.0, 0.0), ten_dinh=None, nhan=None, net_khuat='dut', hien_dinh=True)` | KHỐI HỘP CHỮ NHẬT đặt trong Oxyz, cạnh song song 3 trục (nét khuất tự tính) | `hinh_hh12_oxyz.py` | method | — |
 | `khoi_tron_xoay(ham, a, b, ra=0.0, rb=0.0, cat_trong=None, nhan_ham=None, nhan_can=('a', 'b'), hien_sinh=False, nhan_khoi=None, nhan_khoi_xy=None, mau='blue', mau_to='blue!12', xmin=None, xmax=None, ymin=None, ymax=None, sau=None, samples=160, width=9.0, height=6.0, out='khoitronxoay', tra_bytes=False, scale=1.0)` | KHỐI TRÒN XOAY 3D (silhouette phối cảnh chuẩn SGK Giải tích 12 Bài 13) — pgfplots | `hinh_ds12_giaitich.py` | method | — |
 | `khoi_tu_dinh(dinh, canh, mat=None, to_mat=None, net_khuat='dut', hien_dinh=True, mau_dinh=None)` | KHỐI TỔNG QUÁT trong Oxyz từ TOẠ ĐỘ ĐỈNH (đề cho) + CẠNH (+ MẶT) — tự tính nét khuất | `hinh_hh12_oxyz.py` | method | — |
+| `ki_hieu_electron(ki_hieu, so_e, out='hoa10_kiHieuE', tra_bytes=False)` | Kí hiệu nguyên tố kèm so_e chấm electron hoá trị, quy ước Lewis: đặt lần lượt 1 e ở 4 phía (trên, phải, dưới, trái) rồi mới ghép cặp | `hinh_hoa10_ch03.py` | method | — |
+| `ki_hieu_nguyen_tu(out='hoa10_kihieu', tra_bytes=False)` | Kí hiệu ^A_Z X ở giữa; 3 đường dẫn: A → ① (số khối), Z → ② (số hiệu nguyên tử), X → ③ (kí hiệu nguyên tố) | `hinh_hoa10_ch01.py` | method | — |
 | `lang_tru_xien(day, cao=2.4, lech=1.1, ten_duoi=None, ten_tren=None, goc_o=(0.0, 0.0), apex=None, chan=None, ten_chan='H', duong_cao=False, o_vuong=True, nhan_chan='below')` | LĂNG TRỤ/HỘP XIÊN — đáy trên = đáy dưới TỊNH TIẾN theo cạnh bên nghiêng (lệch 'lech' theo phương ngang + lên 'cao'); cạnh bên KHÔNG ⊥ đáy | `hinh_hh11_ch07.py` | method | — |
+| `lien_ket_hydrogen(chuoi, kieu='don_gian', delta=True, cham_hai_dau=True, out='hoa10_lkH', tra_bytes=False)` | Chuỗi liên kết hydrogen ngang: ···X–H···Y–H··· chuoi: list đơn vị (X, treo[, co_H]) — X nguyên tử âm điện (N, O, F); treo: nhóm gắn thêm vào X (str ho | `hinh_hoa10_ch03.py` | method | — |
+| `lo_cao_luyen_gang(out='hoa6_locao', tra_bytes=False)` | Sơ đồ lò cao luyện gang (gốc Hình 20.2) | `hinh_hoa_ch06.py` | method | — |
+| `lo_thoi_luyen_thep(out='hoa6_lothoi', tra_bytes=False)` | Sơ đồ lò thổi luyện thép (gốc Hình 20.3) | `hinh_hoa_ch06.py` | method | — |
 | `luoi_mp(nx, ny, nz=0, mau='black!18')` | LƯỚI Ô VUÔNG đơn vị trên MẶT PHẲNG (Oxy) (sàn) — nx×ny ô, để đọc toạ độ (H.2.38/2.39) | `hinh_hh12_oxyz.py` | method | — |
+| `luoi_o_vi_tri(so_hang, so_cot, o, nhan_hang=None, nhan_cot=None, canh=0.8, out='hoa10_luoi', tra_bytes=False)` | Lưới so_hang × so_cot ô vuông (một mảnh bảng tuần hoàn), ô (h, c) — đếm từ 1, h từ trên xuống — ghi nhãn o={(h, c): 'X'} | `hinh_hoa10_ch02.py` | method | — |
 | `luoi_xien(goc_b=60, dai_b=1.0, m=4, n=5, luoi=True, co_so=True, nhan_a='\\vec{a}', nhan_b='\\vec{b}', vectos=None)` | H4.27/H4.28 — hệ CƠ SỞ XIÊN: a = (1;0) (ngang), b nghiêng 'goc_b'° dài 'dai_b' | `hinh_hh10_ch04.py` | method | — |
+| `luong_cuc_tam_thoi(out='hoa10_luongCuc', tra_bytes=False)` | Ba giai đoạn hình thành tương tác van der Waals: ① phân tử không phân cực (đám mây e đều); ② electron chuyển động dồn về một phía → lưỡng cực tạm thời | `hinh_hoa10_ch03.py` | method | — |
+| `mach_polymer(out='hoa9_mach', tra_bytes=False)` | 3 kiểu mạch polymer: không phân nhánh · phân nhánh · mạng không gian (gốc Hình 32.1 B32). | `hinh_hoa_ch09.py` | method | — |
+| `mach_thu_dan_dien(out='hoa6_mach', tra_bytes=False)` | Mạch nối tiếp thử tính dẫn điện: pin -> công tắc -> bóng đèn -> hai kẹp vật liệu (vật cần thử kẹp giữa) | `hinh_hoa_ch06.py` | method | — |
 | `mat_cau(tam=(0.0, 0.0, 0.0), R=1.3, nhan='(S)', tam_ten='I', ban_kinh=True, diem=None, duong_kinh=None, rb_ti=0.34)` | MẶT CẦU tâm I(tam) bán kính R — coordinate-tied (toạ độ + R từ đề) | `hinh_hh12_ch05.py` | method | — |
 | `mat_nghieng_luc(goc=30, day=6.0, ti_le_C=0.58, L_P=1.9, L_w=1.25, L_F=1.6, nhan_P='\\vec{P}', nhan_w='\\vec{w}', nhan_F='\\vec{F}')` | H4.18 — kéo vật lên mặt dốc nghiêng góc 'goc'° so phương ngang | `hinh_hh10_ch04.py` | method | — |
 | `mat_phang(nhan='(P)', goc=(0.0, 0.0), rw=2.0, rd=1.3, mau='blue!8', diem=None, duong=None, diem_ngoai=None, pre=None, to=True)` | MẶT PHẲNG schematic = hình bình hành phối cảnh nghiêng (nền cao w=0) | `hinh_hh11_ch04.py` | method | — |
 | `mat_phang(nhan='(\\alpha)', vtpt=False, nhan_n='\\vec n', cap_vtcp=False, nhan_uv=('\\vec u', '\\vec v'), diem_ngoai=False, mau='blue!9', pos=(0.0, 0.0), rw=1.75, rd=1.15)` | MẶT PHẲNG schematic = hình bình hành phối cảnh (hình bình hành trên nền z=0) | `hinh_hh12_ch05.py` | method | — |
 | `mat_phang_doan_chan(a, b, c, nhan='(\\alpha)', to=True, ten=('A', 'B', 'C'))` | MẶT PHẲNG cắt 3 trục tại A(a;0;0), B(0;b;0), C(0;0;c) — coordinate-tied | `hinh_hh12_ch05.py` | method | — |
+| `mau_iodine(out='hoa9_iodine', tra_bytes=False)` | Hồ tinh bột phản ứng với iodine tạo màu xanh tím (TN1 B30). | `hinh_hoa_ch09.py` | method | — |
 | `mien_nghiem(bpt, diem=None, khung=None, nhan_duong=None, ten_mien=None, out='mien_nghiem', tra_bytes=False, dpi=200)` | Vẽ miền nghiệm của 1 BPT hoặc hệ BPT bậc nhất hai ẩn trên mặt phẳng Oxy | `hinh_bpt.py` | method | — |
+| `mo_phong_la_vang(lan=None, hang=4, cot=2, out='hoa10_mplavang', tra_bytes=False)` | Mô phỏng kết quả bắn phá lá vàng: lưới hang×cot nguyên tử vàng (tròn vàng, chấm đen = hạt nhân ở tâm); vạch đứng PHẢI = phía nguồn α, vạch đứng TRÁI = | `hinh_hoa10_ch01.py` | method | — |
+| `na_ethylic(out='hoa8_na_ethylic', tra_bytes=False)` | Na phản ứng với ethylic alcohol trong ống nghiệm (gốc Hình 26.4, B26). | `hinh_hoa_ch08.py` | method | — |
 | `nhan_toado(ten, x, y, z, nhan='above right', mau=None, moc=True)` | Đặt + GHI NHÃN TOẠ ĐỘ cho đỉnh (khối 'thả' trong Oxyz — H.2.42) | `hinh_hh12_oxyz.py` | method | — |
+| `o_nguyen_to(Z, ki_hieu, ten, nguyen_tu_khoi, chu_thich=True, cau_hinh=None, out='hoa10_oNT', tra_bytes=False)` | Một ô nguyên tố: góc trên-trái số hiệu Z, giữa kí hiệu LỚN, dưới tên (tiếng Anh/IUPAC, ASCII) và nguyên tử khối trung bình (chuỗi, vd '26,982' — giữ d | `hinh_hoa10_ch02.py` | method | — |
+| `o_orbital(phan_lop, nhan_duoi=True, cho_phep_sai=False, canh=0.62, out='hoa10_oorb', tra_bytes=False)` | Ô orbital theo phân lớp | `hinh_hoa10_ch01.py` | method | — |
 | `o_vuong_3d(ten, mau=None)` | Đánh Ô VUÔNG ⊥ cho hình PHỐI CẢNH — KHÔNG ràng PHANH do=90 | `hinh_hh11_ch07.py` | method | — |
+| `ong_nghiem_phan_ung(mau_dd, vat, nhan_vat=None, nhan_dd=None, bot=False, bam=None, out='hoa6_ong', tra_bytes=False)` | Kim loại phản ứng trong ỐNG NGHIỆM (thí nghiệm dãy hoạt động hoá học) | `hinh_hoa_ch06.py` | method | — |
+| `ong_nghiem_truoc_sau(mau_truoc, mau_sau, nhan_them=None, nhan_dd=None, ket_tua_sau=None, out='hoa10_ongTS', tra_bytes=False)` | Hai ống nghiệm: TRÁI trước phản ứng (màu mau_truoc, mũi tên nhỏ nhỏ thêm thuốc thử nhan_them), mũi tên lớn →, PHẢI sau phản ứng (màu mau_sau; ket_tua_ | `hinh_hoa10_ch02.py` | method | — |
+| `ong_tia_am_cuc(out='hoa10_tiaamcuc', tra_bytes=False)` | Ống tia âm cực nằm ngang: màn huỳnh quang (trái), cực dương + cực âm (phải) nối nguồn một chiều; cặp tấm kim loại giữa ống (trên '+', dưới '−') | `hinh_hoa10_ch01.py` | method | — |
 | `parabol(a, b, c, xmin=None, xmax=None, ymin=None, ymax=None, hien_dinh=True, ten_dinh='I', hien_truc=True, hien_giao_ox=True, hien_giao_oy=True, diem_doi_xung=True, diem_them=None, nhan=None, hien_nhan=True, out='parabol', tra_bytes=False, scale=1.0)` | DO THI PARABOL y = a x^2 + b x + c (a!=0) tren he Oxy — pgfplots, may tu dung tu cong thuc | `hinh_ds10_ch06.py` | method | — |
 | `parabol_2tiep(k=0.22, q=3.6, net='dut', nhan=('L_1', 'L_2'), ten_P='P', ten_Q='Q', out='parabol_2tiep', tra_bytes=False, scale=1.0)` | PARABOL ÚP + 2 TIẾP TUYẾN NÉT ĐỨT (H9.6b — đường ray tàu lượn, dùng ở BT 9.5) | `hinh_ds11_giaitich.py` | method | — |
+| `phan_ung_phi_kim(ten, out=None, tra_bytes=False)` | Gọi NHANH 1 trong 3 sơ đồ thí nghiệm chuẩn của B18 theo TÊN: 'Fe_O2' (sắt cháy trong oxygen) · 'Na_Cl2' (natri + chlorine) · 'Fe_Cl2' (sắt + chlorine) | `hinh_hoa_ch06.py` | method | — |
 | `phanh(V, rang_buoc)` | rang_buoc: list dict, mỗi cái có 'loai' + tham số riêng (xem hinh_phang) | `hinh_core.py` | method | — |
 | `phep_chieu_ss(dinh_goc, canh, cao=2.6, phuong=(0.7, -0.35), ten_goc=None, ten_bong=None, goc=(0.0, 0.0), mp_chieu=True, nhan_mp='(\\alpha)', elip=False)` | PHÉP CHIẾU SONG SONG: hình GỐC (ở độ cao 'cao') đổ bóng xuống mặt phẳng chiếu (sàn, w=0) theo phương chiếu; vẽ tia chiếu đôi một song song | `hinh_hh11_ch04.py` | method | — |
+| `pho_khoi_luong(vach, x_min=None, x_max=None, buoc_x=None, rong=7.5, cao=4.2, out='hoa10_pho', tra_bytes=False)` | Phổ khối lượng: trục tung % số nguyên tử (0–100, vạch 25), trục hoành m/z | `hinh_hoa10_ch01.py` | method | — |
 | `proj(p)` | (u,v,w) → (x,y) màn. | `hinh_netkhuat.py` | method | — |
+| `quang_hop(out='hoa9_quanghop', tra_bytes=False)` | Sơ đồ: CO2 + H2O --quang hợp--> glucose --> tinh bột / cellulose (gốc Hình 30.1 B30). | `hinh_hoa_ch09.py` | method | — |
 | `recon3d(x, y, v)` | Dựng lại (u,v,w) từ vị trí màn (x,y) + độ sâu v đã gán (giữ NGUYÊN vị trí màn → layout bài cũ 0 lệch). | `hinh_netkhuat.py` | method | — |
 | `render_tikz_doc(tex_full, out, tra_bytes=False, dpi=200)` | Biên dịch MỘT tài liệu TikZ standalone ĐẦY ĐỦ (documentclass→end) → PNG | `hinh_core.py` | method | — |
 | `so_do_cay(goc='O', cap1=None, cap2=None, out='so_do_cay', tra_bytes=False, scale=1.0, dx=2.4, dy=2.3)` | SƠ ĐỒ HÌNH CÂY xác suất (tikz) — chuẩn SGK (gốc trên, nhánh tỏa xuống) | `hinh_xacsuat.py` | method | — |
 | `so_do_cay_dem(goc, con, out='so_do_cay_dem', tra_bytes=False, scale=1.0, dx=2.2, dy=2.0, dem_la=False)` | Sơ đồ hình cây ĐẾM (quy tắc cộng/nhân): gốc→nhánh→lá, nhãn cụm từ tiếng Việt, đa tầng & lệch độ sâu; dem_la=True tự đánh số lá | `hinh_ds10_ch08.py` | method | — |
+| `so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False)` | Sơ đồ thí nghiệm khí ghép từ KHỐI CHUẨN, xếp trái → phải, máy tự nối ống dẫn | `hinh_hoa10_ch07.py` | method | — |
 | `so_do_ham_hop(nhan_g='g', nhan_f='f', nhan_x='x', nhan_u='u=g(x)', nhan_y='y=f(u)', nhan_hop='y=f(g(x))', out='ham_hop', tra_bytes=False, scale=1.0)` | SƠ ĐỒ HÀM SỐ HỢP (H9.8, B32) | `hinh_ds11_giaitich.py` | method | — |
 | `so_do_hinh(diem, canh=None, canh_dut=None, goc_vuong=None, nhan_canh=None, nhan_diem=None, nua_tron=None, duong_tron=None, nhan_tong=None, diem_cham=None, out='sodohinh', tra_bytes=False, scale=1.0)` | SƠ ĐỒ HÌNH HỌC PHẲNG (tikz) — bài mô hình hóa (tam giác vuông, tứ giác, nửa tròn+HCN...) | `hinh_ds10_ch06.py` | method | — |
+| `so_do_lien_ket(trai, phai=None, kieu='cht', mui_ten_e=True, ba_dang=False, vong_tron=False, out='hoa10_soDoLK', tra_bytes=False)` | Sơ đồ hình thành liên kết, một dòng: nguyên tử (chấm e hoá trị) + … → sản phẩm | `hinh_hoa10_ch03.py` | method | — |
+| `so_sanh_hcl_acetic(out='hoa8_sosanh', tra_bytes=False)` | So sánh tốc độ sinh CO2: đá vôi + HCl (a) vs đá vôi + CH3COOH (b), dẫn vào Ca(OH)2 (gốc Hình 27.1 SBT, B27 — câu 27.16). | `hinh_hoa_ch08.py` | method | — |
 | `tam_giac_toa_do(a=2.0, ten_O='O', ten_A='A', ten_B='B', ten_H='H', nhan_h='h', hien_duong_cao=True, out='tamgiac_td', tra_bytes=False, scale=1.0)` | TAM GIÁC VUÔNG OAB TRÊN HỆ Oxy (H5.5) | `hinh_ds11_giaitich.py` | method | — |
+| `thi_nghiem_binh_khi(mau_khi, kieu_gia, nhan_khi=None, nhan_mau=None, nhan_sp=None, mau_sp=None, out='hoa6_binhkhi', tra_bytes=False)` | Kim loại cháy trong BÌNH KHÍ (sơ đồ thí nghiệm tác dụng với phi kim) | `hinh_hoa_ch06.py` | method | — |
+| `thi_nghiem_dan_nhiet(out='hoa6_nhiet', tra_bytes=False)` | Hai bát: 'HOT' (nước nóng ~90C) và 'ICE' (nước đá); mỗi bát cắm 4 thìa (kim loại / nhựa / gỗ / sứ) | `hinh_hoa_ch06.py` | method | — |
+| `thi_nghiem_day_hoat_dong(ten, out=None, tra_bytes=False)` | Gọi NHANH thí nghiệm dãy hoạt động hoá học B19 theo TÊN: 'Fe_HCl' (đinh sắt + dd HCl, sủi bọt) · 'Cu_AgNO3' (dây đồng lò xo + dd AgNO3, bạc xám bám, d | `hinh_hoa_ch06.py` | method | — |
+| `thi_nghiem_la_vang(out='hoa10_lavang', tra_bytes=False)` | Bố trí TN Rutherford: hộp nguồn α (phải) bắn chùm tia qua KHE HỞ của màn huỳnh quang hình trụ tới lá vàng ở tâm; sau lá: ĐA SỐ đi thẳng, MỘT SỐ lệch,  | `hinh_hoa10_ch01.py` | method | — |
 | `thiet_dien(*dinh, mau='cyan!16', net='lien', mau_vien=None)` | Tô + viền đa giác THIẾT DIỆN theo các đỉnh (tên) đã đặt | `hinh_hh11_ch04.py` | method | — |
+| `thuy_phan_tinh_bot(out='hoa9_thuyphan', tra_bytes=False)` | Thuỷ phân tinh bột: 2 ống nghiệm (1 có HCl, 2 không) trong cốc nước sôi (TN2 B30, mục II). | `hinh_hoa_ch09.py` | method | — |
 | `tia_so_vi_tri(ten_truc='s', xP=3.0, xQ=7.0, L=9.0, nhan_P='Vị trí tại $t_0$', nhan_Q='Vị trí tại $t$', nhan_doan='$s(t)-s(t_0)$', out='tia_vitri', tra_bytes=False, scale=1.0)` | TIA SỐ VỊ TRÍ VẬT (H9.2 — minh họa quãng đường đi được từ t0 đến t) | `hinh_ds11_giaitich.py` | method | — |
+| `tiep_xuc_phan_tu(kieu='pentane', out='hoa10_tiepXuc', tra_bytes=False)` | Tương tác van der Waals phụ thuộc diện tích tiếp xúc | `hinh_hoa10_ch03.py` | method | — |
+| `tinh_the_nacl(kieu='rong', nhan_ion=True, out='hoa10_NaCl', tra_bytes=False)` | Mạng tinh thể NaCl 3×3×3 nút, ion Na+ (nhỏ, cam) và Cl− (lớn, lục) XEN KẼ theo cả 3 chiều (mỗi ion có 6 ion trái dấu gần nhất) | `hinh_hoa10_ch03.py` | method | — |
 | `to_mien(ham, a, b, ham2=None, nhan_ham=None, nhan_ham2=None, xmin=-1.0, xmax=5.0, ymin=-1.0, ymax=6.0, mau='blue', mau2='red!70!black', mau_to='blue!12', nhan_can=('a', 'b'), hien_can=True, nhan_mien=None, nhan_mien_xy=None, nhan_pos=0.55, xtick=None, xticklabels=None, ytick=None, yticklabels=None, samples=200, width=8.0, height=7.0, out='tomien', tra_bytes=False, scale=1.0)` | TÔ MIỀN DIỆN TÍCH tích phân (pgfplots) — chuẩn SGK Giải tích 12 (Bài 12 hình thang cong · Bài 13 diện tích) | `hinh_ds12_giaitich.py` | method | — |
+| `trang_bac(out='hoa9_trangbac', tra_bytes=False)` | Phản ứng tráng bạc của glucose: ống nghiệm trong cốc nước nóng, thành ống tráng lớp bạc (gốc TN B29, mục II.2a). | `hinh_hoa_ch09.py` | method | — |
 | `trong_tam(ten, *dinh, nhan='right', moc=True, mau=None)` | Đặt TRỌNG TÂM của các đỉnh đã có (trung bình toạ độ — chiếu affine nên trùng trọng tâm hình học) | `hinh_hh12_ch02.py` | method | — |
+| `truc_so_delta_chi(out='hoa10_trucDelta', tra_bytes=False)` | Trục hiệu độ âm điện Δχ với hai mốc 0,4 và 1,7 (quy ước SGK) chia 3 vùng ①②③ — xem .CHU_GIAI | `hinh_hoa10_ch03.py` | method | — |
 | `truc_so_tap_hop(cac_khoang, out='truc_tap', tra_bytes=False, chuThich=None)` | TRỤC SỐ biểu diễn tập con của R: khoảng/đoạn/nửa khoảng/tia (giấu toạ độ vẽ) | `hinh_tap_hop.py` | method | — |
 | `trung_diem(M, A, B, mau=None)` | M = TRUNG ĐIỂM đoạn AB | `hinh_hh12_ch02.py` | method | — |
 | `tu_dien(nhan='ABCD', dinh_tren=None, canh=3.0, goc_o=(0.0, 0.0), hien_nhan=True, net_khuat=False)` | TỨ DIỆN phối cảnh chuẩn — 4 đỉnh, 6 cạnh (1 cạnh đáy sau KHUẤT nét đứt) | `hinh_hh12_ch02.py` | method | — |
 | `tu_dien(nhan='ABCD', dinh_tren=None, canh=3.0, goc_o=(0.0, 0.0), hien_nhan=True, net_khuat=True)` | TỨ DIỆN phối cảnh chuẩn — 4 đỉnh, 6 cạnh (1 cạnh đáy sau KHUẤT nét đứt) | `hinh_hh11_ch04.py` | method | — |
 | `vat_phong_dung(nhan_v0='$\\vec{v}_0$', nhan_h='h', ten_O='O', H=3.0, out='vat_phong', tra_bytes=False, scale=1.0)` | SƠ ĐỒ VẬT PHÓNG THẲNG ĐỨNG (H9.7, B32 mở đầu) | `hinh_ds11_giaitich.py` | method | — |
+| `xen_phu_orbital(kieu='s-p', nhan=True, out='hoa10_xenPhu', tra_bytes=False)` | Sự xen phủ orbital: AO + AO → vùng xen phủ | `hinh_hoa10_ch03.py` | method | — |
+| `xi_lanh_nen_khi(out='hoa10_xilanh', tra_bytes=False)` | Hai xi lanh cạnh nhau: trái — pít-tông cao, phân tử khí thưa; phải — pít-tông bị đẩy xuống (mũi tên lực), CÙNG số phân tử dồn trong thể tích nhỏ hơn ⇒ | `hinh_hoa10_ch06.py` | method | — |
 
 ## Đa giác  · 24 hàm
 
@@ -139,34 +191,6 @@
 |---|---|---|---|---|
 | `cat_tuyen_2duong(a='a', b='b', c='c', A='A', B='B', song_song=True, xoay_ab=8, xoay_c=108, khoang=1.9, danh_so=True, nhan_dinh=True, danh_dau_ss=False, rut_c_tren=0.5, dai=2.2)` | Cát tuyến c cắt đường a (trên) tại A và đường b (dưới) tại B | `hinh_gocdt.py` | method | — |
 | `hai_duong_cat_4goc(ten1='xx′', ten2='yy′', O='O', xoay1=10, xoay2=105, danh_so=True, nhan_dinh=True, prefix='', dai=2.2)` | Hai đường thẳng ten1, ten2 cắt nhau tại đỉnh O | `hinh_gocdt.py` | method | — |
-
-## Khối tròn xoay (trụ · nón · cầu)  · 23 hàm
-
-| Hàm | Nghĩa | File | Kiểu | Tầng |
-|---|---|---|---|---|
-| `bon_xang(R=1.0, L=3.2, nhan=None, out='bon_xang', tra_bytes=False)` | BỒN NẰM NGANG — trụ nằm ngang dài L + 2 NỬA CẦU hai đầu (H10.32). | `hinh_hh9_ch10.py` | method | — |
-| `cat_cau(R=1.7, cao=0.0, nhan_mc='R', qua_tam=True, tam='O', nhan_mp='(P)', out='cat_cau', tra_bytes=False)` | MẶT CẦU cắt bởi mặt phẳng → mặt cắt là hình tròn | `hinh_hh9_ch10.py` | method | — |
-| `cau_trong_lapphuong(a='a', canh=3.0, tam='O', out='cau_lapphuong', tra_bytes=False)` | HÌNH CẦU nội tiếp LẬP PHƯƠNG (H10.4-SBT): cầu tiếp xúc 6 mặt, bán kính a/2, tâm = tâm lập phương | `hinh_hh9_ch10.py` | method | — |
-| `ghep_ncau_tru_non(R=1.1, h_tru=1.6, h_non=1.8, nhan=None, out='ghep_ncau_tru_non', tra_bytes=False)` | GHÉP 3 TẦNG (H10.37c): NỬA CẦU (vòm trên) + TRỤ (giữa) + NÓN (chúc xuống, dưới). | `hinh_hh9_ch10.py` | method | — |
-| `hcn_quay(R=1.3, h=2.8, ten=("O'", 'A', 'B', 'O'), hien_tru=True, out='hcn_quay', tra_bytes=False)` | HÌNH CHỮ NHẬT quay quanh một CẠNH (trục đứng) sinh HÌNH TRỤ (H10.3) | `hinh_hh9_ch10.py` | method | — |
-| `hinh_cau(R=1.6, nhan_R=None, tam='O', hien_tam=True, hien_xichdao=True, duong_kinh=None, diem=None, out='cau', tra_bytes=False)` | HÌNH CẦU / MẶT CẦU phối cảnh (viền tròn + xích đạo elip) | `hinh_hh9_ch10.py` | generator | — |
-| `hinh_non(R=1.6, h=3.0, nhan_R=None, nhan_h=None, nhan_l=None, dinh='S', tam='O', trai='A', phai='B', hien_dinh_ten=True, hien_tam=True, hien_trai_phai=False, o_vuong=True, out='non', tra_bytes=False)` | HÌNH NÓN phối cảnh đứng (đỉnh trên, đáy elip, 2 đường sinh biên) | `hinh_hh9_ch10.py` | generator | — |
-| `hinh_tru(R=1.4, h=3.0, nhan_R=None, nhan_h=None, nhan_l=None, tam_tren="O'", tam_duoi='O', dinh_tren=None, dinh_duoi=None, hien_truc=True, out='tru', tra_bytes=False)` | HÌNH TRỤ phối cảnh đứng (2 đáy elip + 2 đường sinh biên) | `hinh_hh9_ch10.py` | generator | — |
-| `khai_trien_non(R=1.0, l=2.6, nhan_l=None, nhan_R=None, dinh='S', out='kt_non', tra_bytes=False)` | KHAI TRIỂN hình nón = hình quạt tròn (bán kính l, cung = 2πR) + hình tròn đáy (bán kính R). | `hinh_hh9_ch10.py` | method | — |
-| `khai_trien_tru(R=0.9, h=2.4, nhan_cv=None, nhan_h=None, nhan_R=None, out='kt_tru', tra_bytes=False)` | KHAI TRIỂN hình trụ = hình chữ nhật (rộng = chu vi 2πR, cao = h) + 2 hình tròn đáy. | `hinh_hh9_ch10.py` | method | — |
-| `mu_non_vanh(R_non=1.1, l=2.4, R_vanh=1.9, nhan=None, out='mu_non_vanh', tra_bytes=False)` | MŨ (chú hề) = hình NÓN + VÀNH (hình vành khăn phẳng) — H10.31 | `hinh_hh9_ch10.py` | method | — |
-| `non_trong_lapphuong(a='a', canh=3.2, dinh='O', out='non_lapphuong', tra_bytes=False)` | HÌNH NÓN nội tiếp trong LẬP PHƯƠNG (H10.38): đỉnh = tâm O mặt trên ABCD, đáy = hình tròn nội tiếp mặt đáy A'B'C'D' (tiếp xúc 4 cạnh) | `hinh_hh9_ch10.py` | method | — |
-| `nua_cau(R=1.6, nhan_R=None, up=True, mat_phang=False, tam='O', out='nua_cau', tra_bytes=False)` | NỬA HÌNH CẦU đứng độc lập (vòm / chao đèn / bát) — H chao đèn, mái vòm | `hinh_hh9_ch10.py` | method | — |
-| `nua_cau_non(R=1.2, h_non=2.4, nhan=None, up=True, out='nuacau_non', tra_bytes=False)` | GHÉP: NÓN + NỬA CẦU chung đáy — ốc quế kem (H10.39): nón chúc XUỐNG, vòm cầu trên | `hinh_hh9_ch10.py` | method | — |
-| `nua_cau_tru(R=1.3, h=2.2, nhan=None, out='nuacau_tru', tra_bytes=False)` | GHÉP: hình TRỤ (dưới) + NỬA HÌNH CẦU (vòm trên) — H10.37a. | `hinh_hh9_ch10.py` | method | — |
-| `tamgiac_quay(R=1.5, h=2.8, ten=('S', 'O', 'A'), hien_non=True, o_vuong=True, out='tg_quay', tra_bytes=False)` | TAM GIÁC VUÔNG quay quanh CẠNH GÓC VUÔNG (trục đứng) sinh HÌNH NÓN (H10.9a) | `hinh_hh9_ch10.py` | method | — |
-| `them_caption(anh, chu_thich, out='fig_caption', tra_bytes=False, mau='#555')` | Nướng dòng CHÚ THÍCH "Hình N…" căn giữa DƯỚI ảnh (nền trong suốt) — cho hình NEO PHẢI (text-wrap) vốn không nhận chuThich qua template | `hinh_hh9_ch10.py` | method | — |
-| `tru_chua_cau(R=1.2, n=3, nhan=None, out='tru_chua_cau', tra_bytes=False)` | HỘP/TRỤ chứa n quả CẦU xếp dọc khít (H10.29 bóng tennis · H10.7-SBT) — trụ đứng, cao = n·2R, mỗi cầu bán kính R | `hinh_hh9_ch10.py` | method | — |
-| `tru_khoan_non(R=1.3, h=2.4, nhan=None, out='tru_khoan_non', tra_bytes=False)` | HÌNH TRỤ bị KHOAN mất phần hình NÓN (đáy nón = đáy trên trụ, đỉnh ở tâm đáy dưới) — H10.28. | `hinh_hh9_ch10.py` | method | — |
-| `tru_khoet_2cau(R=1.2, h=3.0, nhan=None, out='tru_khoet_2cau', tra_bytes=False)` | TRỤ khoét 2 NỬA CẦU hai đầu (H10.8-SBT): đường tròn đáy trụ = đường tròn lớn mỗi nửa cầu (bán kính nửa cầu = R) | `hinh_hh9_ch10.py` | method | — |
-| `tru_non(R=1.3, h_tru=2.0, h_non=1.8, nhan=None, out='tru_non', tra_bytes=False)` | GHÉP: hình TRỤ (dưới) + hình NÓN (trên, chung đáy) — H10.16 dụng cụ | `hinh_hh9_ch10.py` | method | — |
-| `tru_trong_hop(R=1.0, L=3.4, nhan=None, out='tru_trong_hop', tra_bytes=False)` | HÌNH TRỤ (bóng đèn) đặt khít trong HỘP CHỮ NHẬT (H10.4/10.15) — trụ nằm ngang, hộp đáy vuông cạnh 2R, dài L | `hinh_hh9_ch10.py` | method | — |
-| `vong_bi(R=1.6, r=0.9, h=1.3, nhan=None, out='vong_bi', tra_bytes=False)` | VÒNG BI / ỐNG TRỤ RỖNG — trụ ngoài R khoét trụ trong r, cao h (H10.30). | `hinh_hh9_ch10.py` | method | — |
 
 ## Hoá học  · 8 hàm
 
@@ -234,7 +258,7 @@
 | `vanhKhan(R='R', r='r', toVanh=True, chuThich=None, nua=False, out='vanh_khan', tra_bytes=False)` | VÀNH KHĂN — hai đường tròn đồng tâm tâm O; bán kính ngoài R, trong r (r<R), mỗi bán kính có nhãn ĐẶT GIỮA đoạn; vành giữa tô nhạt (toVanh) | `hinh_tron_ve.py` | method | — |
 | `vien_phan(tam, A, B, mau='cyan!18', vien=True)` | TÔ MÀU HÌNH VIÊN PHÂN giới hạn bởi dây AB và cung nhỏ AB (A,B trên đường tròn 'tam') | `hinh_tron_ve.py` | method | — |
 
-## Dựng Word (template JS v10.50)  · 87 hàm
+## Dựng Word (template JS v10.57)  · 87 hàm
 
 | Hàm | Nghĩa | File | Kiểu | Tầng |
 |---|---|---|---|---|
@@ -327,4 +351,4 @@
 | `xacSuatDK(A, B)` | 21.4. KÝ HIỆU GÓC — OMML chuẩn SGK KNTT Việt Nam | `hieuhoc_template.js` | JS | — |
 
 ---
-**Thống kê:** 178 hàm Python (vẽ hình) + 87 hàm JS (dựng Word) = 265.
+**Thống kê:** 207 hàm Python (vẽ hình) + 87 hàm JS (dựng Word) = 294.

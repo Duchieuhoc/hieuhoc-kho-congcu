@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+# ═══════════════════════════════════════════════════════════════════
+# hinh_hoa10_ch07.py — ENTRY chương: Hóa học 10 (KNTT) Chương 7 "Nguyên tố nhóm VIIA (Halogen)"
+#   Hàm KHAI NGHĨA (generator độc lập, Đ5.9):
+#     • so_do_dieu_che_khi : sơ đồ điều chế – làm sạch – thu khí ghép từ khối chuẩn
+#                            (bình cầu + phễu, bình rửa khí, bình thu ngửa/úp/đẩy nước)
+#                            + khối 'dai_phun' (TN tính tan của khí — đài phun)
+#   Chữ trong hình CHỈ ASCII/công thức; nhãn tiếng Việt → số chú thích ①② + .CHU_GIAI
+#   (cập nhật theo LẦN GỌI GẦN NHẤT). Dùng lại được cho Hóa 11–12 (NH3, SO2, C2H2…).
+#   Xen phủ s–p (B22) → GỌI LẠI hinh_hoa10_ch03.xen_phu_orbital (không viết trùng).
+#   [40e ĐỀ XUẤT · nối 40d] Ông Bụt (Hóa THPT) 2026-12-01.
+#   ADDITIVE — module riêng, KHÔNG đụng hieuhoc_template.js / hinh_core.py / module khác.
+# ═══════════════════════════════════════════════════════════════════
+import re
+import hinh_core as _HC
+from hinh_hoa10_ch01 import _callout, _dan
+
+LOP_MODULE = [10, 11, 12]
+CUA_RENDER = {'so_do_dieu_che_khi'}
+
+_PRE = (r'\documentclass[border=5pt]{standalone}'
+        r'\usepackage{tikz}\usepackage{amsmath}'
+        r'\usetikzlibrary{arrows.meta,decorations.pathmorphing,patterns}'
+        r'\definecolor{thuytinh}{RGB}{70,90,110}'
+        r'\definecolor{nuoc}{RGB}{200,225,245}'
+        r'\definecolor{dd}{RGB}{225,235,200}'
+        r'\begin{document}')
+
+
+def _doc(body, scale=1.0):
+    return (_PRE + f'\\begin{{tikzpicture}}[line join=round,line cap=round,scale={scale}]'
+            + body + r'\end{tikzpicture}\end{document}')
+
+
+# ── HẠ TẦNG NHÃN (chung khuôn 40b–40e) ─────────────────────────────
+_SUB = str.maketrans({'₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5',
+                      '₆': '6', '₇': '7', '₈': '8', '₉': '9'})
+_TO_SUB = str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')
+_SUP = {'⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7',
+        '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '-'}
+
+
+def _tex_hoa(s):
+    """'MnO₂' → '$\\mathrm{MnO_{2}}$' ; 'cm³' → '$\\mathrm{cm^{3}}$'. Trả None nếu còn
+       ký tự ngoài ASCII (chữ tiếng Việt) — khi đó nhãn phải đi qua chú thích số."""
+    if s is None:
+        return None
+    s = str(s)
+    if '$' in s:
+        return s if s.isascii() else None
+    if re.fullmatch(r"[A-Za-z0-9()\[\]+\-·.₀-₉⁰-⁹⁺⁻]+", s) and re.search(r"[A-Z]", s):
+        s = re.sub(r"(?<=[A-Za-z)\]])(\d+)", lambda m: m.group(1).translate(_TO_SUB), s)
+    out = ''
+    i = 0
+    while i < len(s):
+        c = s[i]
+        if c in '₀₁₂₃₄₅₆₇₈₉':
+            j = i
+            while j < len(s) and s[j] in '₀₁₂₃₄₅₆₇₈₉':
+                j += 1
+            out += '_{' + s[i:j].translate(_SUB) + '}'
+            i = j
+            continue
+        if c in _SUP:
+            j = i
+            while j < len(s) and s[j] in _SUP:
+                j += 1
+            out += '^{' + ''.join(_SUP[x] for x in s[i:j]) + '}'
+            i = j
+            continue
+        if c == '→':
+            out += r'\rightarrow '
+        elif c == '−':
+            out += '-'
+        elif c == ' ':
+            out += r'\ '
+        elif c in '%#&':
+            out += '\\' + c
+        else:
+            out += c
+        i += 1
+    if not out.isascii():
+        return None
+    return r'$\mathrm{' + out + '}$'
+
+
+class _Nhan:
+    """Gom nhãn: nhãn in được (ASCII/công thức) → in thẳng; nhãn tiếng Việt → số chú
+       thích ①②… trên hình + dòng chú giải (hàm gắn vào .CHU_GIAI sau mỗi lần gọi)."""
+    def __init__(self, bat_dau=1):
+        self.cg = {}
+        self.n = bat_dau - 1
+
+    def so(self, s):
+        self.n += 1
+        self.cg[self.n] = str(s)
+        return self.n
+
+    def node(self, s, x, y, style='font=\\small', ep_so=False):
+        t = None if ep_so else _tex_hoa(s)
+        if t is not None:
+            return f"\\node[{style}] at ({x:.3f},{y:.3f}) {{{t}}};"
+        return _callout(x, y, self.so(s))
+
+
+def _so_vn(v, chu_so=None):
+    """Số kiểu Việt Nam: 0.5 → '0,5' ; 12.0 → '12'."""
+    if chu_so is None:
+        t = ('%g' % v)
+    else:
+        t = f"{v:.{chu_so}f}"
+    return t.replace('.', '{,}')
+
+
+def _gan_chu_giai(fn, cg):
+    fn.CHU_GIAI = dict(cg)
+
+
+_M_KHI = {'H2': 2, 'He': 4, 'CH4': 16, 'NH3': 17, 'C2H2': 26, 'N2': 28, 'CO': 28, 'C2H4': 28,
+          'NO': 30, 'O2': 32, 'H2S': 34, 'HCl': 36.5, 'CO2': 44, 'N2O': 44, 'NO2': 46,
+          'SO2': 64, 'Cl2': 71, 'HBr': 81, 'HF': 20, 'HI': 128}
+_TAN_NHIEU = {'HCl', 'NH3', 'SO2', 'NO2', 'HF', 'HBr', 'HI'}
+_KHI_ACID = {'Cl2', 'HCl', 'CO2', 'SO2', 'H2S', 'NO2', 'HBr', 'HI', 'HF'}
+_Y = 3.25            # cao độ đường ống nối giữa các khối
+_DUONG = "line width=1.1pt,thuytinh"
+
+
+def _lab(N, s, obj, pos, anchor='west'):
+    """Nhãn có đường dẫn: ASCII/công thức → chữ; tiếng Việt → số chú thích."""
+    t = _tex_hoa(s)
+    b = _dan(obj[0], obj[1], pos[0], pos[1])
+    if t is not None:
+        return b + f"\\node[anchor={anchor},font=\\small] at ({pos[0]:.2f},{pos[1]:.2f}) {{{t}}};"
+    return b + _callout(pos[0], pos[1], N.so(s))
+
+
+def _non(cx, day=0.0, rong=1.5, cao_than=1.9, co=0.42, cao_co=0.5, muc=None, mau='dd'):
+    """Bình tam giác (nón) đáy y=day; trả tikz. muc = cao độ mặt chất lỏng (None: rỗng)."""
+    x0, x1 = cx - rong / 2, cx + rong / 2
+    yt = day + cao_than
+    path = (f"({x0:.2f},{day:.2f}) -- ({cx-co/2:.2f},{yt:.2f}) -- ({cx-co/2:.2f},{yt+cao_co:.2f}) "
+            f"({cx+co/2:.2f},{yt+cao_co:.2f}) -- ({cx+co/2:.2f},{yt:.2f}) -- ({x1:.2f},{day:.2f}) -- cycle")
+    b = ""
+    if muc is not None:
+        k = (muc - day) / cao_than
+        xl = x0 + k * (cx - co / 2 - x0)
+        xr = x1 - k * (x1 - cx - co / 2)
+        b += f"\\fill[{mau}] ({x0:.2f},{day:.2f}) -- ({xl:.2f},{muc:.2f}) -- ({xr:.2f},{muc:.2f}) -- ({x1:.2f},{day:.2f}) -- cycle;"
+    b += (f"\\draw[{_DUONG}] ({cx-co/2:.2f},{yt+cao_co:.2f}) -- ({cx-co/2:.2f},{yt:.2f}) -- ({x0:.2f},{day:.2f}) "
+          f"-- ({x1:.2f},{day:.2f}) -- ({cx+co/2:.2f},{yt:.2f}) -- ({cx+co/2:.2f},{yt+cao_co:.2f});")
+    return b
+
+
+def _khoi_binh_cau_phieu(N, x, o):
+    cx, cy, r = x + 1.0, 2.1, 0.72
+    b = ""
+    if o.get('dun', False):
+        b += f"\\fill[black!15] ({cx-0.45:.2f},0) -- ({cx-0.3:.2f},0.6) -- ({cx+0.3:.2f},0.6) -- ({cx+0.45:.2f},0) -- cycle;"
+        b += f"\\draw[thick] ({cx-0.45:.2f},0) -- ({cx-0.3:.2f},0.6) -- ({cx+0.3:.2f},0.6) -- ({cx+0.45:.2f},0) -- cycle;"
+        b += f"\\draw[thick] ({cx:.2f},0.6) -- ({cx:.2f},0.75);"
+        b += (f"\\fill[orange!80] ({cx:.2f},0.72) .. controls ({cx-0.17:.2f},0.9) and ({cx-0.08:.2f},1.1) .. "
+              f"({cx:.2f},1.25) .. controls ({cx+0.08:.2f},1.1) and ({cx+0.17:.2f},0.9) .. ({cx:.2f},0.72);")
+    b += f"\\draw[black!60,line width=1pt] ({cx-0.8:.2f},1.36) -- ({cx+0.8:.2f},1.36);"
+    b += f"\\begin{{scope}}\\clip ({cx:.2f},{cy:.2f}) circle ({r});\\fill[dd] ({cx-1:.2f},{cy-1:.2f}) rectangle ({cx+1:.2f},{cy-0.25:.2f});\\end{{scope}}"
+    b += (f"\\draw[{_DUONG}] ({cx-0.16:.2f},3.55) -- ({cx-0.16:.2f},{cy+0.70:.2f}) arc (103:437:{r}) "
+          f"-- ({cx+0.16:.2f},3.55);")
+    b += f"\\draw[{_DUONG}] ({cx+0.16:.2f},{_Y:.2f}) -- ({x+2.0:.2f},{_Y:.2f});"
+    b += f"\\fill[black!55] ({cx-0.2:.2f},3.45) rectangle ({cx+0.2:.2f},3.65);"
+    b += f"\\draw[{_DUONG}] ({cx-0.04:.2f},2.6) -- ({cx-0.04:.2f},4.15) ({cx+0.04:.2f},2.6) -- ({cx+0.04:.2f},4.15);"
+    b += f"\\fill[black!70] ({cx-0.13:.2f},3.95) rectangle ({cx+0.13:.2f},4.05);"
+    b += f"\\fill[dd] ({cx-0.04:.2f},4.15) -- ({cx-0.32:.2f},4.6) -- ({cx+0.32:.2f},4.6) -- ({cx+0.04:.2f},4.15) -- cycle;"
+    b += (f"\\draw[{_DUONG}] ({cx-0.04:.2f},4.15) -- ({cx-0.42:.2f},4.75) -- ({cx-0.42:.2f},4.95) "
+          f"({cx+0.42:.2f},4.95) -- ({cx+0.42:.2f},4.75) -- ({cx+0.04:.2f},4.15);")
+    if o.get('phieu'):
+        b += _lab(N, o['phieu'], (cx + 0.3, 4.6), (cx + 0.85, 5.05))
+    if o.get('binh'):
+        t = _tex_hoa(o['binh'])
+        if t is not None:
+            b += f"\\node[font=\\small] at ({cx:.2f},{cy-0.45:.2f}) {{{t}}};"
+        else:
+            b += _lab(N, o['binh'], (cx - 0.3, cy - 0.45), (cx - 1.05, cy - 0.9), 'east')
+    return b, (x + 2.0, _Y), x + 2.0
+
+
+def _khoi_binh_rua_khi(N, x, o):
+    cx = x + 1.15
+    b = _non(cx, muc=0.95)
+    b += f"\\draw[{_DUONG}] ({cx-0.09:.2f},{_Y:.2f}) -- ({cx-0.09:.2f},0.22);"      # ống vào NGẬP
+    b += f"\\draw[{_DUONG}] ({cx+0.09:.2f},2.15) -- ({cx+0.09:.2f},{_Y:.2f});"      # ống ra KHÔNG ngập
+    for k in range(3):
+        b += f"\\draw[thuytinh!70] ({cx-0.2-0.04*k:.2f},{0.32+0.2*k:.2f}) circle (0.05);"
+    if o.get('dd'):
+        t = _tex_hoa(o['dd'])
+        if t is not None:
+            b += f"\\node[font=\\footnotesize] at ({cx+0.35:.2f},0.45) {{{t}}};"
+        else:
+            b += _lab(N, o['dd'], (cx + 0.4, 0.45), (cx + 1.05, 0.45))
+    if o.get('nhan'):
+        b += _lab(N, o['nhan'], (cx, -0.05), (cx, -0.55), 'north')
+    return b, (cx - 0.09, _Y), (cx + 0.09, _Y), x + 2.3
+
+
+def _khoi_binh_thu(N, x, o, khi):
+    kieu = o.get('kieu', 'ngua')
+    cx = x + 1.15
+    b = ""
+    if kieu == 'ngua':
+        b += _non(cx, muc=None)
+        b += f"\\draw[{_DUONG}] ({cx:.2f},{_Y:.2f}) -- ({cx:.2f},0.25);"
+        vao = (cx, _Y)
+        if o.get('nut'):
+            b += (f"\\fill[black!12] ({cx-0.3:.2f},2.35) .. controls ({cx-0.4:.2f},2.6) .. ({cx-0.15:.2f},2.62) "
+                  f".. controls ({cx:.2f},2.75) .. ({cx+0.17:.2f},2.62) .. controls ({cx+0.42:.2f},2.6) .. ({cx+0.3:.2f},2.35) -- cycle;")
+            b += _lab(N, o['nut'], (cx + 0.3, 2.5), (cx + 0.95, 2.75))
+        if o.get('nhan'):
+            t = _tex_hoa(o['nhan'])
+            b += (f"\\node[font=\\small] at ({cx+0.25:.2f},0.7) {{{t}}};" if t is not None
+                  else _lab(N, o['nhan'], (cx + 0.3, 0.7), (cx + 1.1, 0.7)))
+    elif kieu == 'up':
+        # bình tam giác úp ngược (miệng dưới), ống dẫn luồn từ dưới lên sát đáy bình
+        b += (f"\\draw[{_DUONG}] ({cx-0.21:.2f},0.6) -- ({cx-0.21:.2f},1.1) -- ({cx-0.75:.2f},3.0) -- "
+              f"({cx+0.75:.2f},3.0) -- ({cx+0.21:.2f},1.1) -- ({cx+0.21:.2f},0.6);")
+        b += f"\\draw[{_DUONG}] ({x+0.15:.2f},{_Y:.2f}) -- ({x+0.15:.2f},0.3) -- ({cx:.2f},0.3) -- ({cx:.2f},2.75);"
+        vao = (x + 0.15, _Y)
+        if o.get('nhan'):
+            t = _tex_hoa(o['nhan'])
+            b += (f"\\node[font=\\small] at ({cx+0.3:.2f},2.4) {{{t}}};" if t is not None
+                  else _lab(N, o['nhan'], (cx + 0.35, 2.4), (cx + 1.1, 2.4)))
+    elif kieu == 'day_nuoc':
+        b += f"\\fill[nuoc] ({x+0.2:.2f},0) rectangle ({x+2.1:.2f},0.85);"
+        b += f"\\draw[{_DUONG}] ({x+0.2:.2f},1.15) -- ({x+0.2:.2f},0) -- ({x+2.1:.2f},0) -- ({x+2.1:.2f},1.15);"
+        b += f"\\fill[nuoc] ({cx-0.2:.2f},0.35) rectangle ({cx+0.2:.2f},1.6);"
+        b += (f"\\draw[{_DUONG}] ({cx-0.2:.2f},0.35) -- ({cx-0.2:.2f},2.6) arc (180:0:0.2) -- ({cx+0.2:.2f},0.35);")
+        b += f"\\draw[{_DUONG}] ({x+0.45:.2f},{_Y:.2f}) -- ({x+0.45:.2f},0.2) -- ({cx:.2f},0.2) -- ({cx:.2f},0.5);"
+        for k in range(3):
+            b += f"\\draw[thuytinh!70] ({cx:.2f},{0.7+0.25*k:.2f}) circle (0.05);"
+        vao = (x + 0.45, _Y)
+        if o.get('nhan'):
+            t = _tex_hoa(o['nhan'])
+            b += (f"\\node[font=\\small] at ({cx+0.55:.2f},2.2) {{{t}}};" if t is not None
+                  else _lab(N, o['nhan'], (cx + 0.2, 2.2), (cx + 0.9, 2.2)))
+    else:
+        raise ValueError(f"[PHANH so_do_dieu_che_khi] binh_thu kieu phải 'ngua'|'up'|'day_nuoc', khai {kieu!r}.")
+    if khi is not None:
+        M = _M_KHI[khi]
+        if kieu == 'ngua' and not M > 29:
+            raise ValueError(f"[PHANH so_do_dieu_che_khi] {khi} (M = {M}) NHẸ hơn không khí (29) — không thu bằng bình NGỬA; dùng 'up'.")
+        if kieu == 'up' and not M < 29:
+            raise ValueError(f"[PHANH so_do_dieu_che_khi] {khi} (M = {M}) NẶNG hơn không khí (29) — không thu bằng bình ÚP; dùng 'ngua'.")
+        if kieu == 'day_nuoc' and khi in _TAN_NHIEU:
+            raise ValueError(f"[PHANH so_do_dieu_che_khi] {khi} tan nhiều trong nước — không thu bằng cách đẩy nước.")
+    return b, vao, x + 2.4
+
+
+def _khoi_dai_phun(N, x, o):
+    cx = x + 1.3
+    b = f"\\draw[line width=1.6pt,black!55] ({x+0.1:.2f},0) -- ({x+0.1:.2f},4.9) -- ({cx-0.25:.2f},4.9);"
+    b += f"\\draw[line width=1.2pt,black!55] ({x+0.1:.2f},3.0) -- ({cx-0.2:.2f},3.0);"
+    b += (f"\\draw[{_DUONG}] ({cx-0.16:.2f},2.75) -- ({cx-0.16:.2f},3.35) arc (257:-77:0.75) "
+          f"-- ({cx+0.16:.2f},2.75);")
+    b += f"\\fill[black!55] ({cx-0.2:.2f},2.65) rectangle ({cx+0.2:.2f},2.85);"
+    b += f"\\fill[nuoc] ({cx-0.8:.2f},0) rectangle ({cx+0.8:.2f},0.85);"
+    b += f"\\draw[{_DUONG}] ({cx-0.8:.2f},1.25) -- ({cx-0.8:.2f},0) -- ({cx+0.8:.2f},0) -- ({cx+0.8:.2f},1.25);"
+    b += f"\\draw[{_DUONG}] ({cx-0.04:.2f},0.12) -- ({cx-0.04:.2f},4.05) ({cx+0.04:.2f},0.12) -- ({cx+0.04:.2f},4.05);"
+    for ang in (60, 90, 120):
+        import math
+        dx, dy = 0.45 * math.cos(math.radians(ang)), 0.45 * math.sin(math.radians(ang))
+        b += f"\\draw[nuoc!60!blue,line width=1.3pt] ({cx:.2f},4.08) -- ({cx+dx:.2f},{4.08+dy:.2f});"
+    if o.get('khi'):
+        t = _tex_hoa(o['khi'])
+        b += (f"\\node[font=\\small] at ({cx+0.38:.2f},3.75) {{{t}}};" if t is not None
+              else _lab(N, o['khi'], (cx + 0.4, 3.7), (cx + 1.2, 3.7)))
+    if o.get('nuoc'):
+        b += _lab(N, o['nuoc'], (cx + 0.5, 0.45), (cx + 1.25, 0.45))
+    return b, x + 2.8
+
+
+def so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False):
+    """Sơ đồ thí nghiệm khí ghép từ KHỐI CHUẨN, xếp trái → phải, máy tự nối ống dẫn.
+       buoc: list (loai, tuy_chon). Loại khối:
+         • 'binh_cau_phieu' {'phieu': chất trong phễu, 'binh': chất trong bình cầu, 'dun': True|False}
+           — phễu nhỏ giọt + bình cầu có nhánh; dun=True vẽ đèn cồn. Phải là khối ĐẦU.
+         • 'binh_rua_khi' {'dd': dung dịch trong bình, 'nhan': tên bình} — ống vào NGẬP dung dịch,
+           ống ra KHÔNG ngập (máy vẽ đúng chiều). Dùng làm bình làm khô / rửa khí.
+         • 'binh_thu' {'kieu': 'ngua'|'up'|'day_nuoc', 'nhan': khí thu, 'nut': chất tẩm ở miệng bình}
+           — phải là khối CUỐI.
+         • 'dai_phun' {'khi': khí trong bình, 'nuoc': nhãn cốc nước} — TN tính tan (đài phun), đứng MỘT MÌNH.
+       khi: công thức khí cần thu ('Cl2','HCl','NH3','O2','H2','CO2','SO2'…) để PHANH kiểm nghĩa:
+         ngửa ⇔ M > 29; úp ⇔ M < 29; không đẩy nước với khí tan nhiều (HCl, NH3, SO2…);
+         không dùng dung dịch kiềm (NaOH/KOH) ở bình rửa khi khí là khí acid (Cl2, HCl, CO2, SO2…).
+       Nhãn tiếng Việt máy đổi thành số chú thích (đọc .CHU_GIAI sau khi gọi)."""
+    if not buoc:
+        raise ValueError("[PHANH so_do_dieu_che_khi] buoc rỗng.")
+    if khi is not None and khi not in _M_KHI:
+        raise ValueError(f"[PHANH so_do_dieu_che_khi] khí {khi!r} chưa có trong bảng M ({', '.join(sorted(_M_KHI))}).")
+    loai = [l for l, _ in buoc]
+    for l in loai:
+        if l not in ('binh_cau_phieu', 'binh_rua_khi', 'binh_thu', 'dai_phun'):
+            raise ValueError(f"[PHANH so_do_dieu_che_khi] khối lạ {l!r}.")
+    if 'dai_phun' in loai and len(loai) > 1:
+        raise ValueError("[PHANH so_do_dieu_che_khi] 'dai_phun' đứng một mình.")
+    if 'binh_cau_phieu' in loai and loai[0] != 'binh_cau_phieu':
+        raise ValueError("[PHANH so_do_dieu_che_khi] 'binh_cau_phieu' phải là khối đầu.")
+    if 'binh_thu' in loai and loai[-1] != 'binh_thu':
+        raise ValueError("[PHANH so_do_dieu_che_khi] 'binh_thu' phải là khối cuối.")
+    if loai.count('binh_cau_phieu') > 1 or loai.count('binh_thu') > 1:
+        raise ValueError("[PHANH so_do_dieu_che_khi] mỗi sơ đồ một bình phản ứng, một bình thu.")
+    N = _Nhan()
+    b = ""
+    x = 0.0
+    ra_truoc = None
+    for l, o in buoc:
+        o = o or {}
+        if l == 'binh_cau_phieu':
+            t, ra, x = _khoi_binh_cau_phieu(N, x, o)
+            b += t
+            ra_truoc = ra
+        elif l == 'binh_rua_khi':
+            dd = str(o.get('dd', ''))
+            if khi in _KHI_ACID and any(k in dd for k in ('NaOH', 'KOH', 'Ca(OH)', 'kiềm')):
+                raise ValueError(f"[PHANH so_do_dieu_che_khi] dung dịch kiềm hấp thụ mất {khi} — không đặt ở bình rửa/làm khô.")
+            t, vao, ra, x = _khoi_binh_rua_khi(N, x, o)
+            b += t
+            if ra_truoc:
+                b += f"\\draw[{_DUONG}] ({ra_truoc[0]:.2f},{_Y:.2f}) -- ({vao[0]:.2f},{_Y:.2f});"
+            ra_truoc = ra
+        elif l == 'binh_thu':
+            t, vao, x = _khoi_binh_thu(N, x, o, khi)
+            b += t
+            if ra_truoc:
+                b += f"\\draw[{_DUONG}] ({ra_truoc[0]:.2f},{_Y:.2f}) -- ({vao[0]:.2f},{_Y:.2f});"
+        else:
+            t, x = _khoi_dai_phun(N, x, o)
+            b += t
+    p = _HC.render_tikz_doc(_doc(b), out, tra_bytes)
+    _gan_chu_giai(so_do_dieu_che_khi, N.cg)
+    return p
+
+
+so_do_dieu_che_khi.CHU_GIAI = {}
