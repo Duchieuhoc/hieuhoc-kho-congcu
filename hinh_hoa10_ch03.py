@@ -677,7 +677,7 @@ def dung_cu_thu_dan_dien(den_sang=None, coc=None, out='hoa10_thuDanDien', tra_by
     if coc:
         b += "\\fill[blue!12] (-0.85,-0.75) rectangle (0.85,0.45);"
         b += "\\draw[thuytinh,line width=1.1pt] (-0.85,0.9) -- (-0.85,-0.75) -- (0.85,-0.75) -- (0.85,0.9);"
-        b += "\\draw[line width=1.6pt,black!65] (-0.25,0.0) -- (-0.25,-0.5) (0.25,0.0) -- (0.25,-0.5);"
+        b += "\\draw[line width=1.6pt,black!65] (-0.25,1.2) -- (-0.25,-0.5) (0.25,1.2) -- (0.25,-0.5);"   # vẽ lại TRỌN chân sau nền dung dịch (40f: hết đứt nét)
         t = _tex_hoa(coc)
         b += _dan(0.6, -0.4, 1.35, -0.4)
         b += (f"\\node[anchor=west,font=\\small] at (1.4,-0.4) {{{t}}};" if t else _callout(1.5, -0.4, N.so(coc)))
