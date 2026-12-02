@@ -6,6 +6,8 @@ import hinh_hoa10_ch03 as M
 
 CA = [   # (hàm, tham số mẫu) — bám NGUON/PHIEU HOA10_CH03
     ('ki_hieu_electron',     dict(ki_hieu='N', so_e=5)),
+    ('ki_hieu_electron',     dict(ki_hieu='Mg', so_e=2, ghep_cap=True)),
+    ('cong_thuc_electron',   dict(spec='SO2', kieu='lewis')),
     ('cong_thuc_electron',   dict(spec='NH3')),
     ('cong_thuc_electron',   dict(spec='CO2', kieu='lewis')),
     ('cong_thuc_electron',   dict(spec='N2', kieu='cau_tao')),
@@ -23,6 +25,7 @@ CA = [   # (hàm, tham số mẫu) — bám NGUON/PHIEU HOA10_CH03
 ]
 SAI = [
     ('ki_hieu_electron',     dict(ki_hieu='N', so_e=9)),                  # quá 8 e hoá trị
+    ('ki_hieu_electron',     dict(ki_hieu='O', so_e=6, ghep_cap=True)),   # ghép cặp chỉ cho 2 e
     ('cong_thuc_electron',   dict(spec='BF3')),                           # thiếu octet (cần cho_phep_ngoai_le)
     ('so_do_lien_ket',       dict(trai=[('Ca', 2), ('Cl', 7)], kieu='ion')),  # e nhường ≠ nhận
     ('dung_cu_thu_dan_dien', dict(den_sang=True)),                        # có kết quả mà không có vật thử

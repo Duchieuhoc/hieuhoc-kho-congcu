@@ -310,7 +310,7 @@ def _ve_pt(nt, lk, q, dien_tich, kieu, x0=0.0, y0=0.0, cho_phep_ngoai_le=False, 
             a2 = (xj - ux * rj, yj - uy * rj)
             nx, ny = -uy, ux
             offs = {1: [0], 2: [-0.055, 0.055], 3: [-0.085, 0, 0.085]}[so]
-            mui = '-{Stealth[length=5pt]}' if (bac == 'cho' and kieu == 'cau_tao') else ''
+            mui = '-{Stealth[length=5pt]}' if (bac == 'cho' and kieu in ('lewis', 'cau_tao')) else ''  # 40j: Lewis cũng vẽ mũi tên cho – nhận (quy ước SBT)
             for o in offs:
                 b += (f"\\draw[line width=0.8pt{',' + mui if mui else ''}] ({a1[0]+nx*o:.3f},{a1[1]+ny*o:.3f}) -- "
                       f"({a2[0]+nx*o:.3f},{a2[1]+ny*o:.3f});")
@@ -335,7 +335,7 @@ def _ve_pt(nt, lk, q, dien_tich, kieu, x0=0.0, y0=0.0, cho_phep_ngoai_le=False, 
 # ═══════════════════════════════════════════════════════════════════
 # 1. ki_hieu_electron
 # ═══════════════════════════════════════════════════════════════════
-def _cham_nguyen_tu(k, so_e, cx, cy, mat=None):
+def _cham_nguyen_tu(k, so_e, cx, cy, mat=None, ghep_cap=False):
     """Kí hiệu + so_e chấm. mat: dict hướng → số e đơn ƯU TIÊN đặt ở hướng đó (mặt hướng về
        nguyên tử bạn); phần còn lại ghép cặp ở các hướng khác. Trả (tikz, vị trí chấm đơn theo hướng)."""
     b = f"\\node[font=\\large,inner sep=0pt] at ({cx:.3f},{cy:.3f}) {{$\\mathrm{{{k}}}$}};"
@@ -348,7 +348,10 @@ def _cham_nguyen_tu(k, so_e, cx, cy, mat=None):
         raise ValueError("[PHANH] số e đơn vượt số e hoá trị.")
     trong = [h for h in ('u', 'r', 'd', 'l') if h not in don]
     cap = {}
-    if not mat:
+    if ghep_cap and not mat:
+        # 40j: 2 e hoá trị (He, nhóm IIA) vẽ thành MỘT cặp bên phải, theo SGK
+        cap['r'] = 2
+    elif not mat:
         # quy ước Lewis: điền đơn lần lượt 4 phía rồi ghép cặp
         for idx in range(so_e):
             h = ('u', 'r', 'd', 'l')[idx % 4]
@@ -378,15 +381,21 @@ def _cham_nguyen_tu(k, so_e, cx, cy, mat=None):
     return b, vi_tri
 
 
-def ki_hieu_electron(ki_hieu, so_e, out='hoa10_kiHieuE', tra_bytes=False):
+def ki_hieu_electron(ki_hieu, so_e, out='hoa10_kiHieuE', tra_bytes=False, ghep_cap=None):
     """Kí hiệu nguyên tố kèm so_e chấm electron hoá trị, quy ước Lewis: đặt lần lượt 1 e ở
        4 phía (trên, phải, dưới, trái) rồi mới ghép cặp. PHANH: 1 ≤ so_e ≤ 8; nếu kí hiệu có
-       trong bảng nguyên tố nhóm A thì so_e phải đúng số e hoá trị."""
+       trong bảng nguyên tố nhóm A thì so_e phải đúng số e hoá trị.
+       ghep_cap (40j): None = tự động (He luôn vẽ 1 cặp); True = 2 e vẽ thành 1 cặp (nhóm IIA như
+       SGK: Be, Mg, Ca…); False = 2 chấm đơn. PHANH: ghep_cap=True chỉ dùng khi so_e == 2."""
+    if ghep_cap is None:
+        ghep_cap = (ki_hieu == 'He')
+    if ghep_cap and so_e != 2:
+        raise ValueError("[PHANH ki_hieu_electron] ghep_cap=True chỉ dùng cho so_e = 2 (He, nhóm IIA).")
     if not 1 <= so_e <= 8:
         raise ValueError("[PHANH ki_hieu_electron] so_e phải 1–8.")
     if ki_hieu in _VAL and ki_hieu != 'X' and _VAL[ki_hieu] != so_e:
         raise ValueError(f"[PHANH ki_hieu_electron] {ki_hieu} có {_VAL[ki_hieu]} e hoá trị, khai {so_e}.")
-    b, _ = _cham_nguyen_tu(ki_hieu, so_e, 0, 0)
+    b, _ = _cham_nguyen_tu(ki_hieu, so_e, 0, 0, ghep_cap=ghep_cap)
     return _HC.render_tikz_doc(_doc(b), out, tra_bytes)
 
 
@@ -399,7 +408,7 @@ ki_hieu_electron.CHU_GIAI = {}
 def cong_thuc_electron(spec, kieu='electron', cho_nhan=None, dien_tich=None, cho_phep_ngoai_le=False,
                        out='hoa10_ctE', tra_bytes=False):
     """Công thức electron ('electron': mọi e là chấm), Lewis ('lewis': cặp chung = gạch, cặp riêng
-       = chấm) hoặc cấu tạo ('cau_tao': chỉ gạch; liên kết cho – nhận = mũi tên từ nguyên tử CHO).
+       = chấm) hoặc cấu tạo ('cau_tao': chỉ gạch). Liên kết cho – nhận = mũi tên từ nguyên tử CHO ở cả 'lewis' lẫn 'cau_tao' (40j).
        spec — một trong:
          • tên mẫu: 'H2','Cl2','F2','Br2','I2','X2','O2','N2','HF','HCl','HBr','HI','HX','H2O','H2S',
            'NH3','PH3','CH4','CO2','BH3','BF3','NH4+','HCN','C2H2','C2H4','C2H6','HClO','H2O2',
