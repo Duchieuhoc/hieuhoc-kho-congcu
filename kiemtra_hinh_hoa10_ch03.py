@@ -8,6 +8,7 @@ CA = [   # (hàm, tham số mẫu) — bám NGUON/PHIEU HOA10_CH03
     ('ki_hieu_electron',     dict(ki_hieu='N', so_e=5)),
     ('ki_hieu_electron',     dict(ki_hieu='Mg', so_e=2, ghep_cap=True)),
     ('cong_thuc_electron',   dict(spec='SO2', kieu='lewis')),
+    ('cong_thuc_electron',   dict(spec={'nt': [('C', 0, 0), ('O', 1, 0)], 'lk': [(0, 1, 2), (1, 0, 'cho')]}, kieu='lewis')),  # 40k CO
     ('cong_thuc_electron',   dict(spec='NH3')),
     ('cong_thuc_electron',   dict(spec='CO2', kieu='lewis')),
     ('cong_thuc_electron',   dict(spec='N2', kieu='cau_tao')),

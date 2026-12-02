@@ -289,14 +289,25 @@ def _ve_pt(nt, lk, q, dien_tich, kieu, x0=0.0, y0=0.0, cho_phep_ngoai_le=False, 
     b = ""
     for i, (k, _, _) in enumerate(nt):
         b += f"\\node[font=\\large,inner sep=0pt] at ({P[i][0]:.3f},{P[i][1]:.3f}) {{$\\mathrm{{{k}}}$}};"
+    # 40k: nhiều khai báo cùng một cặp nguyên tử (VD CO: bậc 2 + 'cho') → gộp thành một bó vạch,
+    #      chia khe chung; vạch 'cho' xếp NGOÀI CÙNG (trước: các khai báo vẽ chồng lên nhau).
+    tong, co_cho = {}, {}
     for i, j, bac in lk:
+        kp = frozenset((i, j))
+        tong[kp] = tong.get(kp, 0) + (1 if bac == 'cho' else bac)
+        co_cho[kp] = co_cho.get(kp, False) or bac == 'cho'
+    da = {}
+    for i, j, bac in sorted(lk, key=lambda t: t[2] == 'cho'):
         (xi, yi), (xj, yj) = P[i], P[j]
         ngang = abs(yj - yi) < 1e-9
         so = 1 if bac == 'cho' else bac
+        kp = frozenset((i, j))
+        n, k0 = tong[kp], da.get(kp, 0)
+        da[kp] = k0 + so
         if kieu == 'electron':
             mx, my = (xi + xj) / 2, (yi + yj) / 2
             for s in range(so):
-                off = (s - (so - 1) / 2) * 0.13
+                off = (k0 + s - (n - 1) / 2) * 0.13
                 ax, ay = (mx + off, my) if ngang else (mx, my + off)
                 ox, oy = (0, 0.06) if ngang else (0.06, 0)
                 b += (f"\\fill ({ax-ox:.3f},{ay-oy:.3f}) circle (1.25pt);"
@@ -309,7 +320,9 @@ def _ve_pt(nt, lk, q, dien_tich, kieu, x0=0.0, y0=0.0, cho_phep_ngoai_le=False, 
             a1 = (xi + ux * ri, yi + uy * ri)
             a2 = (xj - ux * rj, yj - uy * rj)
             nx, ny = -uy, ux
-            offs = {1: [0], 2: [-0.055, 0.055], 3: [-0.085, 0, 0.085]}[so]
+            khe = 0.1 if (co_cho[kp] and n > 1) else {1: 0, 2: 0.11, 3: 0.085}[n]
+            chieu = 1 if i < j else -1          # pháp tuyến đổi dấu khi khai ngược chiều (j, i)
+            offs = [chieu * (k0 + s - (n - 1) / 2) * khe for s in range(so)]
             mui = '-{Stealth[length=5pt]}' if (bac == 'cho' and kieu in ('lewis', 'cau_tao')) else ''  # 40j: Lewis cũng vẽ mũi tên cho – nhận (quy ước SBT)
             for o in offs:
                 b += (f"\\draw[line width=0.8pt{',' + mui if mui else ''}] ({a1[0]+nx*o:.3f},{a1[1]+ny*o:.3f}) -- "
@@ -416,7 +429,7 @@ def cong_thuc_electron(spec, kieu='electron', cho_nhan=None, dien_tich=None, cho
          • {'tam': 'O', 'quanh': ['H','H'], 'bac': [1,1], 'q': [...], 'dien_tich': 0} (quanh theo thứ
            tự trái, phải, dưới, trên);
          • {'nt': [(kí hiệu, x, y)…] trên lưới ô vuông, 'lk': [(i, j, 1|2|3|'cho')…], 'q': [điện tích
-           từng nguyên tử], 'dien_tich': tổng} — 'cho' = cặp e của i cho j.
+           từng nguyên tử], 'dien_tich': tổng} — 'cho' = cặp e của i cho j; cùng một cặp nguyên tử được khai nhiều dòng (VD CO: (0,1,2) và (1,0,'cho')) thì máy gộp thành một bó vạch, vạch cho – nhận ở ngoài cùng (40k).
        MÁY tự tính số cặp riêng (e hoá trị − e góp liên kết − điện tích) và tự đặt chấm.
        cho_nhan=[(i, j)]: đánh dấu liên kết i→j là cho – nhận. Ion vẽ trong ngoặc vuông + điện tích.
        PHANH: e còn lại phải chia cặp; mỗi nguyên tử đạt octet (H: 2 e) — cho_phep_ngoai_le=True chỉ
