@@ -1,4 +1,4 @@
-// HIEUHOC_TEMPLATE — CHÍNH THỨC | VERSION: v10.60 (2026-12-01) [40i]: (1) _RE_TOAN +⇌ ⇄ ↘ ↙ (U+21CC U+21C4 U+2198 U+2199) → Cambria Math (Times New Roman thiếu glyph). (2) _lotNhanTrung KHÔNG lột khi lột xong câu rỗng — phương án trắc nghiệm là kí hiệu nguyên tố "B." (boron) / "C." (carbon) bị xoá thành rỗng. Lộ khi OB QC HOA10_CH02_B07/B08/B09. ADDITIVE — chữ ký 0 đổi. | VERSION: v10.59 (2026-12-01) [40h]: kiHieuNguyenTu — kí hiệu nguyên tố IN ĐỨNG (m:sty p, như SGK) + ô số khối/số hiệu bỏ trống dùng U+200B (Word không vẽ ô giữ chỗ). Chữ ký 0 đổi → KHÔNG regen API (chỉ tem). Lộ khi OB QC HOA10_CH01_B02 (142 kí hiệu nghiêng). ADDITIVE — chỉ đổi hiển thị hàm 40g. | VERSION: v10.58 (2026-12-01) [40g]: +kiHieuNguyenTu(kiHieu, soKhoi, soHieu) — kí hiệu nguyên tử ᴬ_Z X (OMML m:sPre), ADDITIVE, không đổi hàm cũ. Trước: v10.57 [33zu] (2026-11-24): VÁ 2 LỚP LỖI WORD-ONLY CONTENT-LOSS IM LẶNG (bài học OB QC DS7_CH07_B24). (1) run() CHẶN text là MẢNG (trước: TextRun nuốt mảng → <w:t xml:space="default"/> RỖNG, mất chữ; vd mucTieu({kienThuc:[...]})). (2) kiemMay +2 cửa: bắt run RỖNG <w:t xml:space="default"/> (nội dung bị nuốt) + bắt tag KHÔNG-namespace trong document.xml (rác serialize kiểu <rootKey> do đẩy MẢNG Paragraph vào children không spread — _quetXmlRac chỉ bắt <0/> đầu phi-chữ). ADDITIVE — chữ ký hàm KHÔNG đổi → KHÔNG cần regen API; bài cũ 0 ảnh hưởng (clean B24 rebuild kiemMay=[]). | 
+// HIEUHOC_TEMPLATE — CHÍNH THỨC | VERSION: v10.61 (2026-12-02) [40m]: +soOxiHoa(kiHieu, so) — số oxi hoá đặt TRÊN kí hiệu (OMML m:limUpp, như SGK \overset) + muiTenDK(tren, duoi, kieu) — mũi tên phản ứng kèm điều kiện trên/dưới (m:limUpp/m:limLow; kieu "→"|"⇌"). Lộ khi OB QC HOA10_CH04_B15/B16 (AI Soạn tạm dùng luyThua → trông như điện tích ion). ADDITIVE — không đổi hàm cũ. | VERSION: v10.60 (2026-12-01) [40i]: (1) _RE_TOAN +⇌ ⇄ ↘ ↙ (U+21CC U+21C4 U+2198 U+2199) → Cambria Math (Times New Roman thiếu glyph). (2) _lotNhanTrung KHÔNG lột khi lột xong câu rỗng — phương án trắc nghiệm là kí hiệu nguyên tố "B." (boron) / "C." (carbon) bị xoá thành rỗng. Lộ khi OB QC HOA10_CH02_B07/B08/B09. ADDITIVE — chữ ký 0 đổi. | VERSION: v10.59 (2026-12-01) [40h]: kiHieuNguyenTu — kí hiệu nguyên tố IN ĐỨNG (m:sty p, như SGK) + ô số khối/số hiệu bỏ trống dùng U+200B (Word không vẽ ô giữ chỗ). Chữ ký 0 đổi → KHÔNG regen API (chỉ tem). Lộ khi OB QC HOA10_CH01_B02 (142 kí hiệu nghiêng). ADDITIVE — chỉ đổi hiển thị hàm 40g. | VERSION: v10.58 (2026-12-01) [40g]: +kiHieuNguyenTu(kiHieu, soKhoi, soHieu) — kí hiệu nguyên tử ᴬ_Z X (OMML m:sPre), ADDITIVE, không đổi hàm cũ. Trước: v10.57 [33zu] (2026-11-24): VÁ 2 LỚP LỖI WORD-ONLY CONTENT-LOSS IM LẶNG (bài học OB QC DS7_CH07_B24). (1) run() CHẶN text là MẢNG (trước: TextRun nuốt mảng → <w:t xml:space="default"/> RỖNG, mất chữ; vd mucTieu({kienThuc:[...]})). (2) kiemMay +2 cửa: bắt run RỖNG <w:t xml:space="default"/> (nội dung bị nuốt) + bắt tag KHÔNG-namespace trong document.xml (rác serialize kiểu <rootKey> do đẩy MẢNG Paragraph vào children không spread — _quetXmlRac chỉ bắt <0/> đầu phi-chữ). ADDITIVE — chữ ký hàm KHÔNG đổi → KHÔNG cần regen API; bài cũ 0 ảnh hưởng (clean B24 rebuild kiemMay=[]). | 
 // File DUY NHẤT. Scripts require("./hieuhoc_template.js").
 /**
  * ═══════════════════════════════════════════════════════════════
@@ -2741,6 +2741,57 @@ function kiHieuNguyenTu(kiHieu, soKhoi, soHieu) {
   }));
 }
 
+// [40m] SỐ OXI HOÁ ĐẶT TRÊN KÍ HIỆU (Hóa 10 Ch.4) — OMML m:limUpp (như \overset{+3}{Fe} của SGK).
+//   KHÔNG dùng luyThua (Fe⁺³ ở góc phải = trông như ĐIỆN TÍCH ION, sai quy ước SGK). Lộ khi OB QC HOA10_CH04_B15 (AI Soạn báo thiếu hàm).
+//   kiHieu: "Fe", "Mn", "Fe₂"… (chỉ số dưới Unicode chấp nhận, hoặc OMML lồng như chiSoDuoi) · so: "+3", "-2", "0", "+8/3".
+//   Kí hiệu + số đều IN ĐỨNG (m:sty p). Dấu âm gõ ASCII "-" (kiemMay cấm U+2212). Trả _dmath → lồng được.
+// Ví dụ: para([run("Trong "), soOxiHoa("Fe", "+3"), soOxiHoa("Cl", "-1"), run("₃ …")])
+function soOxiHoa(kiHieu, so) {
+  const _dung = x => {
+    if (typeof x !== "string" && typeof x !== "number") return _mathChild(x);
+    const r = new MathRunSized(String(x));
+    r.root.unshift(new BuilderElement({ name: "m:rPr", children: [
+      new BuilderElement({ name: "m:sty", attributes: { val: { key: "m:val", value: "p" } } }) ] }));
+    return [r];
+  };
+  const _rong = v => (v === undefined || v === null || v === "" ? "​" : v);
+  return _dmath(new BuilderElement({
+    name: "m:limUpp",
+    children: [
+      createMathBase({ children: _dung(_rong(kiHieu)) }),
+      new BuilderElement({ name: "m:lim", children: _dung(_rong(so)) }),
+    ],
+  }));
+}
+
+// [40m] MŨI TÊN PHẢN ỨNG KÈM ĐIỀU KIỆN (Hóa) — điều kiện TRÊN mũi tên (m:limUpp), tuỳ chọn điều kiện DƯỚI (bọc m:limLow).
+//   Thay cho luyThua("→","t°") (đặt điều kiện ở góc phải, sai hình thức SGK). Lộ khi OB QC HOA10_CH04_B15/B16.
+//   tren: "t°", "xt, t°", OMML lồng… · duoi: tuỳ chọn ("" / bỏ = không có) · kieu: "→" (mặc định, vẽ ⟶ dài) | "⇌" (thuận nghịch) | kí tự khác.
+// Ví dụ: para([run("2KClO₃ "), muiTenDK("t°, MnO₂"), run(" 2KCl + 3O₂")]);  muiTenDK("xt", "t°, p", "⇌")
+function muiTenDK(tren, duoi, kieu) {
+  const k = (kieu === undefined || kieu === null || kieu === "" || kieu === "→") ? "⟶" : String(kieu);
+  const _dung = x => {
+    if (typeof x !== "string" && typeof x !== "number") return _mathChild(x);
+    const r = new MathRunSized(String(x));
+    r.root.unshift(new BuilderElement({ name: "m:rPr", children: [
+      new BuilderElement({ name: "m:sty", attributes: { val: { key: "m:val", value: "p" } } }) ] }));
+    return [r];
+  };
+  const coTren = !(tren === undefined || tren === null || tren === "");
+  const coDuoi = !(duoi === undefined || duoi === null || duoi === "");
+  let el = coTren
+    ? new BuilderElement({ name: "m:limUpp", children: [
+        createMathBase({ children: _dung(k) }),
+        new BuilderElement({ name: "m:lim", children: _dung(tren) }) ] })
+    : null;
+  if (coDuoi) {
+    el = new BuilderElement({ name: "m:limLow", children: [
+      createMathBase({ children: el ? [el] : _dung(k) }),
+      new BuilderElement({ name: "m:lim", children: _dung(duoi) }) ] });
+  }
+  return _dmath(el || _dung(k)[0]);
+}
+
 /**
  * A9 v9.1 — Trị tuyệt đối — OMML, cặp gạch đứng |…| bao biểu thức (delimiter
  * chuẩn, giãn theo chiều cao nội dung — khác gõ "|" thẳng bị cứng). Chèn
@@ -3546,7 +3597,7 @@ module.exports = {
   // phần 6 — trang cuối chương
   ghiChuGiangDay, nhatKyCaiTien, bangNguonGoc, trangCuoiChuong,
   // phần 7 — công thức toán thật (OMML), hình vẽ, tiêu đề phần đề kiểm tra
-  luyThua, luyThuaUnicode, phanSo, ngoac, canBac, soGachTren, gioiHan, minMax, tichPhan, logarit, theoChan, chiSoDuoi, kyHieuToHop, kiHieuNguyenTu, triTuyetDoi, xacSuatDK, kyHieuGoc, kyHieuVecto, doDaiVecto, doDaiBieuThuc, kyHieuMu, hinhVe, hangHinh, luoiHinh, hinhVeTextBox, paraCoHinhPhai, hePhuongTrinh, paraHePhuongTrinh, tuyenNghiem, paraTuyenNghiem,
+  luyThua, luyThuaUnicode, phanSo, ngoac, canBac, soGachTren, gioiHan, minMax, tichPhan, logarit, theoChan, chiSoDuoi, kyHieuToHop, kiHieuNguyenTu, soOxiHoa, muiTenDK, triTuyetDoi, xacSuatDK, kyHieuGoc, kyHieuVecto, doDaiVecto, doDaiBieuThuc, kyHieuMu, hinhVe, hangHinh, luoiHinh, hinhVeTextBox, paraCoHinhPhai, hePhuongTrinh, paraHePhuongTrinh, tuyenNghiem, paraTuyenNghiem,
   tieuDePhanI_DeKT, tieuDePhanII_DeKT, tieuDePhanIII_DeKT, tieuDePhanIV_DeKT,
   // phần 8 — thư viện pictogram an toàn chuẩn hóa (Bài 2, Bài 50)
   hinhIcon, hinhIconHang, ICON_LIBRARY,

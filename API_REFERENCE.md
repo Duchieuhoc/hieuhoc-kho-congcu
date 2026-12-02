@@ -1,5 +1,5 @@
-# API_REFERENCE.md — Tham chiếu nhanh `hieuhoc_template.js` (v10.60)
-> **Tự sinh** bởi `sinh_apiref.js` từ template v10.60 (2026-12-01) — KHÔNG sửa tay (sửa sẽ mất khi regen). Cập nhật: chạy lại `node sinh_apiref.js hieuhoc_template.js > API_REFERENCE.md`.
+# API_REFERENCE.md — Tham chiếu nhanh `hieuhoc_template.js` (v10.61)
+> **Tự sinh** bởi `sinh_apiref.js` từ template v10.61 (2026-12-02) — KHÔNG sửa tay (sửa sẽ mất khi regen). Cập nhật: chạy lại `node sinh_apiref.js hieuhoc_template.js > API_REFERENCE.md`.
 > Bản rút gọn thay template đầy đủ trong Project (tiết kiệm token). AI Soạn GỌI HÀM theo chữ ký dưới; không tự viết OOXML.
 
 ### `tieuDeKhoiTracNghiem()`
@@ -121,6 +121,10 @@ A10 [33x] — LÔGARIT — toán tử log/ln ĐỨNG (OMML m:func > m:fName, gi�
 ### `kyHieuToHop(ten, duoi, tren)`
 ### `kiHieuNguyenTu(kiHieu, soKhoi, soHieu)`
 [40g] KÍ HIỆU NGUYÊN TỬ (Hóa) — số khối A TRÊN-TRÁI, số hiệu Z DƯỚI-TRÁI kí hiệu X (OMML m:sPre, như Word "Left subscript-superscript"). Chèn thẳng vào children của Paragraph; lồng được trong phanSo/luyThua/ngoac. kiHieu: "Cl", "H", "U"… · soKhoi: A ("" nếu chỉ ghi Z) · soHieu: Z ("" nếu chỉ ghi A, vd ¹²C). Điện tích ion ghi ngoài bằng luyThua. Ví dụ: para([run("Đồng vị "), kiHieuNguyenTu("Cl", 35, 17), run(" và "), kiHieuNguyenTu("Cl", 37, 17)]). KHÔNG gõ tay ³⁵₁₇Cl bằng kí tự Unicode. [40h] Kí hiệu nguyên tố in ĐỨNG như SGK; ô bỏ trống ("") không hiện ô giữ chỗ.
+### `soOxiHoa(kiHieu, so)`
+[40m] SỐ OXI HOÁ ĐẶT TRÊN KÍ HIỆU (Hóa 10 Ch.4) — OMML m:limUpp (như \overset{+3}{Fe} của SGK). KHÔNG dùng luyThua (Fe⁺³ ở góc phải = trông như ĐIỆN TÍCH ION, sai quy ước SGK). Lộ khi OB QC HOA10_CH04_B15 (AI Soạn báo thiếu hàm). kiHieu: "Fe", "Mn", "Fe₂"… (chỉ số dưới Unicode chấp nhận, hoặc OMML lồng như chiSoDuoi) · so: "+3", "-2", "0", "+8/3". Kí hiệu + số đều IN ĐỨNG (m:sty p). Dấu âm gõ ASCII "-" (kiemMay cấm U+2212). Trả _dmath → lồng được. Ví dụ: para([run("Trong "), soOxiHoa("Fe", "+3"), soOxiHoa("Cl", "-1"), run("₃ …")])
+### `muiTenDK(tren, duoi, kieu)`
+[40m] MŨI TÊN PHẢN ỨNG KÈM ĐIỀU KIỆN (Hóa) — điều kiện TRÊN mũi tên (m:limUpp), tuỳ chọn điều kiện DƯỚI (bọc m:limLow). Thay cho luyThua("→","t°") (đặt điều kiện ở góc phải, sai hình thức SGK). Lộ khi OB QC HOA10_CH04_B15/B16. tren: "t°", "xt, t°", OMML lồng… · duoi: tuỳ chọn ("" / bỏ = không có) · kieu: "→" (mặc định, vẽ ⟶ dài) | "⇌" (thuận nghịch) | kí tự khác. Ví dụ: para([run("2KClO₃ "), muiTenDK("t°, MnO₂"), run(" 2KCl + 3O₂")]); muiTenDK("xt", "t°, p", "⇌")
 ### `triTuyetDoi(bieuThuc)`
 ### `xacSuatDK(A, B)`
 ### `kyHieuGoc(tenGoc)`
@@ -156,4 +160,4 @@ Bản tiện dụng — trả 1 Paragraph căn giữa chứa khối tuyển nghi
 `TNR` · `C_BLACK` · `C_RED` · `C_RED_ANSWER` · `C_GRAY` · `C_WHITE` · `SZ_CONTENT` · `SZ_TITLE_BAI` · `SZ_SMALL` · `SZ_MISTAKE` · `TOTAL_W` · `THO_RONG` · `THO_VUA` · `THO_HEP` · `PAGE_SIZE` · `PAGE_MARGIN` · `xuatFile` · `ICON_LIBRARY`
 
 ---
-*Tự sinh: 89 hàm + 18 hằng/tham chiếu · template v10.60 (2026-12-01) · sinh_apiref.js.*
+*Tự sinh: 91 hàm + 18 hằng/tham chiếu · template v10.61 (2026-12-02) · sinh_apiref.js.*
