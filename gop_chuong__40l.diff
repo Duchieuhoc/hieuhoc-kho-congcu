@@ -1,0 +1,28 @@
+--- gop_chuong.js	2026-12-02 00:53:42.309845495 +0000
++++ /mnt/project-files/ban_sua/kho_40l_build_dekt/gop_chuong.js	2026-12-02 08:14:59.031454880 +0000
+@@ -1,3 +1,4 @@
++// KHO 40l (2026-12-02): khoaThuTu xét nhóm "tongket" TRƯỚC loai buildBai — tổng kết dựng bằng H.taoTaiLieu (buildBai, soBai rỗng) nay tự xếp SAU bài cuối, khỏi khai "thutu". +Mảnh tổng kết dạng buildBai ghi trong chú thích. OB Vật Lý THPT.
+ // ═══════════════════════════════════════════════════════════════════════════
+ // KHO 29a (2026-09-14): MẪU TỜ PHÂN CHƯƠNG MỚI (chỉ đạo Giám đốc) — toPhanChuong viết lại: khung hoa văn khung_bia.png (floating behindDoc, nền TRONG SUỐT), lớp/môn 48pt, footer bản quyền, 'Cấp cho:', BỎ ✦ trước bài, 2 đường kẻ thụt 454/964 nằm trong khung; +tham số loaiBan/boSach/phienBan/nam (có mặc định), bỏ co45/co90. gop_chuong: xuất TỜ PHÂN CHƯƠNG thành FILE RIÊNG (TOPHANCHUONG_<ma>_GV), TONGHOP bỏ bìa, lọc tổng kết khỏi danhSachBai. noi_tai_lieu: section bìa lề 1021 + footer 1560. +TÀI NGUYÊN khung_bia.png THAY khung_bia.jpg (bắt buộc). Đồng bộ 3 nhánh.
+ // gop_chuong.js — NỐI CHƯƠNG BẰNG GHÉP MẢNH MANIFEST (không dựng manifest tay)
+@@ -26,6 +27,10 @@
+ //       //             "tenBai":"...", "lop":"Lớp 6" }
+ //       // TỔNG KẾT: { "loai":"buildDe", "capture":"document",
+ //       //             "script":"make_bang.js", "headerTitle":"Tổng kết chương IV" }
++//       //   hoặc (40l, dựng bằng H.taoTaiLieu + tenBaiHoc soBai rỗng):
++//       //           { "loai":"buildBai", "script":"build_tk_chXX.js", "soBai":"",
++//       //             "tenBai":"Tổng kết chương II. …", "lop":"Lớp 10" }
++//       // ĐỀ (build_dekt.js): mỗi đề 1 entry gọi DK.chay(DE, module) — xem build_dekt.js.
+ //       // ĐỀ:       { "loai":"buildDe", "bo":"A"|"B", "script":"build_deXX_A.js",
+ //       //             "headerTitle":"..." }
+ //       // ẢNH:      { "loai":"anh", "png":"sodo.png", "tieuDe":"...", "rongCm":12 }
+@@ -93,8 +98,8 @@
+ // khoá xếp thứ tự chuẩn của chương
+ function khoaThuTu(s) {
+   if (typeof s.thutu === 'number') return s.thutu;              // override thủ công nếu có
++  if (s.__nhom === 'tongket')   return 500;                     // tổng kết — [40l] xét TRƯỚC buildBai: mảnh tổng kết dựng bằng taoTaiLieu (loai buildBai, soBai rỗng) trước đây bị xếp 100 → nhảy lên ĐẦU file tổng
+   if (s.loai === 'buildBai')    return 100 + (s.soBai || 0);    // bài theo số
+-  if (s.__nhom === 'tongket')   return 500;                     // tổng kết
+   if (s.__nhom === 'de')        return 600 + (s.__thoiluong || 0) + (s.__bo === 'B' ? 0.5 : 0); // 45A<45B<90A<90B
+   return 999;
+ }
