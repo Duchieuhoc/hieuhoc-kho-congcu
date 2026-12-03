@@ -1,5 +1,5 @@
-# API_REFERENCE.md — Tham chiếu nhanh `hieuhoc_template.js` (v10.61)
-> **Tự sinh** bởi `sinh_apiref.js` từ template v10.61 (2026-12-02) — KHÔNG sửa tay (sửa sẽ mất khi regen). Cập nhật: chạy lại `node sinh_apiref.js hieuhoc_template.js > API_REFERENCE.md`.
+# API_REFERENCE.md — Tham chiếu nhanh `hieuhoc_template.js` (v10.62)
+> **Tự sinh** bởi `sinh_apiref.js` từ template v10.62 (2026-12-02) — KHÔNG sửa tay (sửa sẽ mất khi regen). Cập nhật: chạy lại `node sinh_apiref.js hieuhoc_template.js > API_REFERENCE.md`.
 > Bản rút gọn thay template đầy đủ trong Project (tiết kiệm token). AI Soạn GỌI HÀM theo chữ ký dưới; không tự viết OOXML.
 
 ### `tieuDeKhoiTracNghiem()`
@@ -117,7 +117,7 @@ Tiêu đề khối "A. PHẦN I - CHỌN ĐÁP ÁN (...)"
 ### `logarit(coSo, bieuThuc, opts = {})`
 A10 [33x] — LÔGARIT — toán tử log/ln ĐỨNG (OMML m:func > m:fName, giống lim/min/max → Word render roman). logarit(coSo, bieuThuc) → log_(coSo) bieuThuc (cơ số = chỉ số dưới, m:sSub) logarit(null, bieuThuc) → log bieuThuc (lôgarit thập phân — không cơ số) logarit(null, bieuThuc,{ten:'ln'}) → ln bieuThuc (lôgarit tự nhiên) coSo & bieuThuc nhận chuỗi|số|OMML (phanSo/canBac/triTuyetDoi/ngoac…) qua _mathChild → cơ số phân số/căn ra THẬT (hết [object Object] như chiSoDuoi). Trả _dmath → lồng an toàn. createMathBase ĐÃ tự bọc m:e → KHÔNG bọc kép (bài học KHOFIX ngoac/canBac). m:sSub/m:sub/m:func/m:fName đã whitelist.
 ### `theoChan(bieuThuc, duoi, tren)`
-### `chiSoDuoi(coSo, chiSo)`
+### `chiSoDuoi(coSo, chiSo, opts)`
 ### `kyHieuToHop(ten, duoi, tren)`
 ### `kiHieuNguyenTu(kiHieu, soKhoi, soHieu)`
 [40g] KÍ HIỆU NGUYÊN TỬ (Hóa) — số khối A TRÊN-TRÁI, số hiệu Z DƯỚI-TRÁI kí hiệu X (OMML m:sPre, như Word "Left subscript-superscript"). Chèn thẳng vào children của Paragraph; lồng được trong phanSo/luyThua/ngoac. kiHieu: "Cl", "H", "U"… · soKhoi: A ("" nếu chỉ ghi Z) · soHieu: Z ("" nếu chỉ ghi A, vd ¹²C). Điện tích ion ghi ngoài bằng luyThua. Ví dụ: para([run("Đồng vị "), kiHieuNguyenTu("Cl", 35, 17), run(" và "), kiHieuNguyenTu("Cl", 37, 17)]). KHÔNG gõ tay ³⁵₁₇Cl bằng kí tự Unicode. [40h] Kí hiệu nguyên tố in ĐỨNG như SGK; ô bỏ trống ("") không hiện ô giữ chỗ.
@@ -125,6 +125,8 @@ A10 [33x] — LÔGARIT — toán tử log/ln ĐỨNG (OMML m:func > m:fName, gi�
 [40m] SỐ OXI HOÁ ĐẶT TRÊN KÍ HIỆU (Hóa 10 Ch.4) — OMML m:limUpp (như \overset{+3}{Fe} của SGK). KHÔNG dùng luyThua (Fe⁺³ ở góc phải = trông như ĐIỆN TÍCH ION, sai quy ước SGK). Lộ khi OB QC HOA10_CH04_B15 (AI Soạn báo thiếu hàm). kiHieu: "Fe", "Mn", "Fe₂"… (chỉ số dưới Unicode chấp nhận, hoặc OMML lồng như chiSoDuoi) · so: "+3", "-2", "0", "+8/3". Kí hiệu + số đều IN ĐỨNG (m:sty p). Dấu âm gõ ASCII "-" (kiemMay cấm U+2212). Trả _dmath → lồng được. Ví dụ: para([run("Trong "), soOxiHoa("Fe", "+3"), soOxiHoa("Cl", "-1"), run("₃ …")])
 ### `muiTenDK(tren, duoi, kieu)`
 [40m] MŨI TÊN PHẢN ỨNG KÈM ĐIỀU KIỆN (Hóa) — điều kiện TRÊN mũi tên (m:limUpp), tuỳ chọn điều kiện DƯỚI (bọc m:limLow). Thay cho luyThua("→","t°") (đặt điều kiện ở góc phải, sai hình thức SGK). Lộ khi OB QC HOA10_CH04_B15/B16. tren: "t°", "xt, t°", OMML lồng… · duoi: tuỳ chọn ("" / bỏ = không có) · kieu: "→" (mặc định, vẽ ⟶ dài) | "⇌" (thuận nghịch) | kí tự khác. Ví dụ: para([run("2KClO₃ "), muiTenDK("t°, MnO₂"), run(" 2KCl + 3O₂")]); muiTenDK("xt", "t°, p", "⇌")
+### `kiHieuEnthalpy(loai, chuan)`
+[40n] KÍ HIỆU BIẾN THIÊN ENTHALPY (Hóa 10 Ch.5) — Δ_r H°_298 trong MỘT công thức (không khe hở giữa Δ_r và H). loai: "r" (phản ứng, mặc định) | "f" (tạo thành) | chữ khác (vd "c" cháy) · chuan: true (mặc định) = có °/298; false = Δ_r H trơn. Δ và nhãn r/f in ĐỨNG, H nghiêng (đại lượng), "o" chỉ điều kiện chuẩn in đứng, 298 in đứng. Lộ khi OB QC HOA10_CH05_B17/B18 (ghép chiSoDuoi + kyHieuToHop → r/f nghiêng như biến, hai khối OMML rời). Trả _dmath (lồng được). Ví dụ: para([run("2H₂(g) + O₂(g) → 2H₂O(l) "), kiHieuEnthalpy("r"), run(" = -571,6 kJ")]); kiHieuEnthalpy("f"), kiHieuEnthalpy("r", false)
 ### `triTuyetDoi(bieuThuc)`
 ### `xacSuatDK(A, B)`
 ### `kyHieuGoc(tenGoc)`
@@ -160,4 +162,4 @@ Bản tiện dụng — trả 1 Paragraph căn giữa chứa khối tuyển nghi
 `TNR` · `C_BLACK` · `C_RED` · `C_RED_ANSWER` · `C_GRAY` · `C_WHITE` · `SZ_CONTENT` · `SZ_TITLE_BAI` · `SZ_SMALL` · `SZ_MISTAKE` · `TOTAL_W` · `THO_RONG` · `THO_VUA` · `THO_HEP` · `PAGE_SIZE` · `PAGE_MARGIN` · `xuatFile` · `ICON_LIBRARY`
 
 ---
-*Tự sinh: 91 hàm + 18 hằng/tham chiếu · template v10.61 (2026-12-02) · sinh_apiref.js.*
+*Tự sinh: 92 hàm + 18 hằng/tham chiếu · template v10.62 (2026-12-02) · sinh_apiref.js.*

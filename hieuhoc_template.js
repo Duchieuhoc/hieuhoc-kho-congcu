@@ -1,4 +1,4 @@
-// HIEUHOC_TEMPLATE — CHÍNH THỨC | VERSION: v10.61 (2026-12-02) [40m]: +soOxiHoa(kiHieu, so) — số oxi hoá đặt TRÊN kí hiệu (OMML m:limUpp, như SGK \overset) + muiTenDK(tren, duoi, kieu) — mũi tên phản ứng kèm điều kiện trên/dưới (m:limUpp/m:limLow; kieu "→"|"⇌"). Lộ khi OB QC HOA10_CH04_B15/B16 (AI Soạn tạm dùng luyThua → trông như điện tích ion). ADDITIVE — không đổi hàm cũ. | VERSION: v10.60 (2026-12-01) [40i]: (1) _RE_TOAN +⇌ ⇄ ↘ ↙ (U+21CC U+21C4 U+2198 U+2199) → Cambria Math (Times New Roman thiếu glyph). (2) _lotNhanTrung KHÔNG lột khi lột xong câu rỗng — phương án trắc nghiệm là kí hiệu nguyên tố "B." (boron) / "C." (carbon) bị xoá thành rỗng. Lộ khi OB QC HOA10_CH02_B07/B08/B09. ADDITIVE — chữ ký 0 đổi. | VERSION: v10.59 (2026-12-01) [40h]: kiHieuNguyenTu — kí hiệu nguyên tố IN ĐỨNG (m:sty p, như SGK) + ô số khối/số hiệu bỏ trống dùng U+200B (Word không vẽ ô giữ chỗ). Chữ ký 0 đổi → KHÔNG regen API (chỉ tem). Lộ khi OB QC HOA10_CH01_B02 (142 kí hiệu nghiêng). ADDITIVE — chỉ đổi hiển thị hàm 40g. | VERSION: v10.58 (2026-12-01) [40g]: +kiHieuNguyenTu(kiHieu, soKhoi, soHieu) — kí hiệu nguyên tử ᴬ_Z X (OMML m:sPre), ADDITIVE, không đổi hàm cũ. Trước: v10.57 [33zu] (2026-11-24): VÁ 2 LỚP LỖI WORD-ONLY CONTENT-LOSS IM LẶNG (bài học OB QC DS7_CH07_B24). (1) run() CHẶN text là MẢNG (trước: TextRun nuốt mảng → <w:t xml:space="default"/> RỖNG, mất chữ; vd mucTieu({kienThuc:[...]})). (2) kiemMay +2 cửa: bắt run RỖNG <w:t xml:space="default"/> (nội dung bị nuốt) + bắt tag KHÔNG-namespace trong document.xml (rác serialize kiểu <rootKey> do đẩy MẢNG Paragraph vào children không spread — _quetXmlRac chỉ bắt <0/> đầu phi-chữ). ADDITIVE — chữ ký hàm KHÔNG đổi → KHÔNG cần regen API; bài cũ 0 ảnh hưởng (clean B24 rebuild kiemMay=[]). | 
+// HIEUHOC_TEMPLATE — CHÍNH THỨC | VERSION: v10.62 (2026-12-02) [40n]: +kiHieuEnthalpy(loai, chuan) — Δ_r H°_298 / Δ_f H°_298 trong một công thức, nhãn r/f, °, 298 in đứng (Hóa 10 Ch.5) · chiSoDuoi(coSo, chiSo, opts) +opts.dung (chỉ số in đứng, vd E_b). Lộ khi OB QC HOA10_CH05_B17/B18 L1 (AI Soạn [SỬA-KHO]). ADDITIVE — không truyền opts thì chiSoDuoi y hệt cũ. | VERSION: v10.61 (2026-12-02) [40m]: +soOxiHoa(kiHieu, so) — số oxi hoá đặt TRÊN kí hiệu (OMML m:limUpp, như SGK \overset) + muiTenDK(tren, duoi, kieu) — mũi tên phản ứng kèm điều kiện trên/dưới (m:limUpp/m:limLow; kieu "→"|"⇌"). Lộ khi OB QC HOA10_CH04_B15/B16 (AI Soạn tạm dùng luyThua → trông như điện tích ion). ADDITIVE — không đổi hàm cũ. | VERSION: v10.60 (2026-12-01) [40i]: (1) _RE_TOAN +⇌ ⇄ ↘ ↙ (U+21CC U+21C4 U+2198 U+2199) → Cambria Math (Times New Roman thiếu glyph). (2) _lotNhanTrung KHÔNG lột khi lột xong câu rỗng — phương án trắc nghiệm là kí hiệu nguyên tố "B." (boron) / "C." (carbon) bị xoá thành rỗng. Lộ khi OB QC HOA10_CH02_B07/B08/B09. ADDITIVE — chữ ký 0 đổi. | VERSION: v10.59 (2026-12-01) [40h]: kiHieuNguyenTu — kí hiệu nguyên tố IN ĐỨNG (m:sty p, như SGK) + ô số khối/số hiệu bỏ trống dùng U+200B (Word không vẽ ô giữ chỗ). Chữ ký 0 đổi → KHÔNG regen API (chỉ tem). Lộ khi OB QC HOA10_CH01_B02 (142 kí hiệu nghiêng). ADDITIVE — chỉ đổi hiển thị hàm 40g. | VERSION: v10.58 (2026-12-01) [40g]: +kiHieuNguyenTu(kiHieu, soKhoi, soHieu) — kí hiệu nguyên tử ᴬ_Z X (OMML m:sPre), ADDITIVE, không đổi hàm cũ. Trước: v10.57 [33zu] (2026-11-24): VÁ 2 LỚP LỖI WORD-ONLY CONTENT-LOSS IM LẶNG (bài học OB QC DS7_CH07_B24). (1) run() CHẶN text là MẢNG (trước: TextRun nuốt mảng → <w:t xml:space="default"/> RỖNG, mất chữ; vd mucTieu({kienThuc:[...]})). (2) kiemMay +2 cửa: bắt run RỖNG <w:t xml:space="default"/> (nội dung bị nuốt) + bắt tag KHÔNG-namespace trong document.xml (rác serialize kiểu <rootKey> do đẩy MẢNG Paragraph vào children không spread — _quetXmlRac chỉ bắt <0/> đầu phi-chữ). ADDITIVE — chữ ký hàm KHÔNG đổi → KHÔNG cần regen API; bài cũ 0 ảnh hưởng (clean B24 rebuild kiemMay=[]). | 
 // File DUY NHẤT. Scripts require("./hieuhoc_template.js").
 /**
  * ═══════════════════════════════════════════════════════════════
@@ -2680,6 +2680,7 @@ function soGachTren(noiDung) {
  * x₁, aₙ, u_{n+1}... Chèn thẳng vào children của Paragraph.
  * @param {string|number} coSo   - phần gốc (x, a, u...)
  * @param {string|number} chiSo  - phần chỉ số dưới (1, n, n+1...)
+ * @param {object} [opts]       - [40n] { dung: true } → chỉ số in ĐỨNG (nhãn chữ: E_b, Δ_r…). Bỏ trống = như cũ.
  * @returns {Math}
  *
  * LƯU Ý: chỉ số dưới ĐƠN GIẢN 1 chữ số (x₁, a₂) nên gõ Unicode ₀–₉ trực
@@ -2688,15 +2689,41 @@ function soGachTren(noiDung) {
  *
  * Ví dụ: para([run("Số hạng "), chiSoDuoi("u", "n+1"), run(" = ...")])
  */
-function chiSoDuoi(coSo, chiSo) {
+function chiSoDuoi(coSo, chiSo, opts) {
   // [32m] KHOFIX-subscript-nest: qua _dmath (gắn _hhComp) → _mathChild gỡ vỏ khi chiSoDuoi
   //   LỒNG trong phanSo/luyThua (m_p, a_p, m_{p-1} ở tử/mẫu phân số — B09 thống kê trung vị/tứ phân vị/mốt).
   //   Song song [28w] canBac / [28r] phanSo. Standalone BYTE-IDENTICAL (_dmath = new DMath({children:[comp]});
   //   _hhComp là cờ riêng, Packer chỉ đọc .root nên KHÔNG lọt XML). Chữ ký hàm KHÔNG đổi → KHÔNG regen API.
+  // [40n] opts.dung=true: CHỈ SỐ in ĐỨNG (m:sty p) — kí hiệu Hóa/Lý có chỉ số là nhãn chữ (E_b, Δ_r…), không phải biến.
+  //   Không truyền opts → XML y hệt bản cũ.
+  const _sub = (opts && opts.dung) ? _runDung(chiSo) : new MathRunSized(String(chiSo));
   return _dmath(new MathSubScript({
     children: [new MathRunSized(String(coSo))],
-    subScript: [new MathRunSized(String(chiSo))],
+    subScript: [_sub],
   }));
+}
+
+// [40n] run OMML in ĐỨNG (m:sty p) — dùng nội bộ cho chiSoDuoi(dung)/kiHieuEnthalpy. Mirror _dung của kiHieuNguyenTu.
+function _runDung(x) {
+  const r = new MathRunSized(String(x));
+  r.root.unshift(new BuilderElement({ name: "m:rPr", children: [
+    new BuilderElement({ name: "m:sty", attributes: { val: { key: "m:val", value: "p" } } }) ] }));
+  return r;
+}
+
+// [40n] KÍ HIỆU BIẾN THIÊN ENTHALPY (Hóa 10 Ch.5) — Δ_r H°_298 trong MỘT công thức (không khe hở giữa Δ_r và H).
+//   loai: "r" (phản ứng, mặc định) | "f" (tạo thành) | chữ khác (vd "c" cháy) · chuan: true (mặc định) = có °/298; false = Δ_r H trơn.
+//   Δ và nhãn r/f in ĐỨNG, H nghiêng (đại lượng), "o" chỉ điều kiện chuẩn in đứng, 298 in đứng. Lộ khi OB QC HOA10_CH05_B17/B18
+//   (ghép chiSoDuoi + kyHieuToHop → r/f nghiêng như biến, hai khối OMML rời). Trả _dmath (lồng được).
+// Ví dụ: para([run("2H₂(g) + O₂(g) → 2H₂O(l)   "), kiHieuEnthalpy("r"), run(" = -571,6 kJ")]);  kiHieuEnthalpy("f"), kiHieuEnthalpy("r", false)
+function kiHieuEnthalpy(loai, chuan) {
+  const l = (loai === undefined || loai === null || loai === "") ? "r" : String(loai);
+  const coChuan = chuan === undefined ? true : !!chuan;
+  const delta = new MathSubScript({ children: [_runDung("Δ")], subScript: [_runDung(l)] });
+  const H = coChuan
+    ? new MathSubSuperScript({ children: [new MathRunSized("H")], subScript: [_runDung("298")], superScript: [_runDung("o")] })
+    : new MathRunSized("H");
+  return _dmath([delta, H]);
 }
 
 function kyHieuToHop(ten, duoi, tren) {
@@ -3597,7 +3624,7 @@ module.exports = {
   // phần 6 — trang cuối chương
   ghiChuGiangDay, nhatKyCaiTien, bangNguonGoc, trangCuoiChuong,
   // phần 7 — công thức toán thật (OMML), hình vẽ, tiêu đề phần đề kiểm tra
-  luyThua, luyThuaUnicode, phanSo, ngoac, canBac, soGachTren, gioiHan, minMax, tichPhan, logarit, theoChan, chiSoDuoi, kyHieuToHop, kiHieuNguyenTu, soOxiHoa, muiTenDK, triTuyetDoi, xacSuatDK, kyHieuGoc, kyHieuVecto, doDaiVecto, doDaiBieuThuc, kyHieuMu, hinhVe, hangHinh, luoiHinh, hinhVeTextBox, paraCoHinhPhai, hePhuongTrinh, paraHePhuongTrinh, tuyenNghiem, paraTuyenNghiem,
+  luyThua, luyThuaUnicode, phanSo, ngoac, canBac, soGachTren, gioiHan, minMax, tichPhan, logarit, theoChan, chiSoDuoi, kyHieuToHop, kiHieuNguyenTu, soOxiHoa, muiTenDK, kiHieuEnthalpy, triTuyetDoi, xacSuatDK, kyHieuGoc, kyHieuVecto, doDaiVecto, doDaiBieuThuc, kyHieuMu, hinhVe, hangHinh, luoiHinh, hinhVeTextBox, paraCoHinhPhai, hePhuongTrinh, paraHePhuongTrinh, tuyenNghiem, paraTuyenNghiem,
   tieuDePhanI_DeKT, tieuDePhanII_DeKT, tieuDePhanIII_DeKT, tieuDePhanIV_DeKT,
   // phần 8 — thư viện pictogram an toàn chuẩn hóa (Bài 2, Bài 50)
   hinhIcon, hinhIconHang, ICON_LIBRARY,
