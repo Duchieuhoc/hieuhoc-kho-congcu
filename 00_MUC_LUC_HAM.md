@@ -1,12 +1,12 @@
 # 00_MUC_LUC_HAM — MỤC LỤC HÀM TỔNG (tra "đã-có-chưa" TRƯỚC khi viết)
 
 > **Tự sinh** bởi `sinh_mucluc.py` — TÁI DÙNG `sinh_bantrich.py` (Python) + `API_REFERENCE.md` (output `sinh_apiref.js`, JS). KHÔNG sửa tay.
-> Regen: `python3 sinh_mucluc.py > 00_MUC_LUC_HAM.md`. Sinh ngày 01/12/2026.
+> Regen: `python3 sinh_mucluc.py > 00_MUC_LUC_HAM.md`. Sinh ngày 05/12/2026.
 > **LUẬT VÀNG:** trước khi viết hàm mới → tra file này (Ctrl+F theo NGHĨA). Có hàm khớp → GỌI LẠI. Gần giống → MỞ RỘNG. Viết mới là bậc CUỐI.
 
 *Ẩn: hàm hạ tầng (`_…`) + cửa render (`ve`) theo Đ5.9. Base compose per-bài không vào kho → không liệt kê.*
 
-## Theo chương / khác  · 131 hàm
+## Theo chương / khác  · 140 hàm
 
 | Hàm | Nghĩa | File | Kiểu | Tầng |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@
 | `bat_dien(day, cao_tren=2.6, cao_duoi=2.6, dinh_tren='S', dinh_duoi="S'", ten_day=None, goc_o=(0.0, 0.0))` | BÁT DIỆN / SONG-CHÓP — hai chóp đáy ĐA GIÁC CHUNG ĐÁY, một đỉnh LÊN (dinh_tren) một đỉnh XUỐNG (dinh_duoi) — vd 2 chóp tứ giác đều ghép đáy (SBT 10.20 | `hinh_hh12_ch02.py` | method | — |
 | `be_dien_phan_nhom(out='hoa6_dienphan', tra_bytes=False)` | Sơ đồ bể điện phân aluminium oxide nóng chảy (gốc Hình 20.1) | `hinh_hoa_ch06.py` | method | — |
 | `bieu_do_ven(kieu='cat', nhan=None, phan_tu=None, to=None, bao=None, out='ven', tra_bytes=False, chuThich=None)` | BIỂU ĐỒ VEN minh hoạ tập hợp & phép toán (giấu toạ độ, Đ5.9) | `hinh_tap_hop.py` | method | — |
+| `bo_chuan_do(buret, binh, chi_thi=None, binh_la=None, trang_thai='truoc', out='hoa11_chuanDo', tra_bytes=False)` | Bộ chuẩn độ: giá sắt + kẹp + burette (có vạch, khoá) chứa dung dịch 'buret' nhỏ xuống bình tam giác chứa 'binh' | `hinh_hoa11_chung.py` | method | — |
 | `cau_parabol_doc(W=4.0, H=2.0, xP=-2.2, nhan_nua='200 m', nhan_doc='Độ dốc tại $P$', nhan_cao='?', ten_A='A', ten_B='B', ten_P='P', out='cau_parabol', tra_bytes=False, scale=1.0)` | SƠ ĐỒ CẦU VƯỢT PARABOL (H9.5) | `hinh_ds11_giaitich.py` | method | — |
 | `chay_ethylic(out='hoa8_chay_ethylic', tra_bytes=False)` | Đốt cháy ethylic alcohol trong bát sứ (B26, mục III.1). | `hinh_hoa_ch08.py` | method | — |
 | `che_khuat(P0, P1, faces3, nsamp=200, eps=0.006, cop=0.005)` | Đoạn 3D P0→P1 bị các MẶT faces3 che tới đâu | `hinh_netkhuat.py` | method | — |
@@ -31,6 +32,7 @@
 | `chu_giai_cau_hinh(out='hoa10_1s1', tra_bytes=False)` | Kí hiệu 1s¹ ở giữa; dẫn: '1' đầu → ① số thứ tự lớp; chỉ số trên → ② số e trong phân lớp; 's' → ③ kí hiệu phân lớp | `hinh_hoa10_ch01.py` | method | — |
 | `cong_thuc_cau_tao(spec=None, mau=None, out='hoa10_ctct', tra_bytes=False)` | Công thức cấu tạo (khai triển hoặc thu gọn) vẽ bằng TikZ thuần | `hinh_hoa10_ch03.py` | method | — |
 | `cong_thuc_electron(spec, kieu='electron', cho_nhan=None, dien_tich=None, cho_phep_ngoai_le=False, out='hoa10_ctE', tra_bytes=False)` | Công thức electron ('electron': mọi e là chấm), Lewis ('lewis': cặp chung = gạch, cặp riêng = chấm) hoặc cấu tạo ('cau_tao': chỉ gạch) | `hinh_hoa10_ch03.py` | method | — |
+| `cong_thuc_khung(smiles, kieu='khung', ctpt=None, gop_nhom=None, vong_tron=False, danh_so=None, to_mau=None, ten=None, out='hoa11_ctct', tra_bytes=False)` | Công thức cấu tạo hữu cơ từ SMILES — máy tự bố trí (mạch zig-zag 120°, vòng đa giác đều, liên kết ba thẳng hàng), máy KIỂM hoá trị từng nguyên tử | `hinh_hoa11_chung.py` | method | — |
 | `cot_loc_than(out='hoa6_cotthan', tra_bytes=False)` | Thí nghiệm hấp phụ của bột than gỗ (gốc Hình 21.1) | `hinh_hoa_ch06.py` | method | — |
 | `cung_goc_3d(ten, nhan=None, mau='orange', br=6)` | Vẽ CUNG đánh dấu GÓC cho hình PHỐI CẢNH — KHÔNG ràng PHANH số đo | `hinh_hh11_ch07.py` | method | — |
 | `dam_may_electron(so_cham=900, out='hoa10_dammay', tra_bytes=False)` | Đám chấm dày ở tâm, thưa dần ra ngoài (đối xứng cầu) + hạt nhân đỏ ở tâm | `hinh_hoa10_ch01.py` | method | — |
@@ -41,7 +43,9 @@
 | `dieu_che_ethylene(out='hoa7_ethylene', tra_bytes=False)` | Sơ đồ điều chế và thử tính chất ethylene (gốc Hình 24.1, B24) | `hinh_hoa_ch07.py` | method | — |
 | `do_thi_bac_thang(doan, diem_dac=None, diem_ho=None, nhan_ham=None, xmax=1.3, ymax=1.4, xticks=(0.5, 1.0), yticks=(0.5, 1.0), xtick_lab=None, ytick_lab=None, out='bacthang', tra_bytes=False, scale=3.4)` | ĐỒ THỊ HÀM BẬC THANG / PIECEWISE-LINEAR (H5.7 — minh họa liên tục/gián đoạn) | `hinh_ds11_giaitich.py` | method | — |
 | `do_thi_cat_tiep(x0=2.2, xQ=5.0, nhan_P='P', nhan_Q='Q', nhan_tt='t', nhan_ham='y=f(x)', out='cat_tiep', tra_bytes=False, scale=1.0)` | CÁT TUYẾN & TIẾP TUYẾN (H9.3 — khi Q→P, cát tuyến PQ dần về tiếp tuyến tại P) | `hinh_ds11_giaitich.py` | method | — |
+| `do_thi_cot(cot, truc_y, ghi_so=False, nhan_truc_x=None, out='hoa11_cot', tra_bytes=False)` | Biểu đồ cột: cot = list (nhãn cột, giá trị) — vd [('A', 20), ('B', 78), ('C', 118)] | `hinh_hoa11_chung.py` | method | — |
 | `do_thi_dong_hoc(duong=None, diem=None, dinh_tinh=False, truc_x=None, truc_y=None, nhan_truc=('n', 't'), noi='muot', giong=None, rong=7.0, cao=4.6, out='hoa10_dongHoc', tra_bytes=False)` | Đồ thị động học (lượng chất / nồng độ / thể tích khí – thời gian) | `hinh_hoa10_ch06.py` | method | — |
+| `do_thi_duong(day, truc_x, truc_y, thu_tu=None, luoi=True, danh_dau=True, out='hoa11_dothi', tra_bytes=False)` | Đồ thị đường nhiều dãy số liệu (vd nhiệt độ sôi theo số nguyên tử C của 4 dãy đồng đẳng) | `hinh_hoa11_chung.py` | method | — |
 | `do_thi_ghep(nhanh, xmin=None, xmax=None, ymin=None, ymax=None, nhan=None, hien_nhan=True, out='dothighep', tra_bytes=False)` | ĐỒ THỊ HÀM NHIỀU CÔNG THỨC — ghép nhánh tuyến tính / parabol trên từng khoảng | `hinh_ds10_ch06.py` | method | — |
 | `do_thi_ham_log(co_so=2.0, nhan=None, hien_diem=True, tong_quat=False, duong_ngang=None, nhan_ngang=None, out='dothi_log', tra_bytes=False, scale=1.0)` | ĐỒ THỊ HÀM SỐ LÔGARIT y = log_a x (SGK H6.3/H6.4) | `hinh_ds11_mu_logarit.py` | method | — |
 | `do_thi_ham_mu(co_so=2.0, nhan=None, hien_diem=True, tong_quat=False, duong_ngang=None, nhan_ngang=None, out='dothi_mu', tra_bytes=False, scale=1.0)` | ĐỒ THỊ HÀM SỐ MŨ y = a^x (SGK H6.1/H6.2) | `hinh_ds11_mu_logarit.py` | method | — |
@@ -108,6 +112,8 @@
 | `phan_ung_phi_kim(ten, out=None, tra_bytes=False)` | Gọi NHANH 1 trong 3 sơ đồ thí nghiệm chuẩn của B18 theo TÊN: 'Fe_O2' (sắt cháy trong oxygen) · 'Na_Cl2' (natri + chlorine) · 'Fe_Cl2' (sắt + chlorine) | `hinh_hoa_ch06.py` | method | — |
 | `phanh(V, rang_buoc)` | rang_buoc: list dict, mỗi cái có 'loai' + tham số riêng (xem hinh_phang) | `hinh_core.py` | method | — |
 | `phep_chieu_ss(dinh_goc, canh, cao=2.6, phuong=(0.7, -0.35), ten_goc=None, ten_bong=None, goc=(0.0, 0.0), mp_chieu=True, nhan_mp='(\\alpha)', elip=False)` | PHÉP CHIẾU SONG SONG: hình GỐC (ở độ cao 'cao') đổ bóng xuống mặt phẳng chiếu (sàn, w=0) theo phương chiếu; vẽ tia chiếu đôi một song song | `hinh_hh11_ch04.py` | method | — |
+| `pho_IR(dinh, ghi_so=True, nen_CH=True, van_tay=True, ten=None, out='hoa11_IR', tra_bytes=False)` | Phổ hồng ngoại (IR) dựng lại theo số liệu: trục hoành số sóng 4000 → 500 cm⁻¹ (giảm dần như SGK), trục tung độ truyền qua (%) | `hinh_hoa11_chung.py` | method | — |
+| `pho_MS(peak, M=None, ctpt=None, ghi_so=True, ten=None, out='hoa11_MS', tra_bytes=False)` | Phổ khối lượng (MS) dạng vạch: trục hoành m/z, trục tung cường độ tương đối (%) | `hinh_hoa11_chung.py` | method | — |
 | `pho_khoi_luong(vach, x_min=None, x_max=None, buoc_x=None, rong=7.5, cao=4.2, out='hoa10_pho', tra_bytes=False)` | Phổ khối lượng: trục tung % số nguyên tử (0–100, vạch 25), trục hoành m/z | `hinh_hoa10_ch01.py` | method | — |
 | `proj(p)` | (u,v,w) → (x,y) màn. | `hinh_netkhuat.py` | method | — |
 | `quang_hop(out='hoa9_quanghop', tra_bytes=False)` | Sơ đồ: CO2 + H2O --quang hợp--> glucose --> tinh bột / cellulose (gốc Hình 30.1 B30). | `hinh_hoa_ch09.py` | method | — |
@@ -115,10 +121,12 @@
 | `render_tikz_doc(tex_full, out, tra_bytes=False, dpi=200)` | Biên dịch MỘT tài liệu TikZ standalone ĐẦY ĐỦ (documentclass→end) → PNG | `hinh_core.py` | method | — |
 | `so_do_cay(goc='O', cap1=None, cap2=None, out='so_do_cay', tra_bytes=False, scale=1.0, dx=2.4, dy=2.3)` | SƠ ĐỒ HÌNH CÂY xác suất (tikz) — chuẩn SGK (gốc trên, nhánh tỏa xuống) | `hinh_xacsuat.py` | method | — |
 | `so_do_cay_dem(goc, con, out='so_do_cay_dem', tra_bytes=False, scale=1.0, dx=2.2, dy=2.0, dem_la=False)` | Sơ đồ hình cây ĐẾM (quy tắc cộng/nhân): gốc→nhánh→lá, nhãn cụm từ tiếng Việt, đa tầng & lệch độ sâu; dem_la=True tự đánh số lá | `hinh_ds10_ch08.py` | method | — |
+| `so_do_chuyen_hoa(nut, canh=None, kieu='chuoi', moi_hang=5, khung=False, out='hoa11_sodo', tra_bytes=False)` | Sơ đồ chuyển hoá / phản ứng: nút là chất (công thức tự in chỉ số: 'CH3COOH', 'C2H5OH'), mũi tên mang điều kiện phía trên/dưới | `hinh_hoa11_chung.py` | method | — |
 | `so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False)` | Sơ đồ thí nghiệm khí ghép từ KHỐI CHUẨN, xếp trái → phải, máy tự nối ống dẫn | `hinh_hoa10_ch07.py` | method | — |
 | `so_do_ham_hop(nhan_g='g', nhan_f='f', nhan_x='x', nhan_u='u=g(x)', nhan_y='y=f(u)', nhan_hop='y=f(g(x))', out='ham_hop', tra_bytes=False, scale=1.0)` | SƠ ĐỒ HÀM SỐ HỢP (H9.8, B32) | `hinh_ds11_giaitich.py` | method | — |
 | `so_do_hinh(diem, canh=None, canh_dut=None, goc_vuong=None, nhan_canh=None, nhan_diem=None, nua_tron=None, duong_tron=None, nhan_tong=None, diem_cham=None, out='sodohinh', tra_bytes=False, scale=1.0)` | SƠ ĐỒ HÌNH HỌC PHẲNG (tikz) — bài mô hình hóa (tam giác vuông, tứ giác, nửa tròn+HCN...) | `hinh_ds10_ch06.py` | method | — |
 | `so_do_lien_ket(trai, phai=None, kieu='cht', mui_ten_e=True, ba_dang=False, vong_tron=False, out='hoa10_soDoLK', tra_bytes=False)` | Sơ đồ hình thành liên kết, một dòng: nguyên tử (chấm e hoá trị) + … → sản phẩm | `hinh_hoa10_ch03.py` | method | — |
+| `so_do_ung_dung(tam, nhanh, mui_ten=False, out='hoa11_ungdung', tra_bytes=False)` | Sơ đồ toả "ứng dụng / vai trò": ô tâm (tam) + 2–8 ô nhánh xếp quanh, chữ tiếng Việt in thẳng (tự xuống dòng trong ô), công thức tự in chỉ số | `hinh_hoa11_chung.py` | method | — |
 | `so_sanh_hcl_acetic(out='hoa8_sosanh', tra_bytes=False)` | So sánh tốc độ sinh CO2: đá vôi + HCl (a) vs đá vôi + CH3COOH (b), dẫn vào Ca(OH)2 (gốc Hình 27.1 SBT, B27 — câu 27.16). | `hinh_hoa_ch08.py` | method | — |
 | `tam_giac_toa_do(a=2.0, ten_O='O', ten_A='A', ten_B='B', ten_H='H', nhan_h='h', hien_duong_cao=True, out='tamgiac_td', tra_bytes=False, scale=1.0)` | TAM GIÁC VUÔNG OAB TRÊN HỆ Oxy (H5.5) | `hinh_ds11_giaitich.py` | method | — |
 | `thi_nghiem_binh_khi(mau_khi, kieu_gia, nhan_khi=None, nhan_mau=None, nhan_sp=None, mau_sp=None, out='hoa6_binhkhi', tra_bytes=False)` | Kim loại cháy trong BÌNH KHÍ (sơ đồ thí nghiệm tác dụng với phi kim) | `hinh_hoa_ch06.py` | method | — |
@@ -139,6 +147,7 @@
 | `tu_dien(nhan='ABCD', dinh_tren=None, canh=3.0, goc_o=(0.0, 0.0), hien_nhan=True, net_khuat=False)` | TỨ DIỆN phối cảnh chuẩn — 4 đỉnh, 6 cạnh (1 cạnh đáy sau KHUẤT nét đứt) | `hinh_hh12_ch02.py` | method | — |
 | `tu_dien(nhan='ABCD', dinh_tren=None, canh=3.0, goc_o=(0.0, 0.0), hien_nhan=True, net_khuat=True)` | TỨ DIỆN phối cảnh chuẩn — 4 đỉnh, 6 cạnh (1 cạnh đáy sau KHUẤT nét đứt) | `hinh_hh11_ch04.py` | method | — |
 | `vat_phong_dung(nhan_v0='$\\vec{v}_0$', nhan_h='h', ten_O='O', H=3.0, out='vat_phong', tra_bytes=False, scale=1.0)` | SƠ ĐỒ VẬT PHÓNG THẲNG ĐỨNG (H9.7, B32 mở đầu) | `hinh_ds11_giaitich.py` | method | — |
+| `vong_benzene(nhom_the=None, vong_tron=False, danh_so=False, ctpt=None, ten=None, out='hoa11_benzene', tra_bytes=False)` | Vòng benzene + nhóm thế theo VỊ TRÍ SGK (1 ở đỉnh trên, đánh số theo chiều kim đồng hồ) | `hinh_hoa11_chung.py` | method | — |
 | `xen_phu_orbital(kieu='s-p', nhan=True, out='hoa10_xenPhu', tra_bytes=False)` | Sự xen phủ orbital: AO + AO → vùng xen phủ | `hinh_hoa10_ch03.py` | method | — |
 | `xi_lanh_nen_khi(out='hoa10_xilanh', tra_bytes=False)` | Hai xi lanh cạnh nhau: trái — pít-tông cao, phân tử khí thưa; phải — pít-tông bị đẩy xuống (mũi tên lực), CÙNG số phân tử dồn trong thể tích nhỏ hơn ⇒ | `hinh_hoa10_ch06.py` | method | — |
 
@@ -258,7 +267,7 @@
 | `vanhKhan(R='R', r='r', toVanh=True, chuThich=None, nua=False, out='vanh_khan', tra_bytes=False)` | VÀNH KHĂN — hai đường tròn đồng tâm tâm O; bán kính ngoài R, trong r (r<R), mỗi bán kính có nhãn ĐẶT GIỮA đoạn; vành giữa tô nhạt (toVanh) | `hinh_tron_ve.py` | method | — |
 | `vien_phan(tam, A, B, mau='cyan!18', vien=True)` | TÔ MÀU HÌNH VIÊN PHÂN giới hạn bởi dây AB và cung nhỏ AB (A,B trên đường tròn 'tam') | `hinh_tron_ve.py` | method | — |
 
-## Dựng Word (template JS v10.57)  · 87 hàm
+## Dựng Word (template JS v10.62)  · 91 hàm
 
 | Hàm | Nghĩa | File | Kiểu | Tầng |
 |---|---|---|---|---|
@@ -270,7 +279,7 @@
 | `bangSoLieu(duLieu, opts = {})` | [28r] 14b. BẢNG SỐ LIỆU TỔNG QUÁT — dữ liệu thực tiễn nhiều cột (dân số, tuổi thọ, hồ, hành tinh, khí hiếm, pizza…) — DS7 dày bảng. GỐC: kho chỉ có bả | `hieuhoc_template.js` | JS | — |
 | `canBac(soHang, bacCan = 2)` | — | `hieuhoc_template.js` | JS | — |
 | `cauTracNghiem({ soCau, cauHoi, dapAn, thamChieu })` | 13. BẢNG ĐÁP ÁN PHẦN I (2 hàng × N cột, N=8 THCS, N=12 THPT) [v9.4] Đáp án Phần I trình bày MỘT DÒNG: "Câu 1 - B; Câu 2 - A; ..." (thay dạng bảng 2 hà | `hieuhoc_template.js` | JS | — |
-| `chiSoDuoi(coSo, chiSo)` | — | `hieuhoc_template.js` | JS | — |
+| `chiSoDuoi(coSo, chiSo, opts)` | [40g] KÍ HIỆU NGUYÊN TỬ (Hóa) — số khối A TRÊN-TRÁI, số hiệu Z DƯỚI-TRÁI kí hiệu X (OMML m:sPre, như Word "Left subscript-superscript"). Chèn thẳng và | `hieuhoc_template.js` | JS | — |
 | `danDungSai(soCau, moTa)` | [28m] DÒNG DẪN Đúng/Sai — nhãn "Câu N." TỰ ĐẬM (khớp nhãn câu template tự sinh ở cauTracNghiem/traLoiNgan/tự luận). GỐC: dòng dẫn Đ/S trước đây dựng T | `hieuhoc_template.js` | JS | — |
 | `dangToanDayDu({ saiLamArr, soDang, ghiNhoArr, viDuLoiGiai, loiGiaiND, tenDang, ma, viDuDeBai, viDuCacCau, viDuThamChieu, viDuCoHinh, viDuHinhBenPhai, viDuHinhBenTrai, phanTich, soBai, mucDo, deBai, cacCau, thamChieu })` | Gộp toàn bộ 1 Dạng toán thành 1 lệnh gọi duy nhất — khuyến khích AI Soạn dùng hàm này | `hieuhoc_template.js` | JS | — |
 | `doDaiBieuThuc(bieuThuc)` | [33k] Chỉ đạo: vá backlog |a⃗ ± b⃗| (mảng A5 luyện thi _LT). Độ dài của BIỂU THỨC vectơ bất kỳ (nhiều vectơ + toán tử), KHÁC doDaiVecto(1 tên). doDaiB | `hieuhoc_template.js` | JS | — |
@@ -289,10 +298,12 @@
 | `hinhIconHang(danhSachTen, opts = {})` | — | `hieuhoc_template.js` | JS | — |
 | `hinhVe({ imageBuffer, rongCm = 8, tiLeGoc, chuThich })` | 22a2. HÀNG NHIỀU HÌNH (mục ② lý thuyết) — [v10.4] HP Điều 18.1 (sửa 12/08): 2–3 hình NHỎ liên quan xếp 1 hàng, cả cụm căn giữa. `hangHinh`: 1 hàng ≤3  | `hieuhoc_template.js` | JS | — |
 | `hinhVeTextBox({ imageBuffer, rongCm = 6, tiLeGoc, chuThich })` | — | `hieuhoc_template.js` | JS | — |
+| `kiHieuEnthalpy(loai, chuan)` | [40n] KÍ HIỆU BIẾN THIÊN ENTHALPY (Hóa 10 Ch.5) — Δ_r H°_298 trong MỘT công thức (không khe hở giữa Δ_r và H). loai: "r" (phản ứng, mặc định) | "f" (t | `hieuhoc_template.js` | JS | — |
+| `kiHieuNguyenTu(kiHieu, soKhoi, soHieu)` | [40g] KÍ HIỆU NGUYÊN TỬ (Hóa) — số khối A TRÊN-TRÁI, số hiệu Z DƯỚI-TRÁI kí hiệu X (OMML m:sPre, như Word "Left subscript-superscript"). Chèn thẳng và | `hieuhoc_template.js` | JS | — |
 | `kiemMay(bufOrPath, opts = {})` | [v9.7] CỬA KIỂM MÁY CHUNG — kiemMay(bufOrPath, opts) Code hóa checklist máy (HP Điều 61). AI Soạn (qua xuatFile) và AI QC (gọi trực tiếp trên file nhậ | `hieuhoc_template.js` | JS | — |
 | `kyHieuGoc(tenGoc)` | 21.4. KÝ HIỆU GÓC — OMML chuẩn SGK KNTT Việt Nam | `hieuhoc_template.js` | JS | — |
 | `kyHieuMu(ten)` | 22a2. HÀNG NHIỀU HÌNH (mục ② lý thuyết) — [v10.4] HP Điều 18.1 (sửa 12/08): 2–3 hình NHỎ liên quan xếp 1 hàng, cả cụm căn giữa. `hangHinh`: 1 hàng ≤3  | `hieuhoc_template.js` | JS | — |
-| `kyHieuToHop(ten, duoi, tren)` | — | `hieuhoc_template.js` | JS | — |
+| `kyHieuToHop(ten, duoi, tren)` | [40g] KÍ HIỆU NGUYÊN TỬ (Hóa) — số khối A TRÊN-TRÁI, số hiệu Z DƯỚI-TRÁI kí hiệu X (OMML m:sPre, như Word "Left subscript-superscript"). Chèn thẳng và | `hieuhoc_template.js` | JS | — |
 | `kyHieuVecto(ten)` | [33k] Chỉ đạo: vá backlog |a⃗ ± b⃗| (mảng A5 luyện thi _LT). Độ dài của BIỂU THỨC vectơ bất kỳ (nhiều vectơ + toán tử), KHÁC doDaiVecto(1 tên). doDaiB | `hieuhoc_template.js` | JS | — |
 | `layoutCauHoi(cauArr, opts = {})` | — | `hieuhoc_template.js` | JS | — |
 | `logarit(coSo, bieuThuc, opts = {})` | A10 [33x] — LÔGARIT — toán tử log/ln ĐỨNG (OMML m:func > m:fName, giống lim/min/max → Word render roman). logarit(coSo, bieuThuc) → log_(coSo) bieuThu | `hieuhoc_template.js` | JS | — |
@@ -303,6 +314,7 @@
 | `lyThuyet(text)` | 4. LÝ THUYẾT — 1 dòng nội dung thường | `hieuhoc_template.js` | JS | — |
 | `minMax(ten, duoi, than)` | [33b] TOÁN TỬ GTLN–GTNN: min/max với CHỈ SỐ DƯỚI (limLow) — chuẩn SGK $\min\limits_{D} f(x)$. Mirror gioiHan nhưng tên toán tử truyền vào (ten='min'|' | `hieuhoc_template.js` | JS | — |
 | `mucTieu({ kienThuc, kyNang, nangLuc })` | 3. TIÊU ĐỀ MỤC LÝ THUYẾT (dùng trong Kiến thức trọng tâm) | `hieuhoc_template.js` | JS | — |
+| `muiTenDK(tren, duoi, kieu)` | [40m] MŨI TÊN PHẢN ỨNG KÈM ĐIỀU KIỆN (Hóa) — điều kiện TRÊN mũi tên (m:limUpp), tuỳ chọn điều kiện DƯỚI (bọc m:limLow). Thay cho luyThua("→","t°") (đặ | `hieuhoc_template.js` | JS | — |
 | `ngoac(bieuThuc)` | — | `hieuhoc_template.js` | JS | — |
 | `nhanDang(yArr)` | [A.1-mới] Phân tích và hướng dẫn giải — mục A.1 giữa "Bài tập mẫu" và "Lời giải"; gánh nhận dạng + định hướng cách giải (THAY "Phương pháp chung" cũ). | `hieuhoc_template.js` | JS | — |
 | `nhatKyCaiTien({ dsPhienBan } = {})` | — | `hieuhoc_template.js` | JS | — |
@@ -318,6 +330,7 @@
 | `run(text, opts = {})` | A5 v9.0: hỗ trợ keepLines / keepNext — chống nhảy trang 2 tầng keepLines: giữ toàn bộ đoạn trên cùng 1 trang (không bị bẻ đôi giữa chừng) keepNext: gi | `hieuhoc_template.js` | JS | — |
 | `saiLamThuongGap(loiArr, opts = {})` | — | `hieuhoc_template.js` | JS | — |
 | `soGachTren(noiDung)` | [33b] TOÁN TỬ GTLN–GTNN: min/max với CHỈ SỐ DƯỚI (limLow) — chuẩn SGK $\min\limits_{D} f(x)$. Mirror gioiHan nhưng tên toán tử truyền vào (ten='min'|' | `hieuhoc_template.js` | JS | — |
+| `soOxiHoa(kiHieu, so)` | [40m] SỐ OXI HOÁ ĐẶT TRÊN KÍ HIỆU (Hóa 10 Ch.4) — OMML m:limUpp (như \overset{+3}{Fe} của SGK). KHÔNG dùng luyThua (Fe⁺³ ở góc phải = trông như ĐIỆN T | `hieuhoc_template.js` | JS | — |
 | `tabLine(parts, opts = {})` | A2 v9.0: tab stop thật chia đều 18.4cm (TOTAL_W tính theo twip = 10432 ≈ 18.4cm) Thay khoảng trắng giả bằng \t + tabStops chuẩn — căn đều bất kể font/ | `hieuhoc_template.js` | JS | — |
 | `taoTaiLieu({ soBai, tenBai, lop, children })` | [v9.4] CỬA VÀO DUY NHẤT — dựng sẵn TOÀN BỘ KHUNG (khổ giấy, lề, header, footer). AI Soạn CHỈ đưa nội dung + thông tin bài; hàm lo hết định dạng trang. | `hieuhoc_template.js` | JS | — |
 | `taoTaiLieuDeKT({ tenDe, children, headerFooter = true })` | taoTaiLieuDeKT — dựng Document cho ĐỀ KIỂM TRA (thay khối Document tự dựng trong build script mỗi đề). Header/footer đề KT tự gắn (ĐÚNG MẪU headerFoot | `hieuhoc_template.js` | JS | — |
@@ -351,4 +364,4 @@
 | `xacSuatDK(A, B)` | 21.4. KÝ HIỆU GÓC — OMML chuẩn SGK KNTT Việt Nam | `hieuhoc_template.js` | JS | — |
 
 ---
-**Thống kê:** 207 hàm Python (vẽ hình) + 87 hàm JS (dựng Word) = 294.
+**Thống kê:** 216 hàm Python (vẽ hình) + 91 hàm JS (dựng Word) = 307.
