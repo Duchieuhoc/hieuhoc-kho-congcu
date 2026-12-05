@@ -6,7 +6,7 @@
 
 *Ẩn: hàm hạ tầng (`_…`) + cửa render (`ve`) theo Đ5.9. Base compose per-bài không vào kho → không liệt kê.*
 
-## Theo chương / khác  · 140 hàm
+## Theo chương / khác  · 144 hàm
 
 | Hàm | Nghĩa | File | Kiểu | Tầng |
 |---|---|---|---|---|
@@ -22,6 +22,7 @@
 | `be_dien_phan_nhom(out='hoa6_dienphan', tra_bytes=False)` | Sơ đồ bể điện phân aluminium oxide nóng chảy (gốc Hình 20.1) | `hinh_hoa_ch06.py` | method | — |
 | `bieu_do_ven(kieu='cat', nhan=None, phan_tu=None, to=None, bao=None, out='ven', tra_bytes=False, chuThich=None)` | BIỂU ĐỒ VEN minh hoạ tập hợp & phép toán (giấu toạ độ, Đ5.9) | `hinh_tap_hop.py` | method | — |
 | `bo_chuan_do(buret, binh, chi_thi=None, binh_la=None, trang_thai='truoc', out='hoa11_chuanDo', tra_bytes=False)` | Bộ chuẩn độ: giá sắt + kẹp + burette (có vạch, khoá) chứa dung dịch 'buret' nhỏ xuống bình tam giác chứa 'binh' | `hinh_hoa11_chung.py` | method | — |
+| `bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=False)` | Sơ đồ dụng cụ tách / tinh chế / đun | `hinh_hoa11_thi_nghiem.py` | method | — |
 | `cau_parabol_doc(W=4.0, H=2.0, xP=-2.2, nhan_nua='200 m', nhan_doc='Độ dốc tại $P$', nhan_cao='?', ten_A='A', ten_B='B', ten_P='P', out='cau_parabol', tra_bytes=False, scale=1.0)` | SƠ ĐỒ CẦU VƯỢT PARABOL (H9.5) | `hinh_ds11_giaitich.py` | method | — |
 | `chay_ethylic(out='hoa8_chay_ethylic', tra_bytes=False)` | Đốt cháy ethylic alcohol trong bát sứ (B26, mục III.1). | `hinh_hoa_ch08.py` | method | — |
 | `che_khuat(P0, P1, faces3, nsamp=200, eps=0.006, cop=0.005)` | Đoạn 3D P0→P1 bị các MẶT faces3 che tới đâu | `hinh_netkhuat.py` | method | — |
@@ -82,6 +83,7 @@
 | `ki_hieu_electron(ki_hieu, so_e, out='hoa10_kiHieuE', tra_bytes=False, ghep_cap=None)` | Kí hiệu nguyên tố kèm so_e chấm electron hoá trị, quy ước Lewis: đặt lần lượt 1 e ở 4 phía (trên, phải, dưới, trái) rồi mới ghép cặp | `hinh_hoa10_ch03.py` | method | — |
 | `ki_hieu_nguyen_tu(out='hoa10_kihieu', tra_bytes=False)` | Kí hiệu ^A_Z X ở giữa; 3 đường dẫn: A → ① (số khối), Z → ② (số hiệu nguyên tử), X → ③ (kí hiệu nguyên tố) | `hinh_hoa10_ch01.py` | method | — |
 | `lang_tru_xien(day, cao=2.4, lech=1.1, ten_duoi=None, ten_tren=None, goc_o=(0.0, 0.0), apex=None, chan=None, ten_chan='H', duong_cao=False, o_vuong=True, nhan_chan='below')` | LĂNG TRỤ/HỘP XIÊN — đáy trên = đáy dưới TỊNH TIẾN theo cạnh bên nghiêng (lệch 'lech' theo phương ngang + lên 'cao'); cạnh bên KHÔNG ⊥ đáy | `hinh_hh11_ch07.py` | method | — |
+| `lien_ket_hydrogen(chat='alcohol', kieu='chuoi', so_phan_tu=3, goc='R', out='hoa11_lkH', tra_bytes=False)` | Liên kết hydrogen (nét chấm ···) giữa các phân tử | `hinh_hoa11_thi_nghiem.py` | method | — |
 | `lien_ket_hydrogen(chuoi, kieu='don_gian', delta=True, cham_hai_dau=True, out='hoa10_lkH', tra_bytes=False)` | Chuỗi liên kết hydrogen ngang: ···X–H···Y–H··· chuoi: list đơn vị (X, treo[, co_H]) — X nguyên tử âm điện (N, O, F); treo: nhóm gắn thêm vào X (str ho | `hinh_hoa10_ch03.py` | method | — |
 | `lo_cao_luyen_gang(out='hoa6_locao', tra_bytes=False)` | Sơ đồ lò cao luyện gang (gốc Hình 20.2) | `hinh_hoa_ch06.py` | method | — |
 | `lo_thoi_luyen_thep(out='hoa6_lothoi', tra_bytes=False)` | Sơ đồ lò thổi luyện thép (gốc Hình 20.3) | `hinh_hoa_ch06.py` | method | — |
@@ -104,6 +106,7 @@
 | `o_nguyen_to(Z, ki_hieu, ten, nguyen_tu_khoi, chu_thich=True, cau_hinh=None, out='hoa10_oNT', tra_bytes=False)` | Một ô nguyên tố: góc trên-trái số hiệu Z, giữa kí hiệu LỚN, dưới tên (tiếng Anh/IUPAC, ASCII) và nguyên tử khối trung bình (chuỗi, vd '26,982' — giữ d | `hinh_hoa10_ch02.py` | method | — |
 | `o_orbital(phan_lop, nhan_duoi=True, cho_phep_sai=False, canh=0.62, out='hoa10_oorb', tra_bytes=False)` | Ô orbital theo phân lớp | `hinh_hoa10_ch01.py` | method | — |
 | `o_vuong_3d(ten, mau=None)` | Đánh Ô VUÔNG ⊥ cho hình PHỐI CẢNH — KHÔNG ràng PHANH do=90 | `hinh_hh11_ch07.py` | method | — |
+| `ong_nghiem(ong, mui_ten=False, nhan_mui_ten=None, out='hoa11_ongNghiem', tra_bytes=False)` | Dãy 1–5 ống nghiệm xếp ngang | `hinh_hoa11_thi_nghiem.py` | method | — |
 | `ong_nghiem_phan_ung(mau_dd, vat, nhan_vat=None, nhan_dd=None, bot=False, bam=None, out='hoa6_ong', tra_bytes=False)` | Kim loại phản ứng trong ỐNG NGHIỆM (thí nghiệm dãy hoạt động hoá học) | `hinh_hoa_ch06.py` | method | — |
 | `ong_nghiem_truoc_sau(mau_truoc, mau_sau, nhan_them=None, nhan_dd=None, ket_tua_sau=None, out='hoa10_ongTS', tra_bytes=False)` | Hai ống nghiệm: TRÁI trước phản ứng (màu mau_truoc, mũi tên nhỏ nhỏ thêm thuốc thử nhan_them), mũi tên lớn →, PHẢI sau phản ứng (màu mau_sau; ket_tua_ | `hinh_hoa10_ch02.py` | method | — |
 | `ong_tia_am_cuc(out='hoa10_tiaamcuc', tra_bytes=False)` | Ống tia âm cực nằm ngang: màn huỳnh quang (trái), cực dương + cực âm (phải) nối nguồn một chiều; cặp tấm kim loại giữa ống (trên '+', dưới '−') | `hinh_hoa10_ch01.py` | method | — |
@@ -129,6 +132,7 @@
 | `so_do_ung_dung(tam, nhanh, mui_ten=False, out='hoa11_ungdung', tra_bytes=False)` | Sơ đồ toả "ứng dụng / vai trò": ô tâm (tam) + 2–8 ô nhánh xếp quanh, chữ tiếng Việt in thẳng (tự xuống dòng trong ô), công thức tự in chỉ số | `hinh_hoa11_chung.py` | method | — |
 | `so_sanh_hcl_acetic(out='hoa8_sosanh', tra_bytes=False)` | So sánh tốc độ sinh CO2: đá vôi + HCl (a) vs đá vôi + CH3COOH (b), dẫn vào Ca(OH)2 (gốc Hình 27.1 SBT, B27 — câu 27.16). | `hinh_hoa_ch08.py` | method | — |
 | `tam_giac_toa_do(a=2.0, ten_O='O', ten_A='A', ten_B='B', ten_H='H', nhan_h='h', hien_duong_cao=True, out='tamgiac_td', tra_bytes=False, scale=1.0)` | TAM GIÁC VUÔNG OAB TRÊN HỆ Oxy (H5.5) | `hinh_ds11_giaitich.py` | method | — |
+| `thang_ph(danh_dau=None, vung=True, mau=True, out='hoa11_thangPH', tra_bytes=False)` | Thang pH 0–14 dạng dải ô (màu chỉ thị vạn năng nếu mau=True, xám nếu False) | `hinh_hoa11_thi_nghiem.py` | method | — |
 | `thi_nghiem_binh_khi(mau_khi, kieu_gia, nhan_khi=None, nhan_mau=None, nhan_sp=None, mau_sp=None, out='hoa6_binhkhi', tra_bytes=False)` | Kim loại cháy trong BÌNH KHÍ (sơ đồ thí nghiệm tác dụng với phi kim) | `hinh_hoa_ch06.py` | method | — |
 | `thi_nghiem_dan_nhiet(out='hoa6_nhiet', tra_bytes=False)` | Hai bát: 'HOT' (nước nóng ~90C) và 'ICE' (nước đá); mỗi bát cắm 4 thìa (kim loại / nhựa / gỗ / sứ) | `hinh_hoa_ch06.py` | method | — |
 | `thi_nghiem_day_hoat_dong(ten, out=None, tra_bytes=False)` | Gọi NHANH thí nghiệm dãy hoạt động hoá học B19 theo TÊN: 'Fe_HCl' (đinh sắt + dd HCl, sủi bọt) · 'Cu_AgNO3' (dây đồng lò xo + dd AgNO3, bạc xám bám, d | `hinh_hoa_ch06.py` | method | — |
@@ -364,4 +368,4 @@
 | `xacSuatDK(A, B)` | 21.4. KÝ HIỆU GÓC — OMML chuẩn SGK KNTT Việt Nam | `hieuhoc_template.js` | JS | — |
 
 ---
-**Thống kê:** 216 hàm Python (vẽ hình) + 91 hàm JS (dựng Word) = 307.
+**Thống kê:** 220 hàm Python (vẽ hình) + 91 hàm JS (dựng Word) = 311.
