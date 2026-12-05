@@ -71,12 +71,14 @@ def _xuat(body, out, tra_bytes=False, dpi=200, ham='render'):
 # ── NHÃN: công thức hoá học → chỉ số dưới; chữ tiếng Việt giữ nguyên ──────────
 _SUBU = str.maketrans('₀₁₂₃₄₅₆₇₈₉', '0123456789')
 _SUPU = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻', '0123456789+-')
-_RE_CT = re.compile(r"^(?:\[|\]|\(|\)|[A-Z][a-z]?′?|\d+|[₀-₉]+|[⁰-⁹⁺⁻]+|[+\-]$|·|=|≡|–)+$")
+_RE_CT = re.compile(r"^(?:\[|\]|\(|\)|[A-Z][a-z]?′?|\d+|[₀-₉]+|[⁰-⁹¹²³⁺⁻]+|[+\-]$|·|=|≡|–)+$")   # 40r: +¹²³ (Latin-1)
 _NGUYEN_TO = set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Cr Mn Fe Co Ni Cu Zn Br Ag I Ba Pb Hg Sn Au Pt R X'.split())
 
 
 def _la_cong_thuc(tok):
     if not _RE_CT.match(tok) or not re.search(r'[A-Z]', tok):
+        return False
+    if re.fullmatch(r'[RX]\d{2,}', tok):      # 40r: mã chất làm lạnh R32, R410… là chữ, không phải công thức
         return False
     for el in re.findall(r'[A-Z][a-z]?', tok):
         if el not in _NGUYEN_TO:
@@ -92,14 +94,14 @@ def _ct_math(tok):
     i = 0
     while i < len(t):
         c = t[i]
-        if c.isdigit() and i > 0 and (t[i - 1].isalpha() or t[i - 1] in ')]'):
+        if c in '0123456789' and i > 0 and (t[i - 1].isalpha() or t[i - 1] in ')]'):   # 40r: chỉ chữ số ASCII (² ³ là mũ)
             j = i
-            while j < len(t) and t[j].isdigit():
+            while j < len(t) and t[j] in '0123456789':
                 j += 1
             out += '_{' + t[i:j] + '}'
             i = j
             continue
-        if c.isdigit():               # hệ số đứng đầu: 2H2O
+        if c in '0123456789':        # hệ số đứng đầu: 2H2O
             out += c
         elif c in '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻':
             j = i
@@ -139,9 +141,17 @@ def _nhan(s):
     toks = re.split(r'(\s+|/|,)', s)
     out = []
     for t in toks:
+        m_dau = re.fullmatch(r'([+\-−])(.+)', t) if t else None
+        m_pol = re.fullmatch(r'\((.+)\)([nmx])', t) if t else None
         if t and _la_cong_thuc(t):
             out.append(_ct_math(t))
+        elif m_dau and _la_cong_thuc(m_dau.group(2)):          # 40r: '+H2O', '-HBr' viết liền dấu
+            out.append(('–' if m_dau.group(1) in '-−' else '+') + _ct_math(m_dau.group(2)))
+        elif m_pol and _la_cong_thuc(m_pol.group(1)):          # 40r: '(C6H10O5)n' — mắt xích polymer
+            out.append(_ct_math('(' + m_pol.group(1) + ')')[:-1] + '_{' + m_pol.group(2) + '}$')
         else:
+            t = (t.replace('α', r'$\alpha$').replace('β', r'$\beta$').replace('γ', r'$\gamma$')
+                  .replace('δ', r'$\delta$').replace('ω', r'$\omega$'))   # 40r: Latin Modern thiếu chữ Hy Lạp
             out.append(t.replace('%', r'\%').replace('&', r'\&').replace('#', r'\#')
                        .replace('°', r'\textdegree{}').replace('→', r'$\rightarrow$')
                        .replace('−', '-'))
@@ -498,6 +508,11 @@ def _bo_tri(M, H, kieu, vongs, dung, an, ham):
             if tot is None:
                 tot = max(range(0, 360, 30), key=lambda g: min(_lech(g, u) for u in da_dung))
             P[j] = vi_tri(i, tot)
+            # 40r: day_du — nhánh nặng vuông góc mạch chính dài gấp đôi, để H của nhánh không trùng H của C kề
+            if kieu == 'day_du' and M.at[j]['el'] != 'H' and abs(math.sin(math.radians(tot))) > 0.7 \
+                    and sum(M.at[k]['el'] == 'H' for k in M.ke(j)) >= 2:
+                x0, y0 = P[i]
+                P[j] = (x0, y0 + 2 * Ly * math.copysign(1, math.sin(math.radians(tot))))
             da_dung.append(_goc_chuan(tot))
             xu_ly(j, i, tot)
         xu_ly(chinh, i, g_chinh)
@@ -1062,9 +1077,25 @@ def pho_MS(peak, M=None, ctpt=None, ghi_so=True, ten=None, out='hoa11_MS', tra_b
     b = [r'\begin{tikzpicture}\begin{axis}[width=11cm,height=5.4cm,xmin=0,xmax=' + str(xmax) +
          r',ymin=0,ymax=112,ytick={0,20,40,60,80,100},xlabel={$m/z$},ylabel={Cường độ tương đối (\%)},'
          r'tick label style={font=\footnotesize},label style={font=\small},axis lines=left,clip=false]']
+    # 40r: nhãn m/z tránh chồng — vạch có vạch CAO HƠN sát bên (< 4,5 % trục) thì nhãn lệch sang phía ngoài;
+    #      kẹp giữa hai vạch cao hơn thì nâng nhãn lên trên vạch cao nhất kề bên (gạch dẫn mảnh).
+    gan = xmax * 0.045
     for mz, p in items:
         b.append(f"\\draw[line width=1.6pt] (axis cs:{mz},0) -- (axis cs:{mz},{p});")
-        if ghi_so and (p >= 20 or mz == mzmax):
+    for mz, p in items:
+        if not (ghi_so and (p >= 20 or mz == mzmax)):
+            continue
+        cao_phai = [q for m2, q in items if 0 < m2 - mz < gan and q > p]
+        cao_trai = [q for m2, q in items if 0 < mz - m2 < gan and q > p]
+        if cao_phai and not cao_trai:
+            b.append(f"\\node[font=\\scriptsize,anchor=south east,inner xsep=1pt] at (axis cs:{mz},{p}) {{{_so(mz)}}};")
+        elif cao_trai and not cao_phai:
+            b.append(f"\\node[font=\\scriptsize,anchor=south west,inner xsep=1pt] at (axis cs:{mz},{p}) {{{_so(mz)}}};")
+        elif cao_trai and cao_phai:
+            y = max(cao_trai + cao_phai) + 9
+            b.append(f"\\draw[black!45,line width=0.4pt] (axis cs:{mz},{p}) -- (axis cs:{mz},{y});")
+            b.append(f"\\node[font=\\scriptsize,anchor=south] at (axis cs:{mz},{y}) {{{_so(mz)}}};")
+        else:
             b.append(f"\\node[font=\\scriptsize,anchor=south] at (axis cs:{mz},{p}) {{{_so(mz)}}};")
     b.append(r'\end{axis}')
     if ten:

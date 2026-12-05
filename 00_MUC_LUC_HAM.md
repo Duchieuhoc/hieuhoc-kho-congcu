@@ -22,7 +22,7 @@
 | `be_dien_phan_nhom(out='hoa6_dienphan', tra_bytes=False)` | Sơ đồ bể điện phân aluminium oxide nóng chảy (gốc Hình 20.1) | `hinh_hoa_ch06.py` | method | — |
 | `bieu_do_ven(kieu='cat', nhan=None, phan_tu=None, to=None, bao=None, out='ven', tra_bytes=False, chuThich=None)` | BIỂU ĐỒ VEN minh hoạ tập hợp & phép toán (giấu toạ độ, Đ5.9) | `hinh_tap_hop.py` | method | — |
 | `bo_chuan_do(buret, binh, chi_thi=None, binh_la=None, trang_thai='truoc', out='hoa11_chuanDo', tra_bytes=False)` | Bộ chuẩn độ: giá sắt + kẹp + burette (có vạch, khoá) chứa dung dịch 'buret' nhỏ xuống bình tam giác chứa 'binh' | `hinh_hoa11_chung.py` | method | — |
-| `bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=False)` | Sơ đồ dụng cụ tách / tinh chế / đun | `hinh_hoa11_thi_nghiem.py` | method | — |
+| `bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=False, dun='den')` | Sơ đồ dụng cụ tách / tinh chế / đun | `hinh_hoa11_thi_nghiem.py` | method | — |
 | `cau_parabol_doc(W=4.0, H=2.0, xP=-2.2, nhan_nua='200 m', nhan_doc='Độ dốc tại $P$', nhan_cao='?', ten_A='A', ten_B='B', ten_P='P', out='cau_parabol', tra_bytes=False, scale=1.0)` | SƠ ĐỒ CẦU VƯỢT PARABOL (H9.5) | `hinh_ds11_giaitich.py` | method | — |
 | `chay_ethylic(out='hoa8_chay_ethylic', tra_bytes=False)` | Đốt cháy ethylic alcohol trong bát sứ (B26, mục III.1). | `hinh_hoa_ch08.py` | method | — |
 | `che_khuat(P0, P1, faces3, nsamp=200, eps=0.006, cop=0.005)` | Đoạn 3D P0→P1 bị các MẶT faces3 che tới đâu | `hinh_netkhuat.py` | method | — |
@@ -59,7 +59,7 @@
 | `doc_ba_do_thi(out='ba_do_thi', tra_bytes=False, scale=1.0)` | BA ĐỒ THỊ VỊ TRÍ–VẬN TỐC–GIA TỐC (H9.10 — SGK 9.32, bài đọc đồ thị) | `hinh_ds11_giaitich.py` | method | — |
 | `dong_tu_protein(out='hoa9_dongtu', tra_bytes=False)` | 3 ống nghiệm lòng trắng trứng: + HCl · hơ nóng · đun mạnh (TN B31, mục II). | `hinh_hoa_ch09.py` | method | — |
 | `dot_butane(out='hoa7_dotbutane', tra_bytes=False)` | Sơ đồ thí nghiệm đốt cháy butane (gốc Hình 23.2, B23) | `hinh_hoa_ch07.py` | method | — |
-| `dung_cu_thu_dan_dien(den_sang=None, coc=None, out='hoa10_thuDanDien', tra_bytes=False)` | Dụng cụ thử tính dẫn điện: thân hộp, đèn tín hiệu trên đỉnh ①, hai chân kim loại ② | `hinh_hoa10_ch03.py` | method | — |
+| `dung_cu_thu_dan_dien(den_sang=None, coc=None, out='hoa10_thuDanDien', tra_bytes=False, trang_thai=None, nhan_coc=True)` | Dụng cụ thử tính dẫn điện: thân hộp, đèn tín hiệu trên đỉnh ①, hai chân kim loại ② | `hinh_hoa10_ch03.py` | method | — |
 | `duong_thang(qua=None, vtcp=None, ten='\\Delta', nhan_u='\\vec u', diem_qua=None, pos=(0.0, 0.0), huong=(2.6, 1.3), ve_vtcp=True)` | ĐƯỜNG THẲNG + VTCP | `hinh_hh12_ch05.py` | method | — |
 | `duong_tron_luong_giac(goc=None, ten_M='M', hien_sin_cos=True, goc_phan_tu=False, hien_A=True, R=2.6, out='dtlg', tra_bytes=False, scale=1.0)` | ĐƯỜNG TRÒN LƯỢNG GIÁC đầy đủ (SGK H1.7/H1.9b): tâm O, bán kính 1, điểm gốc A(1;0), chiều dương (ngược kim đồng hồ) | `hinh_ds11_luonggiac.py` | method | — |
 | `duong_tron_nghiem(loai='sin', m=0.5, m_tex=None, ten1='M_1', ten2='M_2', R=2.6, out='dtng', tra_bytes=False, scale=1.0)` | ĐƯỜNG TRÒN NGHIỆM phương trình LG cơ bản (SGK Bài 4 — minh họa nghiệm sin x=m / cos x=m): đường tròn đơn vị + đường thẳng cắt tại 2 ĐIỂM NGHIỆM → chỉ  | `hinh_ds11_luonggiac.py` | method | — |

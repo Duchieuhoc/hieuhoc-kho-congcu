@@ -60,3 +60,8 @@
             → [33zl] SO LE vị trí nhãn đường (tránh đè khi 2 đường gần song song, lộ ở H11 B04).
   ADDITIVE — chữ ký hàm mien_nghiem(...) 0 đổi; KHÔNG đụng hieuhoc_template.js hay kho khác.
   BẢN CUỐI cho CH02 — THAY 33zk/33zj/33zi. Thầy upload 1 lần file này là đủ.
+
+[40r] Hóa 11 — vá hình lỗi kho phát hiện ở QC L1 (OB Hóa THPT, 2026-12-05; nối sau 40q 1f71592).
+  hinh_hoa11_chung: pho_MS nhãn tránh chồng · cong_thuc_khung day_du nhánh dài gấp đôi · _nhan (+X/-X, (…)n, Hy Lạp, ²³, R32).
+  hinh_hoa11_thi_nghiem: ong_nghiem kết tủa viền + hạt, trang_duc vẩn đục, nho_giot xuống dòng · bo_tach_chat hoi_luu dun='cach_thuy'.
+  hinh_hoa10_ch03: dung_cu_thu_dan_dien trang_thai 'ran' + nhan_coc. ADDITIVE (tham số mới có mặc định; hình cũ chỉ đổi ở các ca lỗi). +kiemtra_40r.py.

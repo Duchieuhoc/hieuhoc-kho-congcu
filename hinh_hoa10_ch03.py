@@ -677,11 +677,14 @@ tinh_the_nacl.CHU_GIAI = {}
 # ═══════════════════════════════════════════════════════════════════
 # 5. dung_cu_thu_dan_dien
 # ═══════════════════════════════════════════════════════════════════
-def dung_cu_thu_dan_dien(den_sang=None, coc=None, out='hoa10_thuDanDien', tra_bytes=False):
+def dung_cu_thu_dan_dien(den_sang=None, coc=None, out='hoa10_thuDanDien', tra_bytes=False, trang_thai=None, nhan_coc=True):
     """Dụng cụ thử tính dẫn điện: thân hộp, đèn tín hiệu trên đỉnh ①, hai chân kim loại ②.
        den_sang: None (chỉ dụng cụ) | True (đèn sáng — có tia) | False (đèn tắt).
        coc: nhãn chất lỏng trong cốc (vd 'dd NaCl', 'Nước cất', 'NaCl nóng chảy') — chân nhúng vào cốc.
-       PHANH: den_sang True/False phải đi kèm coc (có vật thử mới có kết quả)."""
+       PHANH: den_sang True/False phải đi kèm coc (có vật thử mới có kết quả).
+       40r: trang_thai None (tự nhận: có chữ 'rắn' ⇒ 'ran', còn lại 'long') | 'long' | 'ran' —
+            'ran' vẽ khối tinh thể trắng-xám dưới đáy cốc, KHÔNG nền chất lỏng.
+            nhan_coc=False: không ghi nhãn cốc (khi chú thích con của luoiHinh đã gọi tên) ⇒ hình đồng bộ."""
     if den_sang is not None and coc is None:
         raise ValueError("[PHANH dung_cu_thu_dan_dien] kết quả đèn (den_sang) phải đi kèm coc chất thử.")
     N = _Nhan()
@@ -697,12 +700,26 @@ def dung_cu_thu_dan_dien(den_sang=None, coc=None, out='hoa10_thuDanDien', tra_by
             b += f"\\draw[orange,line width=1pt] ({0.42*c:.2f},{3.35+0.42*s_:.2f}) -- ({0.68*c:.2f},{3.35+0.68*s_:.2f});"
     b += "\\draw[line width=1.6pt,black!65] (-0.25,1.2) -- (-0.25,0.0) (0.25,1.2) -- (0.25,0.0);"
     if coc:
-        b += "\\fill[blue!12] (-0.85,-0.75) rectangle (0.85,0.45);"
+        if trang_thai is None:
+            trang_thai = 'ran' if 'rắn' in str(coc) else 'long'
+        if trang_thai not in ('long', 'ran'):
+            raise ValueError("[PHANH dung_cu_thu_dan_dien] trang_thai 'long'|'ran'.")
+        if trang_thai == 'long':
+            b += "\\fill[blue!12] (-0.85,-0.75) rectangle (0.85,0.45);"
+        else:   # 40r: khối tinh thể rắn, không chất lỏng
+            b += "\\fill[black!8] (-0.85,-0.75) -- (-0.85,-0.2) -- (-0.55,-0.05) -- (-0.2,-0.15) -- (0.15,-0.02) -- (0.5,-0.12) -- (0.85,-0.2) -- (0.85,-0.75) -- cycle;"
+            for i in range(6):
+                for j in range(2):
+                    x = -0.72 + i * 0.29 + (0.14 if j else 0)
+                    y = -0.62 + j * 0.27
+                    if x + 0.18 < 0.82:
+                        b += f"\\filldraw[fill=white,draw=black!55,line width=0.5pt] ({x:.2f},{y:.2f}) rectangle ({x+0.18:.2f},{y+0.18:.2f});"
         b += "\\draw[thuytinh,line width=1.1pt] (-0.85,0.9) -- (-0.85,-0.75) -- (0.85,-0.75) -- (0.85,0.9);"
-        b += "\\draw[line width=1.6pt,black!65] (-0.25,1.2) -- (-0.25,-0.5) (0.25,1.2) -- (0.25,-0.5);"   # vẽ lại TRỌN chân sau nền dung dịch (40f: hết đứt nét)
-        t = _tex_hoa(coc)
-        b += _dan(0.6, -0.4, 1.35, -0.4)
-        b += (f"\\node[anchor=west,font=\\small] at (1.4,-0.4) {{{t}}};" if t else _callout(1.5, -0.4, N.so(coc)))
+        b += "\\draw[line width=1.6pt,black!65] (-0.25,1.2) -- (-0.25,-0.5) (0.25,1.2) -- (0.25,-0.5);"   # vẽ lại TRỌN chân sau nền (40f: hết đứt nét)
+        if nhan_coc:
+            t = _tex_hoa(coc)
+            b += _dan(0.6, -0.4, 1.35, -0.4)
+            b += (f"\\node[anchor=west,font=\\small] at (1.4,-0.4) {{{t}}};" if t else _callout(1.5, -0.4, N.so(coc)))
     b += _dan(0.3, 3.5, 0.95, 3.9) + _callout(1.1, 3.95, 1)
     b += _dan(-0.25, 0.8, -1.0, 0.8) + _callout(-1.15, 0.8, 2)
     p = _HC.render_tikz_doc(_doc(b), out, tra_bytes)
