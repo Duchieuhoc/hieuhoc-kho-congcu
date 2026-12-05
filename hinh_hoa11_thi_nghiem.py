@@ -23,7 +23,7 @@ CUA_RENDER = {'ong_nghiem', 'lien_ket_hydrogen', 'thang_ph', 'bo_tach_chat'}
 
 MAU = {'khong_mau': 'cyan!6', 'vang': 'yellow!60', 'vang_nhat': 'yellow!28', 'vang_nau': 'brown!55!orange',
        'nau': 'brown!65', 'nau_do': 'brown!70!red', 'do_cam': 'red!55!orange', 'da_cam': 'orange!75',
-       'do': 'red!65', 'do_gach': 'red!55!brown', 'hong': 'magenta!30', 'tim': 'violet!60',
+       'do': 'red!65', 'do_gach': 'red!55!brown', 'hong': 'magenta!30', 'hong_nhat': 'magenta!12', 'hong_dam': 'magenta!62', 'tim': 'violet!60',
        'xanh_tim': 'blue!45!violet', 'xanh_lam': 'blue!45', 'xanh_lam_dam': 'blue!70!black',
        'xanh_luc': 'green!50!black', 'luc_nhat': 'green!25', 'trang': 'white', 'trang_duc': 'gray!12',
        'den': 'black!80', 'vang_luc': 'yellow!50!green', 'bac': 'gray!45'}
@@ -50,8 +50,8 @@ def _mot_ong(x, o, k, ham):
     tong = sum(float(l.get('cao', 0.3)) for l in lop)
     if tong > 0.85:
         _loi(ham, f"ống {k + 1}: tổng chiều cao các lớp {tong:g} > 0,85 (tràn ống).")
-    if o.get('nho_giot') and o.get('suc_khi'):
-        _loi(ham, f"ống {k + 1}: không vừa nhỏ giọt vừa sục khí trong một hình.")
+    if sum(bool(o.get(t)) for t in ('nho_giot', 'suc_khi', 'them_ran')) > 1:
+        _loi(ham, f"ống {k + 1}: chỉ một trong nho_giot / suc_khi / them_ran mỗi ống.")
     if o.get('guong_bac') and not lop:
         _loi(ham, f"ống {k + 1}: gương bạc cần có dung dịch trong ống.")
     # bể (cốc) ngâm ống
@@ -102,6 +102,13 @@ def _mot_ong(x, o, k, ham):
         b.append(f"\\fill[black!70] ({x - 0.13:.3f},{t + 0.75:.3f}) rectangle ({x + 0.13:.3f},{t + 1.05:.3f});")
         b.append(f"\\fill[cyan!50!black] ({x:.3f},{t - 0.3:.3f}) circle (0.035);")
         b.append(f"\\node[anchor=south,font=\\small] at ({x:.3f},{t + 1.08:.3f}) {{{_nhan(o['nho_giot'])}}};")
+    # thêm chất rắn (tinh thể rơi vào miệng ống)
+    if o.get('them_ran'):
+        t = H + 0.3
+        for dx, dy in ((-0.1, 0.0), (0.08, 0.22), (-0.03, 0.45), (0.12, 0.62)):
+            b.append(f"\\draw[gray!60!black,fill=white,rotate around={{25:({x + dx:.3f},{t + dy:.3f})}}] ({x + dx - 0.06:.3f},{t + dy - 0.06:.3f}) rectangle ({x + dx + 0.06:.3f},{t + dy + 0.06:.3f});")
+        b.append(f"\\draw[-{{Stealth[length=4pt]}},thin] ({x:.3f},{t + 0.95:.3f}) -- ({x:.3f},{t + 0.78:.3f});")
+        b.append(f"\\node[anchor=south,font=\\small,align=center,text width=2.1cm] at ({x:.3f},{t + 0.95:.3f}) {{{_nhan(o['them_ran'])}}};")
     # sục khí
     if o.get('suc_khi'):
         b.append(f"\\draw[thuytinh,line width=1.0pt] ({x - 0.05:.3f},0.3) -- ({x - 0.05:.3f},{H + 0.7:.3f});")
@@ -132,12 +139,15 @@ def ong_nghiem(ong, mui_ten=False, nhan_mui_ten=None, out='hoa11_ongNghiem', tra
        'nhan': nhãn lớp (có đường dẫn)} — 2 lớp cho chất lỏng không tan vào nhau (lớp NHẸ ở trên);
        'ket_tua': màu kết tủa lắng đáy ('trang', 'vang', 'do_gach'…); 'guong_bac': True (lớp bạc bám
        thành ống — thuốc thử Tollens); 'nho_giot': nhãn thuốc thử nhỏ từ ống hút; 'suc_khi': nhãn khí
-       sục qua ống dẫn; 'dun': True (đèn cồn dưới); 'ngam': {'loai': 'nuoc_da'|'nuoc_nong'|'nuoc_am'|
+       sục qua ống dẫn; 'them_ran': nhãn chất rắn (tinh thể) thêm vào — vẽ tinh thể rơi vào miệng ống
+       (40q); 'dun': True (đèn cồn dưới); 'ngam': {'loai': 'nuoc_da'|'nuoc_nong'|'nuoc_am'|
        'nuoc', 'nhan': chữ} (ống ngâm trong cốc); 'nut': True; 'nhan': chữ dưới ống ((1), (2)… hoặc
        tên). mui_ten=True: mũi tên → giữa các ống liên tiếp (trước → sau), nhan_mui_ten: chữ trên mũi tên.
-       Màu: khong_mau, vang, vang_nhat, vang_nau, nau, nau_do, do_cam, da_cam, do, do_gach, hong, tim,
+       Màu: khong_mau, vang, vang_nhat, vang_nau, nau, nau_do, do_cam, da_cam, do, do_gach, hong, hong_nhat,
+       hong_dam, tim,
        xanh_tim, xanh_lam, xanh_lam_dam, xanh_luc, luc_nhat, trang, trang_duc, den, vang_luc, bac.
-       PHANH: ≤ 5 ống; ≤ 3 lớp, tổng ≤ 0,85; màu hợp lệ; không vừa nhỏ giọt vừa sục khí;
+       PHANH: ≤ 5 ống; ≤ 3 lớp, tổng ≤ 0,85; màu hợp lệ; mỗi ống chỉ một trong nhỏ giọt / sục khí /
+       thêm chất rắn;
        gương bạc phải có dung dịch; mui_ten cần ≥ 2 ống."""
     ham = 'ong_nghiem'
     ong = list(ong or [])
@@ -240,11 +250,13 @@ _PH_MAU = ['red!85', 'red!70!orange', 'orange!90', 'orange!70!yellow', 'yellow!8
            'blue!60!violet', 'violet!70', 'violet!85!black']
 
 
-def thang_ph(danh_dau=None, vung=True, mau=True, out='hoa11_thangPH', tra_bytes=False):
+def thang_ph(danh_dau=None, vung=True, mau=True, moc_H=False, out='hoa11_thangPH', tra_bytes=False):
     """Thang pH 0–14 dạng dải ô (màu chỉ thị vạn năng nếu mau=True, xám nếu False). danh_dau: list
        (giá trị pH, nhãn) — mũi tên chỉ xuống vị trí đó, nhãn tiếng Việt in thẳng (vd [(2, 'nước chanh'),
        (7, 'nước cất')]). vung=True: ghi 3 vùng "acid · trung tính · base" dưới thang (môi trường
-       trung tính đúng tại pH = 7). PHANH: pH trong 0…14; hai dấu không trùng giá trị."""
+       trung tính đúng tại pH = 7). moc_H=True (40q): hàng trên ghi [H⁺] (mol/L) tại pH 1, 7, 14
+       (10⁻¹ · 10⁻⁷ · 10⁻¹⁴) — không dùng chung với danh_dau. Hai dấu cách nhau < 2 đơn vị pH thì
+       máy tự so le nhãn hai tầng. PHANH: pH trong 0…14; hai dấu không trùng giá trị."""
     ham = 'thang_ph'
     dd = list(danh_dau or [])
     vals = [v for v, _ in dd]
@@ -253,16 +265,27 @@ def thang_ph(danh_dau=None, vung=True, mau=True, out='hoa11_thangPH', tra_bytes=
             _loi(ham, f"pH {v!r} phải trong 0…14.")
     if len(set(vals)) != len(vals):
         _loi(ham, "hai dấu trùng giá trị pH.")
+    if moc_H and dd:
+        _loi(ham, "moc_H và danh_dau không dùng chung (chồng hàng trên).")
     w = 0.75
     b = []
     for k in range(15):
         c = _PH_MAU[k] if mau else f"gray!{10 + 4 * k}"
         b.append(f"\\fill[{c}] ({k * w:.2f},0) rectangle ({(k + 1) * w:.2f},0.6); \\draw ({k * w:.2f},0) rectangle ({(k + 1) * w:.2f},0.6);")
-        b.append(f"\\node[font=\\small] at ({(k + 0.5) * w:.2f},0.3) {{{k}}};")
+        tc = 'white' if (mau and k >= 11) else 'black'
+        b.append(f"\\node[font=\\small,text={tc}] at ({(k + 0.5) * w:.2f},0.3) {{{k}}};")
+    truoc, tang = None, 0
     for v, t in sorted(dd):
         xx = (v + 0.5) * w
-        b.append(f"\\draw[-{{Stealth[length=5pt]}}] ({xx:.2f},1.35) -- ({xx:.2f},0.68);")
-        b.append(f"\\node[anchor=south,font=\\scriptsize,align=center,text width=1.6cm] at ({xx:.2f},1.35) {{{_nhan(t)}}};")
+        tang = (1 - tang) if (truoc is not None and v - truoc < 2) else 0
+        truoc = v
+        yt = 1.35 + 0.75 * tang
+        b.append(f"\\draw[-{{Stealth[length=5pt]}}] ({xx:.2f},{yt:.2f}) -- ({xx:.2f},0.68);")
+        b.append(f"\\node[anchor=south,font=\\scriptsize,align=center,text width=1.6cm] at ({xx:.2f},{yt:.2f}) {{{_nhan(t)}}};")
+    if moc_H:
+        b.append(f"\\node[anchor=east,font=\\small] at (-0.05,0.95) {{$[\\mathrm{{H}}^+]$ (mol/L)}};")
+        for v, e in ((1, '-1'), (7, '-7'), (14, '-14')):
+            b.append(f"\\node[font=\\small] at ({(v + 0.5) * w:.2f},0.95) {{$10^{{{e}}}$}};")
     if vung:
         b.append(f"\\draw[<-] (0,-0.3) -- ({7 * w - 0.05:.2f},-0.3) node[midway,below,font=\\small] {{Môi trường acid}};")
         b.append(f"\\node[font=\\small,align=center] at ({7.5 * w:.2f},-0.55) {{Trung tính}};")
