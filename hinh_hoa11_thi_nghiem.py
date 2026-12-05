@@ -314,6 +314,10 @@ def thang_ph(danh_dau=None, vung=True, mau=True, moc_H=False, out='hoa11_thangPH
 _KHOA_NHAN = {
     'chung_cat': ('hon_hop', 'nhiet_ke', 'sinh_han', 'binh_hung', 'nuoc_vao', 'nuoc_ra'),
     'hoi_luu': ('hon_hop', 'sinh_han', 'nuoc_vao', 'nuoc_ra', 'be'),
+    'chung_cat_phan_doan': ('hon_hop', 'nhiet_ke', 'cot', 'sinh_han', 'binh_hung', 'nuoc_vao', 'nuoc_ra'),
+    'loi_cuon_hoi_nuoc': ('binh_cap_hoi', 'hoi_nuoc', 'nguyen_lieu', 'hoi_ra', 'sinh_han', 'lop_tren', 'lop_duoi', 'nuoc_vao', 'nuoc_ra'),
+    'ket_tinh': ('a', 'b', 'c', 'd'),
+    'sac_ki_cot': ('dung_moi', 'pha_tinh', 'phan_doan'),
     'chiet': ('lop_tren', 'lop_duoi', 'pheu', 'coc'),
     'loc': ('hon_hop', 'giay_loc', 'nuoc_loc'),
     'ong_dan_nuoc_da': ('ong_A', 'ong_B', 'nuoc_da'),
@@ -322,6 +326,13 @@ _MAC_DINH = {
     'chung_cat': {'nhiet_ke': 'nhiệt kế', 'sinh_han': 'ống sinh hàn', 'binh_hung': 'bình hứng',
                   'nuoc_vao': 'nước vào', 'nuoc_ra': 'nước ra'},
     'hoi_luu': {'sinh_han': 'ống sinh hàn', 'nuoc_vao': 'nước vào', 'nuoc_ra': 'nước ra'},
+    'chung_cat_phan_doan': {'nhiet_ke': 'nhiệt kế', 'cot': 'cột cất phân đoạn', 'sinh_han': 'ống sinh hàn',
+                            'binh_hung': 'bình hứng', 'nuoc_vao': 'nước vào', 'nuoc_ra': 'nước ra', 'hon_hop': 'hỗn hợp lỏng'},
+    'loi_cuon_hoi_nuoc': {'binh_cap_hoi': 'bình cấp hơi nước', 'hoi_nuoc': 'hơi nước', 'nguyen_lieu': 'nguyên liệu',
+                          'hoi_ra': 'hơi nước + hơi tinh dầu', 'sinh_han': 'ống sinh hàn', 'lop_tren': 'lớp tinh dầu',
+                          'lop_duoi': 'lớp nước', 'nuoc_vao': 'nước vào', 'nuoc_ra': 'nước ra'},
+    'ket_tinh': {'a': 'a) hoà tan nóng', 'b': 'b) lọc nóng', 'c': 'c) làm lạnh, kết tinh', 'd': 'd) lọc thu tinh thể'},
+    'sac_ki_cot': {'dung_moi': 'dung môi (pha động)', 'pha_tinh': 'pha tĩnh (silica gel)', 'phan_doan': 'phân đoạn'},
     'chiet': {'pheu': 'phễu chiết'},
     'loc': {'giay_loc': 'giấy lọc'},
     'ong_dan_nuoc_da': {'nuoc_da': 'nước đá'},
@@ -369,20 +380,52 @@ def bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=Fals
         if k not in _KHOA_NHAN[kieu]:
             _loi(ham, f"khoá nhãn {k!r} không thuộc kieu {kieu!r} ({', '.join(_KHOA_NHAN[kieu])}).")
         nh[k] = v
-    mm = {k: MAU.get(v) for k, v in (mau or {}).items()}
+    mm = {k: MAU.get(v) for k, v in (mau or {}).items() if k != 'dai'}
     for k, v in (mau or {}).items():
+        if k == 'dai':                # 40r: sac_ki_cot — list 1–4 tên màu các dải (trên → dưới)
+            if kieu != 'sac_ki_cot' or not isinstance(v, (list, tuple)) or not 1 <= len(v) <= 4 or any(c not in MAU for c in v):
+                _loi(ham, "mau['dai'] chỉ cho sac_ki_cot: list 1–4 tên màu hợp lệ.")
+            continue
         if v not in MAU:
             _loi(ham, f"màu {v!r} chưa có.")
+    if kieu == 'sac_ki_cot' and mau and 'dai' in mau:
+        mau = {'dai': [MAU[c] for c in mau['dai']]}
     b = []
-    if kieu == 'chung_cat':
-        s, top = _binh_cau(0, 1.3, 0.75, mm.get('hon_hop', 'dd'))
-        b.append(s)
-        b.append(_den_con(0, -0.05))
+    if kieu in ('chung_cat', 'chung_cat_phan_doan', 'loi_cuon_hoi_nuoc'):
+        hai_lop = kieu == 'loi_cuon_hoi_nuoc'
+        if kieu == 'loi_cuon_hoi_nuoc':      # 40r: bình cấp hơi (trái, đun) → bình nguyên liệu (không đun)
+            s0, top0 = _binh_cau(-3.2, 1.3, 0.7, MAU['khong_mau'])
+            b.append(s0)
+            b.append(_den_con(-3.2, -0.05))
+            b.append(f"\\fill[brown!60] (-3.4,{top0 - 0.1:.2f}) rectangle (-3.0,{top0 + 0.08:.2f});")
+            b.append(f"\\draw[thuytinh,line width=1pt] (-3.2,{top0:.2f}) -- (-3.2,{top0 + 0.8:.2f}) -- (-0.05,{top0 + 0.8:.2f}) -- (-0.05,0.75);")
+            b.append(f"\\draw[-{{Stealth}},black!60] (-3.0,{top0 + 1.05:.2f}) -- (-2.1,{top0 + 1.05:.2f}) node[midway,above,font=\\scriptsize] {{{_nhan(nh['hoi_nuoc'])}}};")
+            b.append(_nhan_dan(-3.9, 1.0, -4.3, nh['binh_cap_hoi']))
+            s, top = _binh_cau(0, 1.3, 0.75, MAU['khong_mau'])
+            b.append(s)
+            for dx, dy in ((-0.4, 0.95), (-0.1, 0.75), (0.25, 0.9), (0.4, 1.15), (-0.3, 1.25), (0.05, 1.1)):
+                b.append(f"\\fill[green!55!black,rotate around={{{int(dx * 90)}:({dx:.2f},{dy:.2f})}}] ({dx:.2f},{dy:.2f}) ellipse (0.16 and 0.07);")
+            b.append(_nhan_dan(0.55, 0.85, 1.15, nh['nguyen_lieu']))
+        else:
+            s, top = _binh_cau(0, 1.3, 0.75, mm.get('hon_hop', 'dd'))
+            b.append(s)
+            b.append(_den_con(0, -0.05))
+        if kieu == 'chung_cat_phan_doan':    # 40r: cột cất phân đoạn có hạt đệm
+            b.append(f"\\draw[thuytinh,line width=0.9pt] (-0.2,{top:.2f}) rectangle (0.2,{top + 1.7:.2f});")
+            for k in range(14):
+                b.append(f"\\draw[gray!60] ({-0.1 + 0.1 * (k % 3):.2f},{top + 0.15 + 0.11 * k:.2f}) circle (0.045);")
+            b.append(_nhan_dan(-0.2, top + 0.85, -0.9, nh['cot']))
+            top += 1.7
         b.append(f"\\draw[thuytinh,line width=0.9pt] (-0.16,{top:.2f}) -- (-0.16,{top + 0.55:.2f}) (0.16,{top:.2f}) -- (0.16,{top + 0.3:.2f}) -- (1.0,{top - 0.15:.2f});")
         b.append(f"\\fill[brown!60] (-0.2,{top + 0.45:.2f}) rectangle (0.2,{top + 0.62:.2f});")
-        b.append(f"\\draw[thuytinh] (0,{top + 1.5:.2f}) -- (0,{top + 0.05:.2f}); \\fill[red!70] (0,{top + 0.05:.2f}) circle (0.05);")
+        if not hai_lop:
+            b.append(f"\\draw[thuytinh] (0,{top + 1.5:.2f}) -- (0,{top + 0.05:.2f}); \\fill[red!70] (0,{top + 0.05:.2f}) circle (0.05);")
+        else:
+            b.append(f"\\node[font=\\scriptsize,anchor=south east,align=center,text width=1.7cm] at (0.1,{top + 0.5:.2f}) {{{_nhan(nh['hoi_ra'])} $\\rightarrow$}};")
         # sinh hàn: từ (1.0, top-0.15) dốc xuống tới (3.6, top-1.6)
         x0, y0, x1, y1 = 1.0, top - 0.15, 4.0, top - 1.75
+        if kieu == 'chung_cat_phan_doan':   # 40r: giữ bình hứng thấp như chưng cất thường
+            x1, y1 = 5.2, top - 1.75 - 1.7
         L = math.hypot(x1 - x0, y1 - y0)
         ux, uy = (x1 - x0) / L, (y1 - y0) / L
         px, py = -uy * 0.2, ux * 0.2
@@ -401,10 +444,16 @@ def bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=Fals
         xh = x1 + 0.25 * ux
         b.append(f"\\draw[thuytinh,line width=0.9pt,fill=white] ({xh - 0.15:.2f},{y1 - 0.1:.2f}) -- ({xh - 0.15:.2f},{y1 - 0.4:.2f}) -- ({xh - 0.6:.2f},-0.6) -- ({xh + 0.6:.2f},-0.6) -- ({xh + 0.15:.2f},{y1 - 0.4:.2f}) -- ({xh + 0.15:.2f},{y1 - 0.1:.2f});")
         b.append(f"\\fill[cyan!15] ({xh - 0.55:.2f},-0.55) -- ({xh + 0.55:.2f},-0.55) -- ({xh + 0.4:.2f},-0.25) -- ({xh - 0.4:.2f},-0.25) -- cycle;")
-        b.append(_nhan_dan(0, top + 1.2, -0.9, nh['nhiet_ke']))
+        if hai_lop:   # 40r: tinh dầu nhẹ hơn nước — lớp vàng ở TRÊN
+            b.append(f"\\fill[yellow!55] ({xh - 0.4:.2f},-0.25) -- ({xh + 0.4:.2f},-0.25) -- ({xh + 0.31:.2f},-0.06) -- ({xh - 0.31:.2f},-0.06) -- cycle;")
+            b.append(_nhan_dan(xh + 0.33, -0.12, xh + 1.0, nh['lop_tren']))
+            b.append(_nhan_dan(xh + 0.5, -0.48, xh + 1.0, nh['lop_duoi']))
+        else:
+            b.append(_nhan_dan(0, top + 1.2, -0.9, nh['nhiet_ke']))
         b.append(f"\\node[font=\\small,anchor=south west] at ({(x0 + x1) / 2 + 0.25:.2f},{(y0 + y1) / 2 + 0.25:.2f}) {{{_nhan(nh['sinh_han'])}}};")
-        b.append(_nhan_dan(xh + 0.45, -0.45, xh + 1.0, nh['binh_hung']))
-        if nh.get('hon_hop'):
+        if not hai_lop:
+            b.append(_nhan_dan(xh + 0.45, -0.45, xh + 1.0, nh['binh_hung']))
+        if nh.get('hon_hop') and not hai_lop:
             b.append(_nhan_dan(-0.5, 1.0, -1.2, nh['hon_hop']))
     elif kieu == 'hoi_luu':
         if dun not in ('den', 'cach_thuy'):
@@ -460,6 +509,58 @@ def bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=Fals
             b.append(_nhan_dan(0.3, 1.85, 1.3, nh['hon_hop']))
         if nh.get('nuoc_loc'):
             b.append(_nhan_dan(0.55, -0.35, 1.3, nh['nuoc_loc']))
+    elif kieu == 'ket_tinh':          # 40r: 4 bước a–d xếp ngang
+        def tam_giac(x, y0=-0.6, cao=1.6, co=0.18, rong=0.75):
+            return (f"\\draw[thuytinh,line width=0.9pt,fill=white] ({x - co:.2f},{y0 + cao:.2f}) -- ({x - co:.2f},{y0 + cao - 0.35:.2f}) -- ({x - rong:.2f},{y0:.2f}) -- ({x + rong:.2f},{y0:.2f}) -- ({x + co:.2f},{y0 + cao - 0.35:.2f}) -- ({x + co:.2f},{y0 + cao:.2f});")
+        # a) bình cầu + sinh hàn hồi lưu, đun
+        s, top = _binh_cau(0, 1.3, 0.6, MAU['vang_nhat'], co=0.4)
+        b.append(s + _den_con(0, 0.05))
+        b.append(f"\\draw[thuytinh,line width=0.9pt,fill=cyan!12] (-0.25,{top + 0.25:.2f}) rectangle (0.25,{top + 2.1:.2f});")
+        b.append(f"\\draw[thuytinh,line width=0.9pt] (-0.08,{top:.2f}) -- (-0.08,{top + 2.35:.2f}) (0.08,{top:.2f}) -- (0.08,{top + 2.35:.2f});")
+        b.append(f"\\draw[-{{Stealth}},blue!60] (0.75,{top + 0.45:.2f}) -- (0.27,{top + 0.45:.2f}); \\draw[-{{Stealth}},blue!60] (-0.27,{top + 1.9:.2f}) -- (-0.75,{top + 1.9:.2f});")
+        # b) phễu lọc + bình tam giác, cặn vàng trên giấy lọc
+        x = 2.6
+        b.append(tam_giac(x))
+        b.append(f"\\draw[thuytinh,line width=0.9pt,fill=white] ({x - 0.75:.2f},2.6) -- ({x - 0.07:.2f},1.6) -- ({x - 0.07:.2f},0.9) ({x + 0.75:.2f},2.6) -- ({x + 0.07:.2f},1.6) -- ({x + 0.07:.2f},1.05);")
+        b.append(f"\\draw[gray!60] ({x - 0.62:.2f},2.48) -- ({x:.2f},1.7) -- ({x + 0.62:.2f},2.48);")
+        b.append(f"\\fill[yellow!70!orange] ({x - 0.22:.2f},1.98) -- ({x + 0.22:.2f},1.98) -- ({x:.2f},1.75) -- cycle;")
+        b.append(f"\\fill[yellow!20] ({x - 0.68:.2f},-0.55) -- ({x + 0.68:.2f},-0.55) -- ({x + 0.5:.2f},-0.2) -- ({x - 0.5:.2f},-0.2) -- cycle;")
+        # c) bình tam giác đậy nút trong chậu đá, tinh thể trắng
+        x = 5.2
+        b.append(f"\\fill[cyan!12] ({x - 1.05:.2f},-0.65) rectangle ({x + 1.05:.2f},0.35);")
+        b.append(tam_giac(x, -0.55, 1.5))
+        b.append(f"\\fill[brown!60] ({x - 0.2:.2f},0.85) rectangle ({x + 0.2:.2f},1.05);")
+        for k in range(9):
+            b.append(f"\\draw[gray!60!black,fill=white] ({x - 0.5 + 0.12 * k:.2f},{-0.5 + 0.05 * (k % 2):.2f}) rectangle ({x - 0.42 + 0.12 * k:.2f},{-0.42 + 0.05 * (k % 2):.2f});")
+        b.append(f"\\draw[gray!70!black,line width=1pt] ({x - 1.05:.2f},0.6) -- ({x - 1.05:.2f},-0.65) -- ({x + 1.05:.2f},-0.65) -- ({x + 1.05:.2f},0.6);")
+        for dx, dy in ((-0.9, -0.3), (0.82, -0.1), (-0.85, 0.15), (0.85, 0.2)):
+            b.append(f"\\draw[cyan!60!black,fill=white] ({x + dx - 0.08:.2f},{dy:.2f}) rectangle ({x + dx + 0.08:.2f},{dy + 0.15:.2f});")
+        # d) phễu Buchner trên bình lọc hút (có vòi nhánh)
+        x = 7.8
+        b.append(tam_giac(x))
+        b.append(f"\\draw[thuytinh,line width=0.9pt] ({x + 0.18:.2f},0.75) -- ({x + 0.7:.2f},0.75);")
+        b.append(f"\\draw[thuytinh,line width=0.9pt,fill=white] ({x - 0.55:.2f},2.3) -- ({x - 0.5:.2f},1.6) -- ({x + 0.5:.2f},1.6) -- ({x + 0.55:.2f},2.3) ({x - 0.1:.2f},1.6) -- ({x - 0.1:.2f},0.85) ({x + 0.1:.2f},1.6) -- ({x + 0.1:.2f},0.85);")
+        b.append(f"\\fill[brown!60] ({x - 0.2:.2f},1.0) rectangle ({x + 0.2:.2f},1.2);")
+        for k in range(7):
+            b.append(f"\\draw[gray!60!black,fill=white] ({x - 0.42 + 0.12 * k:.2f},1.65) rectangle ({x - 0.34 + 0.12 * k:.2f},1.73);")
+        for k, xx in enumerate((0, 2.6, 5.2, 7.8)):
+            b.append(f"\\node[anchor=north,font=\\small,align=center,text width=2.3cm] at ({xx:.2f},-0.85) {{{_nhan(nh['abcd'[k]])}}};")
+    elif kieu == 'sac_ki_cot':        # 40r: cột sắc kí — dải màu tách ở độ cao khác nhau
+        dai = list((mau or {}).get('dai') or []) if isinstance(mau, dict) else []
+        b.append(r"\fill[gray!70] (-1.4,-0.6) rectangle (-1.28,5.2); \fill[gray!55] (-1.8,-0.75) rectangle (-0.8,-0.6);")
+        b.append(r"\draw[gray!70!black,line width=1.4pt] (-1.28,3.0) -- (-0.25,3.0);")
+        b.append(r"\fill[cyan!10] (-0.25,3.7) rectangle (0.25,4.3);")
+        b.append(r"\fill[gray!15] (-0.25,1.15) rectangle (0.25,3.7);")
+        for k, c in enumerate(dai[:4]):
+            y = 3.35 - k * 0.6
+            b.append(f"\\fill[{c}] (-0.25,{y - 0.18:.2f}) rectangle (0.25,{y + 0.1:.2f});")
+        b.append(r"\draw[thuytinh,line width=0.9pt] (-0.25,4.9) -- (-0.25,1.15) -- (-0.06,0.85) -- (-0.06,0.35) (0.25,4.9) -- (0.25,1.15) -- (0.06,0.85) -- (0.06,0.35);")
+        b.append(r"\fill[red!70] (-0.22,0.55) rectangle (0.22,0.68);")
+        b.append(r"\draw[thuytinh,line width=0.9pt] (-0.5,0.2) -- (-0.5,-0.6) -- (0.5,-0.6) -- (0.5,0.2);")
+        b.append(r"\fill[%s] (-0.48,-0.58) rectangle (0.48,-0.35);" % (dai[-1] if dai else 'cyan!12'))
+        b.append(_nhan_dan(0.25, 4.0, 0.9, nh['dung_moi']))
+        b.append(_nhan_dan(0.25, 2.0, 0.9, nh['pha_tinh']))
+        b.append(_nhan_dan(0.5, -0.45, 0.9, nh['phan_doan']))
     else:  # ong_dan_nuoc_da
         b += _mot_ong(0, {'lop': [{'mau': (mau or {}).get('hon_hop', 'khong_mau'), 'cao': 0.3}], 'dun': True, 'nut': True}, 0, ham)
         b += _mot_ong(2.6, {'lop': [{'mau': 'khong_mau', 'cao': 0.12}], 'ngam': {'loai': 'nuoc_da'}}, 1, ham)

@@ -166,6 +166,15 @@ def _khoi_binh_cau_phieu(N, x, o):
           f"-- ({cx+0.16:.2f},3.55);")
     b += f"\\draw[{_DUONG}] ({cx+0.16:.2f},{_Y:.2f}) -- ({x+2.0:.2f},{_Y:.2f});"
     b += f"\\fill[black!55] ({cx-0.2:.2f},3.45) rectangle ({cx+0.2:.2f},3.65);"
+    if o.get('_khong_phieu'):     # 40r: khối 'binh_cau' — bình cầu có nhánh, nút kín, KHÔNG phễu
+        if o.get('binh'):
+            t = _tex_hoa(o['binh'])
+            b += (f"\\node[font=\\small] at ({cx:.2f},{cy-0.45:.2f}) {{{t}}};" if t is not None
+                  else _lab(N, o['binh'], (cx - 0.3, cy - 0.45), (cx - 1.05, cy - 0.9), 'east'))
+        if o.get('da_bot'):
+            for dx in (-0.25, 0.0, 0.25):
+                b += f"\\fill[black!45] ({cx+dx:.2f},{cy-0.6:.2f}) circle (0.06);"
+        return b, (x + 2.0, _Y), x + 2.0
     b += f"\\draw[{_DUONG}] ({cx-0.04:.2f},2.6) -- ({cx-0.04:.2f},4.15) ({cx+0.04:.2f},2.6) -- ({cx+0.04:.2f},4.15);"
     b += f"\\fill[black!70] ({cx-0.13:.2f},3.95) rectangle ({cx+0.13:.2f},4.05);"
     b += f"\\fill[dd] ({cx-0.04:.2f},4.15) -- ({cx-0.32:.2f},4.6) -- ({cx+0.32:.2f},4.6) -- ({cx+0.04:.2f},4.15) -- cycle;"
@@ -198,6 +207,30 @@ def _khoi_binh_rua_khi(N, x, o):
     if o.get('nhan'):
         b += _lab(N, o['nhan'], (cx, -0.05), (cx, -0.55), 'north')
     return b, (cx - 0.09, _Y), (cx + 0.09, _Y), x + 2.3
+
+
+_MAU_THU = {'khong_mau': 'cyan!6', 'vang_nau': 'brown!55!orange', 'vang': 'yellow!60', 'tim': 'violet!60',
+            'hong': 'magenta!30', 'xanh_lam': 'blue!45', 'trang_duc': 'gray!18'}
+
+
+def _khoi_ong_thu(N, x, o):
+    """40r: ống nghiệm thử tính chất khí — ống dẫn cắm NGẬP dung dịch thử (nước bromine, KMnO4…)."""
+    cx = x + 0.9
+    mau = _MAU_THU.get(o.get('mau', 'khong_mau'))
+    if mau is None:
+        raise ValueError(f"[PHANH so_do_dieu_che_khi] ong_thu.mau phải {list(_MAU_THU)}.")
+    r, day, mieng = 0.24, 0.3, 2.45
+    b = f"\\fill[{mau}] ({cx-r:.2f},{day+r:.2f}) arc (180:360:{r}) -- ({cx+r:.2f},1.15) -- ({cx-r:.2f},1.15) -- cycle;"
+    b += f"\\draw[{_DUONG}] ({cx-r:.2f},{mieng:.2f}) -- ({cx-r:.2f},{day+r:.2f}) arc (180:360:{r}) -- ({cx+r:.2f},{mieng:.2f});"
+    b += f"\\draw[{_DUONG}] ({cx:.2f},{_Y:.2f}) -- ({cx:.2f},0.6);"
+    for k in range(3):
+        b += f"\\draw[thuytinh!70] ({cx+0.08:.2f},{0.72+0.13*k:.2f}) circle (0.04);"
+    b += f"\\draw[black!60,line width=1pt] ({cx-0.45:.2f},{day-0.05:.2f}) -- ({cx+0.45:.2f},{day-0.05:.2f});"
+    if o.get('dd'):
+        t = _tex_hoa(o['dd'])
+        b += (f"\\node[font=\\footnotesize,anchor=west] at ({cx+0.35:.2f},0.8) {{{t}}};" if t is not None
+              else _lab(N, o['dd'], (cx + 0.26, 0.8), (cx + 0.85, 0.8)))
+    return b, (cx, _Y), x + 1.8
 
 
 def _khoi_binh_thu(N, x, o, khi):
@@ -284,6 +317,10 @@ def so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False):
            ống ra KHÔNG ngập (máy vẽ đúng chiều). Dùng làm bình làm khô / rửa khí.
          • 'binh_thu' {'kieu': 'ngua'|'up'|'day_nuoc', 'nhan': khí thu, 'nut': chất tẩm ở miệng bình}
            — phải là khối CUỐI.
+         • 40r 'binh_cau' {'binh': chất, 'dun': True|False, 'da_bot': True} — bình cầu có nhánh, nút kín,
+           KHÔNG phễu (điều chế C2H4 từ ethanol + H2SO4 đặc). Khối ĐẦU.
+         • 40r 'ong_thu' {'dd': dung dịch thử, 'mau': khong_mau|vang_nau|vang|tim|hong|xanh_lam|trang_duc}
+           — ống nghiệm thử tính chất khí, ống dẫn NGẬP dung dịch. Khối CUỐI (thay binh_thu).
          • 'dai_phun' {'khi': khí trong bình, 'nuoc': nhãn cốc nước} — TN tính tan (đài phun), đứng MỘT MÌNH.
        khi: công thức khí cần thu ('Cl2','HCl','NH3','O2','H2','CO2','SO2'…) để PHANH kiểm nghĩa:
          ngửa ⇔ M > 29; úp ⇔ M < 29; không đẩy nước với khí tan nhiều (HCl, NH3, SO2…);
@@ -295,15 +332,17 @@ def so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False):
         raise ValueError(f"[PHANH so_do_dieu_che_khi] khí {khi!r} chưa có trong bảng M ({', '.join(sorted(_M_KHI))}).")
     loai = [l for l, _ in buoc]
     for l in loai:
-        if l not in ('binh_cau_phieu', 'binh_rua_khi', 'binh_thu', 'dai_phun'):
+        if l not in ('binh_cau_phieu', 'binh_cau', 'binh_rua_khi', 'binh_thu', 'ong_thu', 'dai_phun'):
             raise ValueError(f"[PHANH so_do_dieu_che_khi] khối lạ {l!r}.")
     if 'dai_phun' in loai and len(loai) > 1:
         raise ValueError("[PHANH so_do_dieu_che_khi] 'dai_phun' đứng một mình.")
-    if 'binh_cau_phieu' in loai and loai[0] != 'binh_cau_phieu':
-        raise ValueError("[PHANH so_do_dieu_che_khi] 'binh_cau_phieu' phải là khối đầu.")
-    if 'binh_thu' in loai and loai[-1] != 'binh_thu':
-        raise ValueError("[PHANH so_do_dieu_che_khi] 'binh_thu' phải là khối cuối.")
-    if loai.count('binh_cau_phieu') > 1 or loai.count('binh_thu') > 1:
+    for dau in ('binh_cau_phieu', 'binh_cau'):
+        if dau in loai and loai[0] != dau:
+            raise ValueError(f"[PHANH so_do_dieu_che_khi] '{dau}' phải là khối đầu.")
+    for cuoi in ('binh_thu', 'ong_thu'):
+        if cuoi in loai and loai[-1] != cuoi:
+            raise ValueError(f"[PHANH so_do_dieu_che_khi] '{cuoi}' phải là khối cuối.")
+    if loai.count('binh_cau_phieu') + loai.count('binh_cau') > 1 or loai.count('binh_thu') + loai.count('ong_thu') > 1:
         raise ValueError("[PHANH so_do_dieu_che_khi] mỗi sơ đồ một bình phản ứng, một bình thu.")
     N = _Nhan()
     b = ""
@@ -311,8 +350,8 @@ def so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False):
     ra_truoc = None
     for l, o in buoc:
         o = o or {}
-        if l == 'binh_cau_phieu':
-            t, ra, x = _khoi_binh_cau_phieu(N, x, o)
+        if l in ('binh_cau_phieu', 'binh_cau'):
+            t, ra, x = _khoi_binh_cau_phieu(N, x, dict(o, _khong_phieu=(l == 'binh_cau')))
             b += t
             ra_truoc = ra
         elif l == 'binh_rua_khi':
@@ -324,6 +363,11 @@ def so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False):
             if ra_truoc:
                 b += f"\\draw[{_DUONG}] ({ra_truoc[0]:.2f},{_Y:.2f}) -- ({vao[0]:.2f},{_Y:.2f});"
             ra_truoc = ra
+        elif l == 'ong_thu':
+            t, vao, x = _khoi_ong_thu(N, x, o)
+            b += t
+            if ra_truoc:
+                b += f"\\draw[{_DUONG}] ({ra_truoc[0]:.2f},{_Y:.2f}) -- ({vao[0]:.2f},{_Y:.2f});"
         elif l == 'binh_thu':
             t, vao, x = _khoi_binh_thu(N, x, o, khi)
             b += t

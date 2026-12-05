@@ -1273,3 +1273,181 @@ def bo_chuan_do(buret, binh, chi_thi=None, binh_la=None, trang_thai='truoc',
           f"\\draw[thin] (0.5,0.5) -- (1.2,0.5) node[anchor=west,font=\\small] {{{nh_binh}}};",
           r'\end{tikzpicture}']
     return _xuat(''.join(b), out, tra_bytes, ham=ham)
+
+
+# ═══════════════════════════════════════════════════════════════════
+#  40r — ĐỒNG PHÂN HÌNH HỌC (công thức phẳng quanh C=C, góc 120°)
+# ═══════════════════════════════════════════════════════════════════
+def dong_phan_hinh_hoc(tren_trai, duoi_trai, tren_phai, duoi_phai, ten=None, ghi_goc=False,
+                       to_mach=False, out='hoa11_dphh', tra_bytes=False):
+    """Công thức phẳng quanh liên kết đôi C=C (nằm ngang), bốn nhóm thế toả 120° — vẽ ĐỦ H.
+       tren_trai/duoi_trai: hai nhóm trên C bên trái; tren_phai/duoi_phai: hai nhóm trên C bên phải
+       (chữ công thức 'CH3', 'H', 'Cl', 'COOH'… hoặc chữ cái 'a','b' cho sơ đồ tổng quát).
+       Máy KHÔNG suy cis/trans — người gọi đặt nhóm đúng phía; ten: chú thích ('cis-but-2-ene').
+       ghi_goc: vẽ cung + '120°' ở C trái. to_mach: tô đỏ hai nhóm 'trên' (nhấn cùng phía).
+       PHANH: một C mang hai nhóm GIỐNG nhau ⇒ không có đồng phân hình học (trừ chữ cái tổng quát)."""
+    ham = 'dong_phan_hinh_hoc'
+    nhom = [tren_trai, duoi_trai, tren_phai, duoi_phai]
+    if any(not str(g).strip() for g in nhom):
+        _loi(ham, "đủ 4 nhóm thế, không để trống.")
+    tong_quat = all(len(str(g)) == 1 and str(g).islower() for g in nhom)
+    if not tong_quat and (tren_trai == duoi_trai or tren_phai == duoi_phai):
+        _loi(ham, "một nguyên tử C mang hai nhóm giống nhau — chất KHÔNG có đồng phân hình học (P14).")
+    L = 1.0
+    xs = [(-0.65, 0, 120, tren_trai), (-0.65, 0, 240, duoi_trai), (0.65, 0, 60, tren_phai), (0.65, 0, 300, duoi_phai)]
+    b = [r'\begin{tikzpicture}[line join=round]']
+    b.append(r"\node[font=\large] (A) at (-0.65,0) {C}; \node[font=\large] (B) at (0.65,0) {C};")
+    b.append(r"\draw[line width=1pt] (-0.42,0.07) -- (0.42,0.07) (-0.42,-0.07) -- (0.42,-0.07);")
+    for k, (x, y, g, lab) in enumerate(xs):
+        c, s_ = math.cos(math.radians(g)), math.sin(math.radians(g))
+        b.append(f"\\draw[line width=1pt] ({x + 0.26 * c:.3f},{y + 0.26 * s_:.3f}) -- ({x + (L - 0.25) * c:.3f},{y + (L - 0.25) * s_:.3f});")
+        mau = 'red!75!black' if to_mach and k in (0, 2) else 'black'
+        txt = f"${lab}$" if tong_quat else _nhan(lab)
+        anc = 'east' if x < 0 else 'west'
+        b.append(f"\\node[font=\\large,text={mau},anchor={anc},inner sep=1pt] at ({x + L * c:.3f},{y + L * s_:.3f}) {{{txt}}};")
+    if ghi_goc:
+        b.append(r"\draw[thin,gray!70] (-0.25,0.0) ++(0:0) (-0.65,0) ++(120:0.45) arc (120:240:0.45);"
+                 r"\node[font=\scriptsize] at (-1.3,0) {120°};")
+    if ten:
+        b.append(f"\\node[anchor=north,font=\\small] at (0,-1.25) {{{_nhan(ten)}}};")
+    b.append(r'\end{tikzpicture}')
+    return _xuat(''.join(b), out, tra_bytes, ham=ham)
+
+
+# ═══════════════════════════════════════════════════════════════════
+#  40r — VÒNG NGƯNG TỤ / VÒNG CẦU (thư viện khung cố định, công thức khung)
+# ═══════════════════════════════════════════════════════════════════
+def _hex(cx, cy, r=0.8, g0=90):
+    return [(cx + r * math.cos(math.radians(g0 + 60 * k)), cy + r * math.sin(math.radians(g0 + 60 * k))) for k in range(6)]
+
+
+def _khung_vnt(chat):
+    """Trả (đoạn đơn, đoạn đôi [(p, q, tâm vòng hoặc None)], nhãn [(p, chữ, anchor)], CTPT)."""
+    r = 0.8
+    h = r * math.sqrt(3) / 2
+    don, doi, nhan = [], [], []
+    if chat in ('naphthalene',):
+        T, B = (0, r / 2), (0, -r / 2)
+        Lr = [T, (-h, r), (-2 * h, r / 2), (-2 * h, -r / 2), (-h, -r), B]
+        Rr = [T, (h, r), (2 * h, r / 2), (2 * h, -r / 2), (h, -r), B]
+        for ring in (Lr, Rr):
+            for k in range(5):
+                don.append((ring[k], ring[k + 1]))
+        doi = [(T, B, (-h, 0)), (Lr[1], Lr[2], (-h, 0)), (Lr[3], Lr[4], (-h, 0)), (Rr[1], Rr[2], (h, 0)), (Rr[3], Rr[4], (h, 0))]
+        don = [d for d in don if not any({d[0], d[1]} == {p, q} for p, q, _ in doi)]
+        return don, doi, nhan, 'C10H8'
+    if chat == 'catechin':
+        # flavan-3-ol: vòng A (thơm, OH ở C5, C7) ngưng tụ vòng C (O1, C2–C3–C4); vòng B 3',4'-diOH ở C2
+        T, B = (0, r / 2), (0, -r / 2)
+        Lr = [T, (-h, r), (-2 * h, r / 2), (-2 * h, -r / 2), (-h, -r), B]
+        Rr = [T, (h, r), (2 * h, r / 2), (2 * h, -r / 2), (h, -r), B]
+        O1, C2, C3 = Rr[1], Rr[2], Rr[3]
+        for ring in (Lr, Rr):
+            for k in range(5):
+                don.append((ring[k], ring[k + 1]))
+        doi = [(T, B, (-h, 0)), (Lr[1], Lr[2], (-h, 0)), (Lr[3], Lr[4], (-h, 0))]
+        don = [d for d in don if not any({d[0], d[1]} == {p, q} for p, q, _ in doi)]
+        nhan.append((O1, 'O', 'center'))
+        def oh(goc_tu, dinh, chu):
+            g = math.radians(goc_tu)
+            q = (dinh[0] + 0.62 * math.cos(g), dinh[1] + 0.62 * math.sin(g))
+            don.append((dinh, q)); nhan.append((q, chu, 'center'))
+        oh(150, Lr[2], 'HO')                      # 7-OH
+        oh(270, Lr[4], 'OH')                      # 5-OH
+        oh(-30, C3, 'OH')                         # 3-OH
+        P = (C2[0] + r * math.cos(math.radians(30)), C2[1] + r * math.sin(math.radians(30)))
+        don.append((C2, P))
+        tB = (P[0] + r * math.cos(math.radians(30)), P[1] + r * math.sin(math.radians(30)))
+        vB = _hex(tB[0], tB[1], r, g0=210)       # vB[0] = C1' nối C2
+        for k in range(6):
+            a, c = vB[k], vB[(k + 1) % 6]
+            (doi.append((a, c, tB)) if k % 2 == 1 else don.append((a, c)))
+        oh(90, vB[4], 'OH')                       # 3'-OH
+        oh(30, vB[3], 'OH')                       # 4'-OH
+        return don, doi, nhan, 'C15H14O6'
+    if chat in ('alpha_pinene', 'beta_pinene'):
+        v = _hex(0, 0, r)                      # v0 đỉnh trên … quay chiều kim đồng hồ âm (90, 150, 210…)
+        C7, C1, C2, C3, C4, C5 = v[0], v[5], v[4], v[3], v[2], v[1]
+        C6 = (0, r + 0.75)
+        ring = [(C7, C1), (C1, C2), (C2, C3), (C3, C4), (C4, C5), (C5, C7), (C1, C6), (C5, C6)]
+        don += ring
+        don += [(C6, (C6[0] - 0.6, C6[1] + 0.45)), (C6, (C6[0] + 0.6, C6[1] + 0.45))]   # gem-dimethyl
+        if chat == 'alpha_pinene':
+            don.remove((C2, C3))
+            doi.append((C2, C3, (0, 0)))
+            don.append((C2, (C2[0] + 0.75, C2[1] - 0.25)))                          # CH3 trên C2
+            return don, doi, nhan, 'C10H16'
+        Cx = (C2[0] + 0.75, C2[1] - 0.25)
+        doi.append((C2, Cx, None))                                                   # =CH2 ngoài vòng
+        return don, doi, nhan, 'C10H16'
+    if chat in ('camphor', 'borneol'):
+        # phối cảnh bicyclo[2.2.1]: C1, C4 đầu cầu; C2–C3 cạnh trước (dưới), C5–C6 cạnh sau (ngắn, hơi cao);
+        # cầu C7 ở trên — không nét nào cắt nhau
+        C1, C4 = (-1.0, 0.0), (1.0, 0.0)
+        C2, C3 = (-0.5, -0.8), (0.5, -0.8)
+        C6, C5 = (-0.42, 0.2), (0.42, 0.2)
+        C7 = (0.0, 1.0)
+        don += [(C1, C2), (C2, C3), (C3, C4), (C4, C5), (C5, C6), (C6, C1), (C1, C7), (C4, C7)]
+        don += [(C7, (-0.55, 1.5)), (C7, (0.55, 1.5)), (C1, (C1[0] - 0.75, C1[1]))]   # 7,7-dimethyl + 1-methyl
+        O = (C2[0] - 0.3, C2[1] - 0.7)
+        if chat == 'camphor':
+            doi.append((C2, O, None))
+            nhan.append((O, 'O', 'north'))
+            return don, doi, nhan, 'C10H16O'
+        don.append((C2, O))
+        nhan.append((O, 'OH', 'north'))
+        return don, doi, nhan, 'C10H18O'
+    return None
+
+
+VONG_NGUNG_TU = ('naphthalene', 'alpha_pinene', 'beta_pinene', 'camphor', 'borneol', 'catechin')
+
+
+def vong_ngung_tu(chat, ctpt=None, ten=None, out='hoa11_vongNT', tra_bytes=False):
+    """Công thức khung chất có VÒNG NGƯNG TỤ / VÒNG CẦU mà cong_thuc_khung chưa bố trí được.
+       chat: 'naphthalene' · 'alpha_pinene' · 'beta_pinene' · 'camphor' · 'borneol' · 'catechin' (thư viện khung
+       cố định — vẽ đúng SGK). ctpt: CTPT mong đợi — lệch là DỪNG. ten: chú thích dưới hình
+       ('α-pinene' in được). PHANH: chat ngoài thư viện."""
+    ham = 'vong_ngung_tu'
+    k = _khung_vnt(chat)
+    if k is None:
+        _loi(ham, f"chat {chat!r} chưa có (dùng: {', '.join(VONG_NGUNG_TU)}).")
+    don, doi, nhan, ct = k
+    if ctpt is not None and _doc_ctpt(ctpt) != _doc_ctpt(ct):
+        _loi(ham, f"CTPT khai {ctpt} lệch {chat} ({ct}).")
+    rut = {tuple(p) for p, _, _ in nhan}
+    dai = {tuple(p): len(t) for p, t, _ in nhan}
+    def cat(p, q):          # rút ngắn đầu có nhãn chữ (cả hai đầu — O trong vòng)
+        x0, y0 = p; x1, y1 = q
+        L = math.hypot(x1 - x0, y1 - y0)
+        ux, uy = (x1 - x0) / L, (y1 - y0) / L
+        if tuple(q) in rut:
+            d = 0.22 if dai[tuple(q)] == 1 else 0.22 + 0.16 * abs(ux)
+            x1, y1 = x1 - ux * d, y1 - uy * d
+        if tuple(p) in rut:
+            d = 0.22 if dai[tuple(p)] == 1 else 0.22 + 0.16 * abs(ux)
+            x0, y0 = x0 + ux * d, y0 + uy * d
+        return (x0, y0), (x1, y1)
+    b = [r'\begin{tikzpicture}[line join=round,line cap=round]']
+    for p, q in don:
+        (x0, y0), (x1, y1) = cat(p, q)
+        b.append(f"\\draw[line width=1.1pt] ({x0:.3f},{y0:.3f}) -- ({x1:.3f},{y1:.3f});")
+    for p, q, tam in doi:
+        (x0, y0), (x1, y1) = cat(p, q)
+        b.append(f"\\draw[line width=1.1pt] ({x0:.3f},{y0:.3f}) -- ({x1:.3f},{y1:.3f});")
+        L = math.hypot(x1 - x0, y1 - y0)
+        nx, ny = -(y1 - y0) / L * 0.13, (x1 - x0) / L * 0.13
+        if tam is not None:                 # nét trong hướng vào tâm vòng, ngắn hơn
+            mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+            if (tam[0] - mx) * nx + (tam[1] - my) * ny < 0:
+                nx, ny = -nx, -ny
+            sx, sy = (x1 - x0) * 0.15, (y1 - y0) * 0.15
+            b.append(f"\\draw[line width=1.1pt] ({x0 + nx + sx:.3f},{y0 + ny + sy:.3f}) -- ({x1 + nx - sx:.3f},{y1 + ny - sy:.3f});")
+        else:
+            b.append(f"\\draw[line width=1.1pt] ({x0 + nx:.3f},{y0 + ny:.3f}) -- ({x1 + nx:.3f},{y1 + ny:.3f});")
+    for p, t, anc in nhan:
+        b.append(f"\\node[font=\\large,inner sep=1pt] at ({p[0]:.3f},{p[1] - 0.05:.3f}) {{{t}}};")
+    if ten:
+        b.append(f"\\node[anchor=north,font=\\small] at (current bounding box.south) {{{_nhan(ten)}}};")
+    b.append(r'\end{tikzpicture}')
+    return _xuat(''.join(b), out, tra_bytes, ham=ham)

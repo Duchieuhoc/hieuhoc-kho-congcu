@@ -1,0 +1,1034 @@
+--- a/hinh_hoa11_ch02.py
++++ b/hinh_hoa11_ch02.py
+@@ -0,0 +1,330 @@
++#!/usr/bin/env python3
++# ═══════════════════════════════════════════════════════════════════
++# hinh_hoa11_ch02.py — Hóa học 11 (KNTT) Chương 2. Nitrogen – Sulfur (dùng lại được các chương sau)
++#   Hàm KHAI NGHĨA (generator một-phát, Đ5.9 — AI Soạn KHÔNG cho toạ độ):
++#     • truc_so_oxi_hoa   : trục số oxi hoá của một nguyên tố, dưới mỗi mốc ghi chất tiêu biểu;
++#                           tuỳ chọn vùng "chỉ khử / vừa oxi hoá vừa khử / chỉ oxi hoá"
++#     • hinh_hoc_phan_tu  : hình học phân tử nét đậm/nét đứt (wedge–dash): tứ diện, chóp tam giác,
++#                           góc (chữ V), tam giác phẳng, thẳng — kèm cặp electron tự do, góc liên kết
++#     • bieu_tuong_ghs    : biểu tượng cảnh báo hoá chất GHS (ăn mòn, độc, oxi hoá, dễ cháy, gây nổ,
++#                           môi trường, kích ứng, nguy hại sức khoẻ) — hình thoi viền đỏ + tên
++#     • pha_loang_acid    : cách pha loãng acid đặc: rót TỪ TỪ acid theo đũa thuỷ tinh vào nước
++#                           (an_toan=True) / rót nước vào acid — SAI, có dấu ✗ (an_toan=False)
++#   Hạ tầng: hinh_hoa11_chung._xuat / _nhan (XeLaTeX, chữ tiếng Việt in thẳng).
++#   [40r ĐỀ XUẤT · nối 40q 1f71592] Ông Bụt (Hóa THPT) 2026-12-05.
++#   ADDITIVE — module riêng, KHÔNG đụng hieuhoc_template.js / module khác.
++# ═══════════════════════════════════════════════════════════════════
++import math
++
++from hinh_hoa11_chung import _xuat, _nhan, _loi
++
++LOP_MODULE = [10, 11, 12]
++CUA_RENDER = {'truc_so_oxi_hoa', 'hinh_hoc_phan_tu', 'bieu_tuong_ghs', 'pha_loang_acid'}
++
++
++def _dau(n):
++    return '0' if n == 0 else (f'+{n}' if n > 0 else f'$-${-n}')
++
++
++# ═══════════════════════════════════════════════════════════════════
++#  1. TRỤC SỐ OXI HOÁ
++# ═══════════════════════════════════════════════════════════════════
++def truc_so_oxi_hoa(nguyen_to, moc, nhan=None, vung=False, out='hoa11_trucOXH', tra_bytes=False):
++    """Trục số oxi hoá ngang. nguyen_to: 'N', 'S'… (in ở đầu trục). moc: list số oxi hoá (số nguyên
++       −4…+8, không trùng) — máy tự sắp tăng dần, cách đều. nhan: dict {số oxi hoá: 'NH3, NH4+' …}
++       (chất tiêu biểu, nhiều chất ngăn bằng ', ' — xuống dòng). vung=True: dưới trục vẽ 3 vùng —
++       mốc thấp nhất 'chỉ có tính khử', mốc cao nhất 'chỉ có tính oxi hoá', các mốc giữa 'vừa có tính
++       oxi hoá vừa có tính khử'. PHANH: moc ≥ 2 mốc nguyên, trong −4…+8, không trùng; khoá nhan phải
++       thuộc moc; vung cần ≥ 3 mốc."""
++    ham = 'truc_so_oxi_hoa'
++    if not isinstance(moc, (list, tuple)) or len(moc) < 2:
++        _loi(ham, "moc phải là danh sách ≥ 2 số oxi hoá.")
++    if any(not isinstance(m, int) or not -4 <= m <= 8 for m in moc):
++        _loi(ham, "số oxi hoá phải là số nguyên trong −4…+8.")
++    if len(set(moc)) != len(moc):
++        _loi(ham, "moc có số oxi hoá trùng.")
++    moc = sorted(moc)
++    nhan = dict(nhan or {})
++    la = [k for k in nhan if k not in moc]
++    if la:
++        _loi(ham, f"nhan có số oxi hoá {la} không thuộc moc.")
++    if vung and len(moc) < 3:
++        _loi(ham, "vung cần ≥ 3 mốc (thấp nhất – giữa – cao nhất).")
++    d = 1.6
++    x_end = d * (len(moc) - 1)
++    b = [r'\begin{tikzpicture}[line join=round]']
++    b.append(f"\\draw[-{{Stealth[length=7pt]}},line width=1pt] (-0.6,0) -- ({x_end + 0.8:.2f},0);")
++    b.append(f"\\node[anchor=east,font=\\small] at (-0.65,0) {{{_nhan(nguyen_to)}}};")
++    b.append(f"\\node[anchor=west,font=\\scriptsize,align=left] at ({x_end + 0.85:.2f},0) {{số\\\\oxi hoá}};")
++    for k, m in enumerate(moc):
++        x = k * d
++        b.append(f"\\draw[line width=1pt] ({x:.2f},-0.12) -- ({x:.2f},0.12);")
++        b.append(f"\\fill ({x:.2f},0) circle (2pt);")
++        b.append(f"\\node[anchor=south,font=\\small\\bfseries] at ({x:.2f},0.15) {{{_dau(m)}}};")
++        if m in nhan:
++            dong = [t.strip() for t in str(nhan[m]).split(',') if t.strip()]
++            txt = r'\\'.join(_nhan(t) for t in dong)
++            b.append(f"\\node[anchor=north,font=\\small,align=center] at ({x:.2f},-0.2) {{{txt}}};")
++    if vung:
++        hmax = max((len([t for t in str(nhan.get(m, '')).split(',') if t.strip()]) for m in moc), default=0)
++        y = -0.45 - 0.45 * max(hmax, 1)
++        def ngoac(x0, x1, chu):
++            return (f"\\draw[thin] ({x0:.2f},{y + 0.12:.2f}) -- ({x0:.2f},{y:.2f}) -- ({x1:.2f},{y:.2f}) -- ({x1:.2f},{y + 0.12:.2f});"
++                    f"\\node[anchor=north,font=\\scriptsize,align=center,text width={max(x1 - x0, 1.6):.2f}cm] at ({(x0 + x1) / 2:.2f},{y - 0.05:.2f}) {{{chu}}};")
++        b.append(ngoac(-0.35, 0.35, 'chỉ có\\\\tính khử'))
++        b.append(ngoac(d - 0.35, x_end - d + 0.35, 'vừa có tính oxi hoá, vừa có tính khử'))
++        b.append(ngoac(x_end - 0.35, x_end + 0.35, 'chỉ có\\\\tính oxi hoá'))
++    b.append(r'\end{tikzpicture}')
++    return _xuat(''.join(b), out, tra_bytes, ham=ham)
++
++
++# ═══════════════════════════════════════════════════════════════════
++#  2. HÌNH HỌC PHÂN TỬ (wedge–dash)
++# ═══════════════════════════════════════════════════════════════════
++_KIEU_HH = {   # kiểu: (số phối tử, góc mặc định, tên)
++    'thang': (2, '180°', 'thẳng'),
++    'tam_giac_phang': (3, '120°', 'tam giác phẳng'),
++    'goc': (2, None, 'góc (chữ V)'),
++    'chop_tam_giac': (3, None, 'chóp tam giác'),
++    'tu_dien': (4, '109,5°', 'tứ diện'),
++}
++
++
++def _wedge(x0, y0, x1, y1, w=0.11):
++    L = math.hypot(x1 - x0, y1 - y0)
++    px, py = -(y1 - y0) / L * w, (x1 - x0) / L * w
++    return f"\\fill ({x0:.3f},{y0:.3f}) -- ({x1 + px:.3f},{y1 + py:.3f}) -- ({x1 - px:.3f},{y1 - py:.3f}) -- cycle;"
++
++
++def _dash(x0, y0, x1, y1, w=0.11, n=7):
++    L = math.hypot(x1 - x0, y1 - y0)
++    ux, uy = (x1 - x0) / L, (y1 - y0) / L
++    px, py = -uy, ux
++    s = ''
++    for i in range(1, n + 1):
++        t = i / n * 0.92
++        cx, cy = x0 + ux * L * t, y0 + uy * L * t
++        h = w * t
++        s += f"\\draw[line width=0.7pt] ({cx + px * h:.3f},{cy + py * h:.3f}) -- ({cx - px * h:.3f},{cy - py * h:.3f});"
++    return s
++
++
++def _cap_e(x, y, goc):
++    """Cặp electron tự do: thuỳ elip + 2 chấm, hướng goc (độ) từ nguyên tử trung tâm."""
++    cx, cy = x + 0.62 * math.cos(math.radians(goc)), y + 0.62 * math.sin(math.radians(goc))
++    s = f"\\draw[gray!70,fill=gray!12,rotate around={{{goc}:({cx:.3f},{cy:.3f})}}] ({cx:.3f},{cy:.3f}) ellipse (0.34 and 0.2);"
++    px, py = -math.sin(math.radians(goc)) * 0.08, math.cos(math.radians(goc)) * 0.08
++    s += f"\\fill ({cx + px:.3f},{cy + py:.3f}) circle (1.3pt);\\fill ({cx - px:.3f},{cy - py:.3f}) circle (1.3pt);"
++    return s
++
++
++def hinh_hoc_phan_tu(kieu, tam, phoi_tu, cap_e=0, goc_lk=None, ten=None, ghi_kieu=False,
++                     out='hoa11_hinhHoc', tra_bytes=False):
++    """Hình học phân tử dạng nét đậm (hướng ra phía trước) / nét đứt (phía sau mặt giấy).
++       kieu: 'thang' (CO2) · 'tam_giac_phang' (SO3, BF3) · 'goc' (H2O, H2S, SO2) · 'chop_tam_giac'
++       (NH3, PH3) · 'tu_dien' (CH4, NH4+). tam: nguyên tử trung tâm ('N'). phoi_tu: list nhãn phối tử
++       đúng số lượng của kieu (thang/goc 2, tam_giac_phang/chop 3, tu_dien 4). cap_e: số cặp electron tự
++       do trên nguyên tử trung tâm (vẽ thuỳ + 2 chấm) — chop_tam_giac 1, goc 1–2, còn lại 0.
++       goc_lk: chữ góc liên kết ('107°', '104,5°'); mặc định theo kieu (tứ diện 109,5°, tam giác 120°,
++       thẳng 180°; góc/chóp KHÔNG tự ghi — phải khai). ten: chú thích dưới hình; ghi_kieu: in thêm tên
++       dạng hình học. PHANH: kieu hợp lệ; số phối tử đúng; cap_e hợp kieu."""
++    ham = 'hinh_hoc_phan_tu'
++    if kieu not in _KIEU_HH:
++        _loi(ham, f"kieu phải {list(_KIEU_HH)}.")
++    n, goc_md, ten_kieu = _KIEU_HH[kieu]
++    phoi_tu = list(phoi_tu or [])
++    if len(phoi_tu) != n:
++        _loi(ham, f"kieu {kieu!r} cần đúng {n} phối tử, khai {len(phoi_tu)}.")
++    hop = {'thang': (0,), 'tam_giac_phang': (0,), 'goc': (1, 2), 'chop_tam_giac': (1,), 'tu_dien': (0,)}
++    if cap_e not in hop[kieu]:
++        _loi(ham, f"kieu {kieu!r} chỉ nhận cap_e ∈ {hop[kieu]} (khai {cap_e}).")
++    g = goc_lk if goc_lk is not None else goc_md
++    T = _nhan(tam)
++    L = 1.35
++    b = [r'\begin{tikzpicture}[line join=round]']
++    lien = []   # (kiểu nét, góc)
++    if kieu == 'thang':
++        lien = [('n', 180), ('n', 0)]
++    elif kieu == 'tam_giac_phang':
++        lien = [('n', 90), ('n', 210), ('n', 330)]
++    elif kieu == 'goc':
++        lien = [('n', 216), ('n', 324)]
++    elif kieu == 'chop_tam_giac':
++        lien = [('n', 200), ('w', 300), ('d', 335)]
++    else:
++        lien = [('n', 90), ('n', 200), ('w', 300), ('d', 340)]
++    for (k, a), lab in zip(lien, phoi_tu):
++        x1, y1 = L * math.cos(math.radians(a)), L * math.sin(math.radians(a))
++        x0, y0 = 0.28 * math.cos(math.radians(a)), 0.28 * math.sin(math.radians(a))
++        xe, ye = (L - 0.3) * math.cos(math.radians(a)), (L - 0.3) * math.sin(math.radians(a))
++        if k == 'n':
++            b.append(f"\\draw[line width=1.1pt] ({x0:.3f},{y0:.3f}) -- ({xe:.3f},{ye:.3f});")
++        elif k == 'w':
++            b.append(_wedge(x0, y0, xe, ye))
++        else:
++            b.append(_dash(x0, y0, xe, ye))
++        b.append(f"\\node[font=\\large] at ({x1:.3f},{y1:.3f}) {{{_nhan(lab)}}};")
++    if cap_e:
++        if kieu == 'chop_tam_giac':
++            b.append(_cap_e(0, 0, 90))
++        elif cap_e == 1:
++            b.append(_cap_e(0, 0, 90))
++        else:
++            b.append(_cap_e(0, 0, 60) + _cap_e(0, 0, 120))
++    b.append(f"\\node[font=\\large] at (0,0) {{{T}}};")
++    if g:
++        a1, a2 = lien[0][1], lien[1][1]
++        if kieu == 'thang':
++            b.append(f"\\draw[thin,gray!70] (0.5,0) arc (0:180:0.5); \\node[font=\\scriptsize,anchor=south] at (0,0.5) {{{_nhan(g)}}};")
++        else:
++            lo, hi = (a1, a2) if (a2 - a1) % 360 <= 180 else (a2, a1)
++            sw = (hi - lo) % 360
++            r = 0.62
++            b.append(f"\\draw[thin,gray!70] ({r * math.cos(math.radians(lo)):.3f},{r * math.sin(math.radians(lo)):.3f}) arc ({lo}:{lo + sw}:{r});")
++            m = math.radians(lo + sw / 2)
++            b.append(f"\\node[font=\\scriptsize] at ({0.95 * math.cos(m):.3f},{0.95 * math.sin(m):.3f}) {{{_nhan(g)}}};")
++    y_ten = -L - 0.45
++    if ghi_kieu:
++        b.append(f"\\node[font=\\small,anchor=north] at (0,{y_ten:.2f}) {{({ten_kieu})}};")
++        y_ten -= 0.45
++    if ten:
++        b.append(f"\\node[font=\\small,anchor=north] at (0,{y_ten:.2f}) {{{_nhan(ten)}}};")
++    b.append(r'\end{tikzpicture}')
++    return _xuat(''.join(b), out, tra_bytes, ham=ham)
++
++
++# ═══════════════════════════════════════════════════════════════════
++#  3. BIỂU TƯỢNG GHS
++# ═══════════════════════════════════════════════════════════════════
++_GHS_TEN = {'an_mon': 'Ăn mòn', 'doc': 'Độc cấp tính', 'oxi_hoa': 'Chất oxi hoá', 'de_chay': 'Dễ cháy',
++            'no': 'Gây nổ', 'moi_truong': 'Nguy hại môi trường', 'kich_ung': 'Kích ứng, có hại',
++            'suc_khoe': 'Nguy hại sức khoẻ'}
++
++
++def _ngon_lua(x, y, s=1.0):
++    return (f"\\fill[black] ({x:.2f},{y:.2f}) .. controls ({x - 0.38 * s:.2f},{y + 0.25 * s:.2f}) and ({x - 0.25 * s:.2f},{y + 0.6 * s:.2f}) .. ({x - 0.05 * s:.2f},{y + 0.95 * s:.2f})"
++            f" .. controls ({x + 0.02 * s:.2f},{y + 0.6 * s:.2f}) and ({x + 0.15 * s:.2f},{y + 0.62 * s:.2f}) .. ({x + 0.2 * s:.2f},{y + 0.75 * s:.2f})"
++            f" .. controls ({x + 0.38 * s:.2f},{y + 0.45 * s:.2f}) and ({x + 0.35 * s:.2f},{y + 0.15 * s:.2f}) .. cycle;")
++
++
++def _ghs_ve(loai, x, y):
++    """Hình vẽ trong ô GHS tâm (x, y), cạnh nửa đường chéo ~1.0."""
++    if loai == 'de_chay':
++        return _ngon_lua(x, y - 0.45) + f"\\fill ({x - 0.4:.2f},{y - 0.55:.2f}) rectangle ({x + 0.4:.2f},{y - 0.47:.2f});"
++    if loai == 'oxi_hoa':
++        return (_ngon_lua(x, y - 0.12, 0.75)
++                + f"\\draw[line width=2.2pt] ({x:.2f},{y - 0.32:.2f}) circle (0.26);"
++                + f"\\fill ({x - 0.4:.2f},{y - 0.66:.2f}) rectangle ({x + 0.4:.2f},{y - 0.58:.2f});")
++    if loai == 'doc':
++        return (f"\\fill ({x:.2f},{y + 0.12:.2f}) ellipse (0.3 and 0.28);"
++                f"\\fill ({x - 0.16:.2f},{y - 0.2:.2f}) rectangle ({x + 0.16:.2f},{y - 0.05:.2f});"
++                f"\\fill[white] ({x - 0.11:.2f},{y + 0.13:.2f}) circle (0.075) ({x + 0.11:.2f},{y + 0.13:.2f}) circle (0.075);"
++                f"\\draw[line width=2.6pt,line cap=round] ({x - 0.42:.2f},{y - 0.52:.2f}) -- ({x + 0.42:.2f},{y - 0.28:.2f}) ({x - 0.42:.2f},{y - 0.28:.2f}) -- ({x + 0.42:.2f},{y - 0.52:.2f});")
++    if loai == 'an_mon':
++        s = ''
++        for dx in (-0.3, 0.22):
++            s += (f"\\draw[line width=1pt,rotate around={{-35:({x + dx:.2f},{y + 0.35:.2f})}}] ({x + dx - 0.06:.2f},{y + 0.18:.2f}) rectangle ({x + dx + 0.06:.2f},{y + 0.55:.2f});"
++                  f"\\fill ({x + dx + 0.1:.2f},{y + 0.05:.2f}) circle (0.03) ({x + dx + 0.1:.2f},{y - 0.08:.2f}) circle (0.03);")
++        s += (f"\\fill ({x - 0.5:.2f},{y - 0.3:.2f}) -- ({x - 0.05:.2f},{y - 0.3:.2f}) -- ({x - 0.12:.2f},{y - 0.2:.2f}) -- ({x - 0.2:.2f},{y - 0.3:.2f}) -- ({x - 0.05:.2f},{y - 0.42:.2f}) -- ({x - 0.5:.2f},{y - 0.42:.2f}) -- cycle;"
++              f"\\fill ({x + 0.12:.2f},{y - 0.3:.2f}) -- ({x + 0.5:.2f},{y - 0.3:.2f}) -- ({x + 0.5:.2f},{y - 0.42:.2f}) -- ({x + 0.12:.2f},{y - 0.42:.2f}) -- ({x + 0.2:.2f},{y - 0.36:.2f}) -- cycle;"
++              f"\\fill ({x - 0.5:.2f},{y - 0.55:.2f}) rectangle ({x + 0.5:.2f},{y - 0.5:.2f});")
++        return s
++    if loai == 'no':
++        s = f"\\fill ({x:.2f},{y - 0.25:.2f}) circle (0.22);"
++        for k in range(10):
++            a = math.radians(18 + 36 * k)
++            r1, r2 = 0.3, 0.52 if k % 2 == 0 else 0.42
++            s += f"\\draw[line width=1.6pt] ({x + r1 * math.cos(a):.2f},{y - 0.25 + r1 * math.sin(a):.2f}) -- ({x + r2 * math.cos(a):.2f},{y - 0.25 + r2 * math.sin(a):.2f});"
++        return s
++    if loai == 'moi_truong':
++        return (f"\\fill ({x - 0.3:.2f},{y + 0.35:.2f}) -- ({x - 0.5:.2f},{y - 0.05:.2f}) -- ({x - 0.1:.2f},{y - 0.05:.2f}) -- cycle;"
++                f"\\draw[line width=1.6pt] ({x - 0.3:.2f},{y - 0.05:.2f}) -- ({x - 0.3:.2f},{y - 0.4:.2f});"
++                f"\\fill ({x + 0.2:.2f},{y - 0.32:.2f}) ellipse (0.24 and 0.1);"
++                f"\\fill ({x + 0.42:.2f},{y - 0.32:.2f}) -- ({x + 0.55:.2f},{y - 0.22:.2f}) -- ({x + 0.55:.2f},{y - 0.42:.2f}) -- cycle;"
++                f"\\fill[white] ({x + 0.08:.2f},{y - 0.3:.2f}) circle (0.025);"
++                f"\\draw[line width=1.2pt] ({x - 0.55:.2f},{y - 0.48:.2f}) -- ({x + 0.55:.2f},{y - 0.48:.2f});")
++    if loai == 'kich_ung':
++        return (f"\\fill ({x - 0.09:.2f},{y + 0.35:.2f}) -- ({x + 0.09:.2f},{y + 0.35:.2f}) -- ({x + 0.05:.2f},{y - 0.25:.2f}) -- ({x - 0.05:.2f},{y - 0.25:.2f}) -- cycle;"
++                f"\\fill ({x:.2f},{y - 0.42:.2f}) circle (0.08);")
++    if loai == 'suc_khoe':
++        s = (f"\\fill ({x:.2f},{y + 0.32:.2f}) circle (0.14);"
++             f"\\fill ({x - 0.3:.2f},{y - 0.55:.2f}) -- ({x - 0.3:.2f},{y + 0.02:.2f}) .. controls ({x - 0.3:.2f},{y + 0.15:.2f}) .. ({x - 0.15:.2f},{y + 0.15:.2f}) -- ({x + 0.15:.2f},{y + 0.15:.2f}) .. controls ({x + 0.3:.2f},{y + 0.15:.2f}) .. ({x + 0.3:.2f},{y + 0.02:.2f}) -- ({x + 0.3:.2f},{y - 0.55:.2f}) -- cycle;")
++        for k in range(8):
++            a = math.radians(45 * k)
++            s += f"\\draw[white,line width=1.1pt] ({x:.2f},{y - 0.15:.2f}) -- ({x + 0.17 * math.cos(a):.2f},{y - 0.15 + 0.17 * math.sin(a):.2f});"
++        return s
++    return ''
++
++
++def bieu_tuong_ghs(loai, ghi_ten=True, out='hoa11_ghs', tra_bytes=False):
++    """Biểu tượng cảnh báo GHS: hình thoi viền đỏ, nền trắng, hình vẽ đen; xếp hàng ngang.
++       loai: một tên hoặc list tên trong 'an_mon' (ăn mòn — H2SO4 đặc, NaOH), 'doc' (độc cấp tính),
++       'oxi_hoa' (chất oxi hoá), 'de_chay', 'no' (gây nổ), 'moi_truong', 'kich_ung' (dấu !),
++       'suc_khoe' (nguy hại sức khoẻ lâu dài). ghi_ten: in tên tiếng Việt dưới mỗi biểu tượng.
++       PHANH: loai hợp lệ, 1–6 biểu tượng, không trùng."""
++    ham = 'bieu_tuong_ghs'
++    ds = [loai] if isinstance(loai, str) else list(loai or [])
++    if not 1 <= len(ds) <= 6:
++        _loi(ham, "cần 1–6 biểu tượng.")
++    la = [d for d in ds if d not in _GHS_TEN]
++    if la:
++        _loi(ham, f"loai {la} không có (dùng: {', '.join(_GHS_TEN)}).")
++    if len(set(ds)) != len(ds):
++        _loi(ham, "biểu tượng bị trùng.")
++    b = [r'\begin{tikzpicture}[line join=round]']
++    for k, d in enumerate(ds):
++        x = k * 2.9
++        b.append(f"\\draw[red!85!black,line width=3pt,fill=white] ({x:.2f},1.05) -- ({x + 1.05:.2f},0) -- ({x:.2f},-1.05) -- ({x - 1.05:.2f},0) -- cycle;")
++        b.append(_ghs_ve(d, x, 0.05))
++        if ghi_ten:
++            b.append(f"\\node[anchor=north,font=\\small,align=center,text width=2.7cm] at ({x:.2f},-1.2) {{{_GHS_TEN[d]}}};")
++    b.append(r'\end{tikzpicture}')
++    return _xuat(''.join(b), out, tra_bytes, ham=ham)
++
++
++# ═══════════════════════════════════════════════════════════════════
++#  4. PHA LOÃNG ACID ĐẶC
++# ═══════════════════════════════════════════════════════════════════
++def pha_loang_acid(an_toan=True, acid='H2SO4 đặc', nhan=True, ten=None, out='hoa11_phaLoang', tra_bytes=False):
++    """Pha loãng acid đặc. an_toan=True (ĐÚNG): rót TỪ TỪ acid (ống đong nghiêng) theo đũa thuỷ tinh
++       vào cốc NƯỚC. an_toan=False (SAI): rót nước vào cốc acid đặc — vẽ dấu ✗ đỏ và tia bắn.
++       acid: nhãn acid ('H2SO4 đặc'). nhan: ghi nhãn bộ phận (ống đong, đũa thuỷ tinh, cốc). ten: chú
++       thích dưới hình."""
++    ham = 'pha_loang_acid'
++    if an_toan not in (True, False):
++        _loi(ham, "an_toan phải True (đúng) hoặc False (sai).")
++    A = _nhan(acid)
++    b = [r'\begin{tikzpicture}[line join=round]']
++    # cốc
++    mau_coc = 'cyan!12' if an_toan else 'yellow!25'
++    b.append(f"\\fill[{mau_coc}] (-0.95,-1.6) rectangle (0.95,-0.5);")
++    b.append(r"\draw[thuytinh,line width=1.1pt] (-0.95,0.4) -- (-0.95,-1.6) -- (0.95,-1.6) -- (0.95,0.4);")
++    # đũa thuỷ tinh (đúng) — dựng nghiêng vào cốc
++    if an_toan:
++        b.append(r"\draw[thuytinh,line width=2pt,line cap=round] (-0.25,-1.45) -- (0.35,1.25);")
++    # ống đong nghiêng, miệng chạm đũa
++    b.append(r"\begin{scope}[shift={(2.08,2.04)},rotate=118]")   # miệng ống (y=1.9) chúc xuống trái, chạm đũa
++    b.append(r"\fill[%s] (-0.22,1.05) rectangle (0.22,1.85);" % ('yellow!25' if an_toan else 'cyan!12'))
++    b.append(r"\draw[thuytinh,line width=1pt] (-0.22,1.9) -- (-0.22,0) -- (0.22,0) -- (0.22,1.9);")
++    b.append(r"\draw[thuytinh,line width=1pt] (-0.4,1.9) -- (0.4,1.9);")
++    for t in (0.4, 0.7, 1.0, 1.3, 1.6):
++        b.append(f"\\draw[thuytinh] (-0.22,{t}) -- (-0.08,{t});")
++    b.append(r"\end{scope}")
++    # dòng chảy
++    if an_toan:
++        b.append(r"\draw[yellow!60!orange,line width=1.4pt] (0.38,1.12) -- (-0.18,-1.2);")
++    else:
++        b.append(r"\draw[cyan!60!black,line width=1.4pt] (0.38,1.12) .. controls (0.25,0.4) .. (0.15,-0.5);")
++        for a in (60, 90, 120, 150, 30):
++            b.append(f"\\draw[orange!80!red,line width=1pt] ({0.15 + 0.25 * math.cos(math.radians(a)):.2f},{-0.45 + 0.25 * math.sin(math.radians(a)):.2f}) -- ({0.15 + 0.55 * math.cos(math.radians(a)):.2f},{-0.45 + 0.55 * math.sin(math.radians(a)):.2f});")
++        b.append(r"\draw[red,line width=3pt] (1.3,0.3) -- (2.0,-0.4) (1.3,-0.4) -- (2.0,0.3);")
++    if nhan:
++        b.append(f"\\draw[thin] (1.75,1.9) -- (2.3,2.3) node[anchor=west,font=\\small] {{{('ống đong chứa ' + A) if an_toan else 'ống đong chứa nước'}}};")
++        if an_toan:
++            b.append(r"\draw[thin] (0.15,0.4) -- (-1.4,0.9) node[anchor=east,font=\small] {đũa thuỷ tinh};")
++        b.append(f"\\draw[thin] (0.95,-1.1) -- (1.4,-1.1) node[anchor=west,font=\\small] {{{'cốc nước' if an_toan else 'cốc chứa ' + A}}};")
++    y = -1.95
++    if ten:
++        b.append(f"\\node[anchor=north,font=\\small,align=center] at (0.3,{y}) {{{_nhan(ten)}}};")
++    b.append(r'\end{tikzpicture}')
++    return _xuat(''.join(b), out, tra_bytes, ham=ham)
+--- a/hinh_hoa11_chung.py
++++ b/hinh_hoa11_chung.py
+@@ -1273,3 +1273,181 @@
+           f"\\draw[thin] (0.5,0.5) -- (1.2,0.5) node[anchor=west,font=\\small] {{{nh_binh}}};",
+           r'\end{tikzpicture}']
+     return _xuat(''.join(b), out, tra_bytes, ham=ham)
++
++
++# ═══════════════════════════════════════════════════════════════════
++#  40r — ĐỒNG PHÂN HÌNH HỌC (công thức phẳng quanh C=C, góc 120°)
++# ═══════════════════════════════════════════════════════════════════
++def dong_phan_hinh_hoc(tren_trai, duoi_trai, tren_phai, duoi_phai, ten=None, ghi_goc=False,
++                       to_mach=False, out='hoa11_dphh', tra_bytes=False):
++    """Công thức phẳng quanh liên kết đôi C=C (nằm ngang), bốn nhóm thế toả 120° — vẽ ĐỦ H.
++       tren_trai/duoi_trai: hai nhóm trên C bên trái; tren_phai/duoi_phai: hai nhóm trên C bên phải
++       (chữ công thức 'CH3', 'H', 'Cl', 'COOH'… hoặc chữ cái 'a','b' cho sơ đồ tổng quát).
++       Máy KHÔNG suy cis/trans — người gọi đặt nhóm đúng phía; ten: chú thích ('cis-but-2-ene').
++       ghi_goc: vẽ cung + '120°' ở C trái. to_mach: tô đỏ hai nhóm 'trên' (nhấn cùng phía).
++       PHANH: một C mang hai nhóm GIỐNG nhau ⇒ không có đồng phân hình học (trừ chữ cái tổng quát)."""
++    ham = 'dong_phan_hinh_hoc'
++    nhom = [tren_trai, duoi_trai, tren_phai, duoi_phai]
++    if any(not str(g).strip() for g in nhom):
++        _loi(ham, "đủ 4 nhóm thế, không để trống.")
++    tong_quat = all(len(str(g)) == 1 and str(g).islower() for g in nhom)
++    if not tong_quat and (tren_trai == duoi_trai or tren_phai == duoi_phai):
++        _loi(ham, "một nguyên tử C mang hai nhóm giống nhau — chất KHÔNG có đồng phân hình học (P14).")
++    L = 1.0
++    xs = [(-0.65, 0, 120, tren_trai), (-0.65, 0, 240, duoi_trai), (0.65, 0, 60, tren_phai), (0.65, 0, 300, duoi_phai)]
++    b = [r'\begin{tikzpicture}[line join=round]']
++    b.append(r"\node[font=\large] (A) at (-0.65,0) {C}; \node[font=\large] (B) at (0.65,0) {C};")
++    b.append(r"\draw[line width=1pt] (-0.42,0.07) -- (0.42,0.07) (-0.42,-0.07) -- (0.42,-0.07);")
++    for k, (x, y, g, lab) in enumerate(xs):
++        c, s_ = math.cos(math.radians(g)), math.sin(math.radians(g))
++        b.append(f"\\draw[line width=1pt] ({x + 0.26 * c:.3f},{y + 0.26 * s_:.3f}) -- ({x + (L - 0.25) * c:.3f},{y + (L - 0.25) * s_:.3f});")
++        mau = 'red!75!black' if to_mach and k in (0, 2) else 'black'
++        txt = f"${lab}$" if tong_quat else _nhan(lab)
++        anc = 'east' if x < 0 else 'west'
++        b.append(f"\\node[font=\\large,text={mau},anchor={anc},inner sep=1pt] at ({x + L * c:.3f},{y + L * s_:.3f}) {{{txt}}};")
++    if ghi_goc:
++        b.append(r"\draw[thin,gray!70] (-0.25,0.0) ++(0:0) (-0.65,0) ++(120:0.45) arc (120:240:0.45);"
++                 r"\node[font=\scriptsize] at (-1.3,0) {120°};")
++    if ten:
++        b.append(f"\\node[anchor=north,font=\\small] at (0,-1.25) {{{_nhan(ten)}}};")
++    b.append(r'\end{tikzpicture}')
++    return _xuat(''.join(b), out, tra_bytes, ham=ham)
++
++
++# ═══════════════════════════════════════════════════════════════════
++#  40r — VÒNG NGƯNG TỤ / VÒNG CẦU (thư viện khung cố định, công thức khung)
++# ═══════════════════════════════════════════════════════════════════
++def _hex(cx, cy, r=0.8, g0=90):
++    return [(cx + r * math.cos(math.radians(g0 + 60 * k)), cy + r * math.sin(math.radians(g0 + 60 * k))) for k in range(6)]
++
++
++def _khung_vnt(chat):
++    """Trả (đoạn đơn, đoạn đôi [(p, q, tâm vòng hoặc None)], nhãn [(p, chữ, anchor)], CTPT)."""
++    r = 0.8
++    h = r * math.sqrt(3) / 2
++    don, doi, nhan = [], [], []
++    if chat in ('naphthalene',):
++        T, B = (0, r / 2), (0, -r / 2)
++        Lr = [T, (-h, r), (-2 * h, r / 2), (-2 * h, -r / 2), (-h, -r), B]
++        Rr = [T, (h, r), (2 * h, r / 2), (2 * h, -r / 2), (h, -r), B]
++        for ring in (Lr, Rr):
++            for k in range(5):
++                don.append((ring[k], ring[k + 1]))
++        doi = [(T, B, (-h, 0)), (Lr[1], Lr[2], (-h, 0)), (Lr[3], Lr[4], (-h, 0)), (Rr[1], Rr[2], (h, 0)), (Rr[3], Rr[4], (h, 0))]
++        don = [d for d in don if not any({d[0], d[1]} == {p, q} for p, q, _ in doi)]
++        return don, doi, nhan, 'C10H8'
++    if chat == 'catechin':
++        # flavan-3-ol: vòng A (thơm, OH ở C5, C7) ngưng tụ vòng C (O1, C2–C3–C4); vòng B 3',4'-diOH ở C2
++        T, B = (0, r / 2), (0, -r / 2)
++        Lr = [T, (-h, r), (-2 * h, r / 2), (-2 * h, -r / 2), (-h, -r), B]
++        Rr = [T, (h, r), (2 * h, r / 2), (2 * h, -r / 2), (h, -r), B]
++        O1, C2, C3 = Rr[1], Rr[2], Rr[3]
++        for ring in (Lr, Rr):
++            for k in range(5):
++                don.append((ring[k], ring[k + 1]))
++        doi = [(T, B, (-h, 0)), (Lr[1], Lr[2], (-h, 0)), (Lr[3], Lr[4], (-h, 0))]
++        don = [d for d in don if not any({d[0], d[1]} == {p, q} for p, q, _ in doi)]
++        nhan.append((O1, 'O', 'center'))
++        def oh(goc_tu, dinh, chu):
++            g = math.radians(goc_tu)
++            q = (dinh[0] + 0.62 * math.cos(g), dinh[1] + 0.62 * math.sin(g))
++            don.append((dinh, q)); nhan.append((q, chu, 'center'))
++        oh(150, Lr[2], 'HO')                      # 7-OH
++        oh(270, Lr[4], 'OH')                      # 5-OH
++        oh(-30, C3, 'OH')                         # 3-OH
++        P = (C2[0] + r * math.cos(math.radians(30)), C2[1] + r * math.sin(math.radians(30)))
++        don.append((C2, P))
++        tB = (P[0] + r * math.cos(math.radians(30)), P[1] + r * math.sin(math.radians(30)))
++        vB = _hex(tB[0], tB[1], r, g0=210)       # vB[0] = C1' nối C2
++        for k in range(6):
++            a, c = vB[k], vB[(k + 1) % 6]
++            (doi.append((a, c, tB)) if k % 2 == 1 else don.append((a, c)))
++        oh(90, vB[4], 'OH')                       # 3'-OH
++        oh(30, vB[3], 'OH')                       # 4'-OH
++        return don, doi, nhan, 'C15H14O6'
++    if chat in ('alpha_pinene', 'beta_pinene'):
++        v = _hex(0, 0, r)                      # v0 đỉnh trên … quay chiều kim đồng hồ âm (90, 150, 210…)
++        C7, C1, C2, C3, C4, C5 = v[0], v[5], v[4], v[3], v[2], v[1]
++        C6 = (0, r + 0.75)
++        ring = [(C7, C1), (C1, C2), (C2, C3), (C3, C4), (C4, C5), (C5, C7), (C1, C6), (C5, C6)]
++        don += ring
++        don += [(C6, (C6[0] - 0.6, C6[1] + 0.45)), (C6, (C6[0] + 0.6, C6[1] + 0.45))]   # gem-dimethyl
++        if chat == 'alpha_pinene':
++            don.remove((C2, C3))
++            doi.append((C2, C3, (0, 0)))
++            don.append((C2, (C2[0] + 0.75, C2[1] - 0.25)))                          # CH3 trên C2
++            return don, doi, nhan, 'C10H16'
++        Cx = (C2[0] + 0.75, C2[1] - 0.25)
++        doi.append((C2, Cx, None))                                                   # =CH2 ngoài vòng
++        return don, doi, nhan, 'C10H16'
++    if chat in ('camphor', 'borneol'):
++        # phối cảnh bicyclo[2.2.1]: C1, C4 đầu cầu; C2–C3 cạnh trước (dưới), C5–C6 cạnh sau (ngắn, hơi cao);
++        # cầu C7 ở trên — không nét nào cắt nhau
++        C1, C4 = (-1.0, 0.0), (1.0, 0.0)
++        C2, C3 = (-0.5, -0.8), (0.5, -0.8)
++        C6, C5 = (-0.42, 0.2), (0.42, 0.2)
++        C7 = (0.0, 1.0)
++        don += [(C1, C2), (C2, C3), (C3, C4), (C4, C5), (C5, C6), (C6, C1), (C1, C7), (C4, C7)]
++        don += [(C7, (-0.55, 1.5)), (C7, (0.55, 1.5)), (C1, (C1[0] - 0.75, C1[1]))]   # 7,7-dimethyl + 1-methyl
++        O = (C2[0] - 0.3, C2[1] - 0.7)
++        if chat == 'camphor':
++            doi.append((C2, O, None))
++            nhan.append((O, 'O', 'north'))
++            return don, doi, nhan, 'C10H16O'
++        don.append((C2, O))
++        nhan.append((O, 'OH', 'north'))
++        return don, doi, nhan, 'C10H18O'
++    return None
++
++
++VONG_NGUNG_TU = ('naphthalene', 'alpha_pinene', 'beta_pinene', 'camphor', 'borneol', 'catechin')
++
++
++def vong_ngung_tu(chat, ctpt=None, ten=None, out='hoa11_vongNT', tra_bytes=False):
++    """Công thức khung chất có VÒNG NGƯNG TỤ / VÒNG CẦU mà cong_thuc_khung chưa bố trí được.
++       chat: 'naphthalene' · 'alpha_pinene' · 'beta_pinene' · 'camphor' · 'borneol' · 'catechin' (thư viện khung
++       cố định — vẽ đúng SGK). ctpt: CTPT mong đợi — lệch là DỪNG. ten: chú thích dưới hình
++       ('α-pinene' in được). PHANH: chat ngoài thư viện."""
++    ham = 'vong_ngung_tu'
++    k = _khung_vnt(chat)
++    if k is None:
++        _loi(ham, f"chat {chat!r} chưa có (dùng: {', '.join(VONG_NGUNG_TU)}).")
++    don, doi, nhan, ct = k
++    if ctpt is not None and _doc_ctpt(ctpt) != _doc_ctpt(ct):
++        _loi(ham, f"CTPT khai {ctpt} lệch {chat} ({ct}).")
++    rut = {tuple(p) for p, _, _ in nhan}
++    dai = {tuple(p): len(t) for p, t, _ in nhan}
++    def cat(p, q):          # rút ngắn đầu có nhãn chữ (cả hai đầu — O trong vòng)
++        x0, y0 = p; x1, y1 = q
++        L = math.hypot(x1 - x0, y1 - y0)
++        ux, uy = (x1 - x0) / L, (y1 - y0) / L
++        if tuple(q) in rut:
++            d = 0.22 if dai[tuple(q)] == 1 else 0.22 + 0.16 * abs(ux)
++            x1, y1 = x1 - ux * d, y1 - uy * d
++        if tuple(p) in rut:
++            d = 0.22 if dai[tuple(p)] == 1 else 0.22 + 0.16 * abs(ux)
++            x0, y0 = x0 + ux * d, y0 + uy * d
++        return (x0, y0), (x1, y1)
++    b = [r'\begin{tikzpicture}[line join=round,line cap=round]']
++    for p, q in don:
++        (x0, y0), (x1, y1) = cat(p, q)
++        b.append(f"\\draw[line width=1.1pt] ({x0:.3f},{y0:.3f}) -- ({x1:.3f},{y1:.3f});")
++    for p, q, tam in doi:
++        (x0, y0), (x1, y1) = cat(p, q)
++        b.append(f"\\draw[line width=1.1pt] ({x0:.3f},{y0:.3f}) -- ({x1:.3f},{y1:.3f});")
++        L = math.hypot(x1 - x0, y1 - y0)
++        nx, ny = -(y1 - y0) / L * 0.13, (x1 - x0) / L * 0.13
++        if tam is not None:                 # nét trong hướng vào tâm vòng, ngắn hơn
++            mx, my = (x0 + x1) / 2, (y0 + y1) / 2
++            if (tam[0] - mx) * nx + (tam[1] - my) * ny < 0:
++                nx, ny = -nx, -ny
++            sx, sy = (x1 - x0) * 0.15, (y1 - y0) * 0.15
++            b.append(f"\\draw[line width=1.1pt] ({x0 + nx + sx:.3f},{y0 + ny + sy:.3f}) -- ({x1 + nx - sx:.3f},{y1 + ny - sy:.3f});")
++        else:
++            b.append(f"\\draw[line width=1.1pt] ({x0 + nx:.3f},{y0 + ny:.3f}) -- ({x1 + nx:.3f},{y1 + ny:.3f});")
++    for p, t, anc in nhan:
++        b.append(f"\\node[font=\\large,inner sep=1pt] at ({p[0]:.3f},{p[1] - 0.05:.3f}) {{{t}}};")
++    if ten:
++        b.append(f"\\node[anchor=north,font=\\small] at (current bounding box.south) {{{_nhan(ten)}}};")
++    b.append(r'\end{tikzpicture}')
++    return _xuat(''.join(b), out, tra_bytes, ham=ham)
+--- a/hinh_hoa11_thi_nghiem.py
++++ b/hinh_hoa11_thi_nghiem.py
+@@ -314,6 +314,10 @@
+ _KHOA_NHAN = {
+     'chung_cat': ('hon_hop', 'nhiet_ke', 'sinh_han', 'binh_hung', 'nuoc_vao', 'nuoc_ra'),
+     'hoi_luu': ('hon_hop', 'sinh_han', 'nuoc_vao', 'nuoc_ra', 'be'),
++    'chung_cat_phan_doan': ('hon_hop', 'nhiet_ke', 'cot', 'sinh_han', 'binh_hung', 'nuoc_vao', 'nuoc_ra'),
++    'loi_cuon_hoi_nuoc': ('binh_cap_hoi', 'hoi_nuoc', 'nguyen_lieu', 'hoi_ra', 'sinh_han', 'lop_tren', 'lop_duoi', 'nuoc_vao', 'nuoc_ra'),
++    'ket_tinh': ('a', 'b', 'c', 'd'),
++    'sac_ki_cot': ('dung_moi', 'pha_tinh', 'phan_doan'),
+     'chiet': ('lop_tren', 'lop_duoi', 'pheu', 'coc'),
+     'loc': ('hon_hop', 'giay_loc', 'nuoc_loc'),
+     'ong_dan_nuoc_da': ('ong_A', 'ong_B', 'nuoc_da'),
+@@ -322,6 +326,13 @@
+     'chung_cat': {'nhiet_ke': 'nhiệt kế', 'sinh_han': 'ống sinh hàn', 'binh_hung': 'bình hứng',
+                   'nuoc_vao': 'nước vào', 'nuoc_ra': 'nước ra'},
+     'hoi_luu': {'sinh_han': 'ống sinh hàn', 'nuoc_vao': 'nước vào', 'nuoc_ra': 'nước ra'},
++    'chung_cat_phan_doan': {'nhiet_ke': 'nhiệt kế', 'cot': 'cột cất phân đoạn', 'sinh_han': 'ống sinh hàn',
++                            'binh_hung': 'bình hứng', 'nuoc_vao': 'nước vào', 'nuoc_ra': 'nước ra', 'hon_hop': 'hỗn hợp lỏng'},
++    'loi_cuon_hoi_nuoc': {'binh_cap_hoi': 'bình cấp hơi nước', 'hoi_nuoc': 'hơi nước', 'nguyen_lieu': 'nguyên liệu',
++                          'hoi_ra': 'hơi nước + hơi tinh dầu', 'sinh_han': 'ống sinh hàn', 'lop_tren': 'lớp tinh dầu',
++                          'lop_duoi': 'lớp nước', 'nuoc_vao': 'nước vào', 'nuoc_ra': 'nước ra'},
++    'ket_tinh': {'a': 'a) hoà tan nóng', 'b': 'b) lọc nóng', 'c': 'c) làm lạnh, kết tinh', 'd': 'd) lọc thu tinh thể'},
++    'sac_ki_cot': {'dung_moi': 'dung môi (pha động)', 'pha_tinh': 'pha tĩnh (silica gel)', 'phan_doan': 'phân đoạn'},
+     'chiet': {'pheu': 'phễu chiết'},
+     'loc': {'giay_loc': 'giấy lọc'},
+     'ong_dan_nuoc_da': {'nuoc_da': 'nước đá'},
+@@ -369,20 +380,52 @@
+         if k not in _KHOA_NHAN[kieu]:
+             _loi(ham, f"khoá nhãn {k!r} không thuộc kieu {kieu!r} ({', '.join(_KHOA_NHAN[kieu])}).")
+         nh[k] = v
+-    mm = {k: MAU.get(v) for k, v in (mau or {}).items()}
++    mm = {k: MAU.get(v) for k, v in (mau or {}).items() if k != 'dai'}
+     for k, v in (mau or {}).items():
++        if k == 'dai':                # 40r: sac_ki_cot — list 1–4 tên màu các dải (trên → dưới)
++            if kieu != 'sac_ki_cot' or not isinstance(v, (list, tuple)) or not 1 <= len(v) <= 4 or any(c not in MAU for c in v):
++                _loi(ham, "mau['dai'] chỉ cho sac_ki_cot: list 1–4 tên màu hợp lệ.")
++            continue
+         if v not in MAU:
+             _loi(ham, f"màu {v!r} chưa có.")
++    if kieu == 'sac_ki_cot' and mau and 'dai' in mau:
++        mau = {'dai': [MAU[c] for c in mau['dai']]}
+     b = []
+-    if kieu == 'chung_cat':
+-        s, top = _binh_cau(0, 1.3, 0.75, mm.get('hon_hop', 'dd'))
+-        b.append(s)
+-        b.append(_den_con(0, -0.05))
++    if kieu in ('chung_cat', 'chung_cat_phan_doan', 'loi_cuon_hoi_nuoc'):
++        hai_lop = kieu == 'loi_cuon_hoi_nuoc'
++        if kieu == 'loi_cuon_hoi_nuoc':      # 40r: bình cấp hơi (trái, đun) → bình nguyên liệu (không đun)
++            s0, top0 = _binh_cau(-3.2, 1.3, 0.7, MAU['khong_mau'])
++            b.append(s0)
++            b.append(_den_con(-3.2, -0.05))
++            b.append(f"\\fill[brown!60] (-3.4,{top0 - 0.1:.2f}) rectangle (-3.0,{top0 + 0.08:.2f});")
++            b.append(f"\\draw[thuytinh,line width=1pt] (-3.2,{top0:.2f}) -- (-3.2,{top0 + 0.8:.2f}) -- (-0.05,{top0 + 0.8:.2f}) -- (-0.05,0.75);")
++            b.append(f"\\draw[-{{Stealth}},black!60] (-3.0,{top0 + 1.05:.2f}) -- (-2.1,{top0 + 1.05:.2f}) node[midway,above,font=\\scriptsize] {{{_nhan(nh['hoi_nuoc'])}}};")
++            b.append(_nhan_dan(-3.9, 1.0, -4.3, nh['binh_cap_hoi']))
++            s, top = _binh_cau(0, 1.3, 0.75, MAU['khong_mau'])
++            b.append(s)
++            for dx, dy in ((-0.4, 0.95), (-0.1, 0.75), (0.25, 0.9), (0.4, 1.15), (-0.3, 1.25), (0.05, 1.1)):
++                b.append(f"\\fill[green!55!black,rotate around={{{int(dx * 90)}:({dx:.2f},{dy:.2f})}}] ({dx:.2f},{dy:.2f}) ellipse (0.16 and 0.07);")
++            b.append(_nhan_dan(0.55, 0.85, 1.15, nh['nguyen_lieu']))
++        else:
++            s, top = _binh_cau(0, 1.3, 0.75, mm.get('hon_hop', 'dd'))
++            b.append(s)
++            b.append(_den_con(0, -0.05))
++        if kieu == 'chung_cat_phan_doan':    # 40r: cột cất phân đoạn có hạt đệm
++            b.append(f"\\draw[thuytinh,line width=0.9pt] (-0.2,{top:.2f}) rectangle (0.2,{top + 1.7:.2f});")
++            for k in range(14):
++                b.append(f"\\draw[gray!60] ({-0.1 + 0.1 * (k % 3):.2f},{top + 0.15 + 0.11 * k:.2f}) circle (0.045);")
++            b.append(_nhan_dan(-0.2, top + 0.85, -0.9, nh['cot']))
++            top += 1.7
+         b.append(f"\\draw[thuytinh,line width=0.9pt] (-0.16,{top:.2f}) -- (-0.16,{top + 0.55:.2f}) (0.16,{top:.2f}) -- (0.16,{top + 0.3:.2f}) -- (1.0,{top - 0.15:.2f});")
+         b.append(f"\\fill[brown!60] (-0.2,{top + 0.45:.2f}) rectangle (0.2,{top + 0.62:.2f});")
+-        b.append(f"\\draw[thuytinh] (0,{top + 1.5:.2f}) -- (0,{top + 0.05:.2f}); \\fill[red!70] (0,{top + 0.05:.2f}) circle (0.05);")
++        if not hai_lop:
++            b.append(f"\\draw[thuytinh] (0,{top + 1.5:.2f}) -- (0,{top + 0.05:.2f}); \\fill[red!70] (0,{top + 0.05:.2f}) circle (0.05);")
++        else:
++            b.append(f"\\node[font=\\scriptsize,anchor=south east,align=center,text width=1.7cm] at (0.1,{top + 0.5:.2f}) {{{_nhan(nh['hoi_ra'])} $\\rightarrow$}};")
+         # sinh hàn: từ (1.0, top-0.15) dốc xuống tới (3.6, top-1.6)
+         x0, y0, x1, y1 = 1.0, top - 0.15, 4.0, top - 1.75
++        if kieu == 'chung_cat_phan_doan':   # 40r: giữ bình hứng thấp như chưng cất thường
++            x1, y1 = 5.2, top - 1.75 - 1.7
+         L = math.hypot(x1 - x0, y1 - y0)
+         ux, uy = (x1 - x0) / L, (y1 - y0) / L
+         px, py = -uy * 0.2, ux * 0.2
+@@ -401,10 +444,16 @@
+         xh = x1 + 0.25 * ux
+         b.append(f"\\draw[thuytinh,line width=0.9pt,fill=white] ({xh - 0.15:.2f},{y1 - 0.1:.2f}) -- ({xh - 0.15:.2f},{y1 - 0.4:.2f}) -- ({xh - 0.6:.2f},-0.6) -- ({xh + 0.6:.2f},-0.6) -- ({xh + 0.15:.2f},{y1 - 0.4:.2f}) -- ({xh + 0.15:.2f},{y1 - 0.1:.2f});")
+         b.append(f"\\fill[cyan!15] ({xh - 0.55:.2f},-0.55) -- ({xh + 0.55:.2f},-0.55) -- ({xh + 0.4:.2f},-0.25) -- ({xh - 0.4:.2f},-0.25) -- cycle;")
+-        b.append(_nhan_dan(0, top + 1.2, -0.9, nh['nhiet_ke']))
++        if hai_lop:   # 40r: tinh dầu nhẹ hơn nước — lớp vàng ở TRÊN
++            b.append(f"\\fill[yellow!55] ({xh - 0.4:.2f},-0.25) -- ({xh + 0.4:.2f},-0.25) -- ({xh + 0.31:.2f},-0.06) -- ({xh - 0.31:.2f},-0.06) -- cycle;")
++            b.append(_nhan_dan(xh + 0.33, -0.12, xh + 1.0, nh['lop_tren']))
++            b.append(_nhan_dan(xh + 0.5, -0.48, xh + 1.0, nh['lop_duoi']))
++        else:
++            b.append(_nhan_dan(0, top + 1.2, -0.9, nh['nhiet_ke']))
+         b.append(f"\\node[font=\\small,anchor=south west] at ({(x0 + x1) / 2 + 0.25:.2f},{(y0 + y1) / 2 + 0.25:.2f}) {{{_nhan(nh['sinh_han'])}}};")
+-        b.append(_nhan_dan(xh + 0.45, -0.45, xh + 1.0, nh['binh_hung']))
+-        if nh.get('hon_hop'):
++        if not hai_lop:
++            b.append(_nhan_dan(xh + 0.45, -0.45, xh + 1.0, nh['binh_hung']))
++        if nh.get('hon_hop') and not hai_lop:
+             b.append(_nhan_dan(-0.5, 1.0, -1.2, nh['hon_hop']))
+     elif kieu == 'hoi_luu':
+         if dun not in ('den', 'cach_thuy'):
+@@ -460,6 +509,58 @@
+             b.append(_nhan_dan(0.3, 1.85, 1.3, nh['hon_hop']))
+         if nh.get('nuoc_loc'):
+             b.append(_nhan_dan(0.55, -0.35, 1.3, nh['nuoc_loc']))
++    elif kieu == 'ket_tinh':          # 40r: 4 bước a–d xếp ngang
++        def tam_giac(x, y0=-0.6, cao=1.6, co=0.18, rong=0.75):
++            return (f"\\draw[thuytinh,line width=0.9pt,fill=white] ({x - co:.2f},{y0 + cao:.2f}) -- ({x - co:.2f},{y0 + cao - 0.35:.2f}) -- ({x - rong:.2f},{y0:.2f}) -- ({x + rong:.2f},{y0:.2f}) -- ({x + co:.2f},{y0 + cao - 0.35:.2f}) -- ({x + co:.2f},{y0 + cao:.2f});")
++        # a) bình cầu + sinh hàn hồi lưu, đun
++        s, top = _binh_cau(0, 1.3, 0.6, MAU['vang_nhat'], co=0.4)
++        b.append(s + _den_con(0, 0.05))
++        b.append(f"\\draw[thuytinh,line width=0.9pt,fill=cyan!12] (-0.25,{top + 0.25:.2f}) rectangle (0.25,{top + 2.1:.2f});")
++        b.append(f"\\draw[thuytinh,line width=0.9pt] (-0.08,{top:.2f}) -- (-0.08,{top + 2.35:.2f}) (0.08,{top:.2f}) -- (0.08,{top + 2.35:.2f});")
++        b.append(f"\\draw[-{{Stealth}},blue!60] (0.75,{top + 0.45:.2f}) -- (0.27,{top + 0.45:.2f}); \\draw[-{{Stealth}},blue!60] (-0.27,{top + 1.9:.2f}) -- (-0.75,{top + 1.9:.2f});")
++        # b) phễu lọc + bình tam giác, cặn vàng trên giấy lọc
++        x = 2.6
++        b.append(tam_giac(x))
++        b.append(f"\\draw[thuytinh,line width=0.9pt,fill=white] ({x - 0.75:.2f},2.6) -- ({x - 0.07:.2f},1.6) -- ({x - 0.07:.2f},0.9) ({x + 0.75:.2f},2.6) -- ({x + 0.07:.2f},1.6) -- ({x + 0.07:.2f},1.05);")
++        b.append(f"\\draw[gray!60] ({x - 0.62:.2f},2.48) -- ({x:.2f},1.7) -- ({x + 0.62:.2f},2.48);")
++        b.append(f"\\fill[yellow!70!orange] ({x - 0.22:.2f},1.98) -- ({x + 0.22:.2f},1.98) -- ({x:.2f},1.75) -- cycle;")
++        b.append(f"\\fill[yellow!20] ({x - 0.68:.2f},-0.55) -- ({x + 0.68:.2f},-0.55) -- ({x + 0.5:.2f},-0.2) -- ({x - 0.5:.2f},-0.2) -- cycle;")
++        # c) bình tam giác đậy nút trong chậu đá, tinh thể trắng
++        x = 5.2
++        b.append(f"\\fill[cyan!12] ({x - 1.05:.2f},-0.65) rectangle ({x + 1.05:.2f},0.35);")
++        b.append(tam_giac(x, -0.55, 1.5))
++        b.append(f"\\fill[brown!60] ({x - 0.2:.2f},0.85) rectangle ({x + 0.2:.2f},1.05);")
++        for k in range(9):
++            b.append(f"\\draw[gray!60!black,fill=white] ({x - 0.5 + 0.12 * k:.2f},{-0.5 + 0.05 * (k % 2):.2f}) rectangle ({x - 0.42 + 0.12 * k:.2f},{-0.42 + 0.05 * (k % 2):.2f});")
++        b.append(f"\\draw[gray!70!black,line width=1pt] ({x - 1.05:.2f},0.6) -- ({x - 1.05:.2f},-0.65) -- ({x + 1.05:.2f},-0.65) -- ({x + 1.05:.2f},0.6);")
++        for dx, dy in ((-0.9, -0.3), (0.82, -0.1), (-0.85, 0.15), (0.85, 0.2)):
++            b.append(f"\\draw[cyan!60!black,fill=white] ({x + dx - 0.08:.2f},{dy:.2f}) rectangle ({x + dx + 0.08:.2f},{dy + 0.15:.2f});")
++        # d) phễu Buchner trên bình lọc hút (có vòi nhánh)
++        x = 7.8
++        b.append(tam_giac(x))
++        b.append(f"\\draw[thuytinh,line width=0.9pt] ({x + 0.18:.2f},0.75) -- ({x + 0.7:.2f},0.75);")
++        b.append(f"\\draw[thuytinh,line width=0.9pt,fill=white] ({x - 0.55:.2f},2.3) -- ({x - 0.5:.2f},1.6) -- ({x + 0.5:.2f},1.6) -- ({x + 0.55:.2f},2.3) ({x - 0.1:.2f},1.6) -- ({x - 0.1:.2f},0.85) ({x + 0.1:.2f},1.6) -- ({x + 0.1:.2f},0.85);")
++        b.append(f"\\fill[brown!60] ({x - 0.2:.2f},1.0) rectangle ({x + 0.2:.2f},1.2);")
++        for k in range(7):
++            b.append(f"\\draw[gray!60!black,fill=white] ({x - 0.42 + 0.12 * k:.2f},1.65) rectangle ({x - 0.34 + 0.12 * k:.2f},1.73);")
++        for k, xx in enumerate((0, 2.6, 5.2, 7.8)):
++            b.append(f"\\node[anchor=north,font=\\small,align=center,text width=2.3cm] at ({xx:.2f},-0.85) {{{_nhan(nh['abcd'[k]])}}};")
++    elif kieu == 'sac_ki_cot':        # 40r: cột sắc kí — dải màu tách ở độ cao khác nhau
++        dai = list((mau or {}).get('dai') or []) if isinstance(mau, dict) else []
++        b.append(r"\fill[gray!70] (-1.4,-0.6) rectangle (-1.28,5.2); \fill[gray!55] (-1.8,-0.75) rectangle (-0.8,-0.6);")
++        b.append(r"\draw[gray!70!black,line width=1.4pt] (-1.28,3.0) -- (-0.25,3.0);")
++        b.append(r"\fill[cyan!10] (-0.25,3.7) rectangle (0.25,4.3);")
++        b.append(r"\fill[gray!15] (-0.25,1.15) rectangle (0.25,3.7);")
++        for k, c in enumerate(dai[:4]):
++            y = 3.35 - k * 0.6
++            b.append(f"\\fill[{c}] (-0.25,{y - 0.18:.2f}) rectangle (0.25,{y + 0.1:.2f});")
++        b.append(r"\draw[thuytinh,line width=0.9pt] (-0.25,4.9) -- (-0.25,1.15) -- (-0.06,0.85) -- (-0.06,0.35) (0.25,4.9) -- (0.25,1.15) -- (0.06,0.85) -- (0.06,0.35);")
++        b.append(r"\fill[red!70] (-0.22,0.55) rectangle (0.22,0.68);")
++        b.append(r"\draw[thuytinh,line width=0.9pt] (-0.5,0.2) -- (-0.5,-0.6) -- (0.5,-0.6) -- (0.5,0.2);")
++        b.append(r"\fill[%s] (-0.48,-0.58) rectangle (0.48,-0.35);" % (dai[-1] if dai else 'cyan!12'))
++        b.append(_nhan_dan(0.25, 4.0, 0.9, nh['dung_moi']))
++        b.append(_nhan_dan(0.25, 2.0, 0.9, nh['pha_tinh']))
++        b.append(_nhan_dan(0.5, -0.45, 0.9, nh['phan_doan']))
+     else:  # ong_dan_nuoc_da
+         b += _mot_ong(0, {'lop': [{'mau': (mau or {}).get('hon_hop', 'khong_mau'), 'cao': 0.3}], 'dun': True, 'nut': True}, 0, ham)
+         b += _mot_ong(2.6, {'lop': [{'mau': 'khong_mau', 'cao': 0.12}], 'ngam': {'loai': 'nuoc_da'}}, 1, ham)
+--- a/hinh_hoa10_ch07.py
++++ b/hinh_hoa10_ch07.py
+@@ -166,6 +166,15 @@
+           f"-- ({cx+0.16:.2f},3.55);")
+     b += f"\\draw[{_DUONG}] ({cx+0.16:.2f},{_Y:.2f}) -- ({x+2.0:.2f},{_Y:.2f});"
+     b += f"\\fill[black!55] ({cx-0.2:.2f},3.45) rectangle ({cx+0.2:.2f},3.65);"
++    if o.get('_khong_phieu'):     # 40r: khối 'binh_cau' — bình cầu có nhánh, nút kín, KHÔNG phễu
++        if o.get('binh'):
++            t = _tex_hoa(o['binh'])
++            b += (f"\\node[font=\\small] at ({cx:.2f},{cy-0.45:.2f}) {{{t}}};" if t is not None
++                  else _lab(N, o['binh'], (cx - 0.3, cy - 0.45), (cx - 1.05, cy - 0.9), 'east'))
++        if o.get('da_bot'):
++            for dx in (-0.25, 0.0, 0.25):
++                b += f"\\fill[black!45] ({cx+dx:.2f},{cy-0.6:.2f}) circle (0.06);"
++        return b, (x + 2.0, _Y), x + 2.0
+     b += f"\\draw[{_DUONG}] ({cx-0.04:.2f},2.6) -- ({cx-0.04:.2f},4.15) ({cx+0.04:.2f},2.6) -- ({cx+0.04:.2f},4.15);"
+     b += f"\\fill[black!70] ({cx-0.13:.2f},3.95) rectangle ({cx+0.13:.2f},4.05);"
+     b += f"\\fill[dd] ({cx-0.04:.2f},4.15) -- ({cx-0.32:.2f},4.6) -- ({cx+0.32:.2f},4.6) -- ({cx+0.04:.2f},4.15) -- cycle;"
+@@ -200,6 +209,30 @@
+     return b, (cx - 0.09, _Y), (cx + 0.09, _Y), x + 2.3
+ 
+ 
++_MAU_THU = {'khong_mau': 'cyan!6', 'vang_nau': 'brown!55!orange', 'vang': 'yellow!60', 'tim': 'violet!60',
++            'hong': 'magenta!30', 'xanh_lam': 'blue!45', 'trang_duc': 'gray!18'}
++
++
++def _khoi_ong_thu(N, x, o):
++    """40r: ống nghiệm thử tính chất khí — ống dẫn cắm NGẬP dung dịch thử (nước bromine, KMnO4…)."""
++    cx = x + 0.9
++    mau = _MAU_THU.get(o.get('mau', 'khong_mau'))
++    if mau is None:
++        raise ValueError(f"[PHANH so_do_dieu_che_khi] ong_thu.mau phải {list(_MAU_THU)}.")
++    r, day, mieng = 0.24, 0.3, 2.45
++    b = f"\\fill[{mau}] ({cx-r:.2f},{day+r:.2f}) arc (180:360:{r}) -- ({cx+r:.2f},1.15) -- ({cx-r:.2f},1.15) -- cycle;"
++    b += f"\\draw[{_DUONG}] ({cx-r:.2f},{mieng:.2f}) -- ({cx-r:.2f},{day+r:.2f}) arc (180:360:{r}) -- ({cx+r:.2f},{mieng:.2f});"
++    b += f"\\draw[{_DUONG}] ({cx:.2f},{_Y:.2f}) -- ({cx:.2f},0.6);"
++    for k in range(3):
++        b += f"\\draw[thuytinh!70] ({cx+0.08:.2f},{0.72+0.13*k:.2f}) circle (0.04);"
++    b += f"\\draw[black!60,line width=1pt] ({cx-0.45:.2f},{day-0.05:.2f}) -- ({cx+0.45:.2f},{day-0.05:.2f});"
++    if o.get('dd'):
++        t = _tex_hoa(o['dd'])
++        b += (f"\\node[font=\\footnotesize,anchor=west] at ({cx+0.35:.2f},0.8) {{{t}}};" if t is not None
++              else _lab(N, o['dd'], (cx + 0.26, 0.8), (cx + 0.85, 0.8)))
++    return b, (cx, _Y), x + 1.8
++
++
+ def _khoi_binh_thu(N, x, o, khi):
+     kieu = o.get('kieu', 'ngua')
+     cx = x + 1.15
+@@ -284,6 +317,10 @@
+            ống ra KHÔNG ngập (máy vẽ đúng chiều). Dùng làm bình làm khô / rửa khí.
+          • 'binh_thu' {'kieu': 'ngua'|'up'|'day_nuoc', 'nhan': khí thu, 'nut': chất tẩm ở miệng bình}
+            — phải là khối CUỐI.
++         • 40r 'binh_cau' {'binh': chất, 'dun': True|False, 'da_bot': True} — bình cầu có nhánh, nút kín,
++           KHÔNG phễu (điều chế C2H4 từ ethanol + H2SO4 đặc). Khối ĐẦU.
++         • 40r 'ong_thu' {'dd': dung dịch thử, 'mau': khong_mau|vang_nau|vang|tim|hong|xanh_lam|trang_duc}
++           — ống nghiệm thử tính chất khí, ống dẫn NGẬP dung dịch. Khối CUỐI (thay binh_thu).
+          • 'dai_phun' {'khi': khí trong bình, 'nuoc': nhãn cốc nước} — TN tính tan (đài phun), đứng MỘT MÌNH.
+        khi: công thức khí cần thu ('Cl2','HCl','NH3','O2','H2','CO2','SO2'…) để PHANH kiểm nghĩa:
+          ngửa ⇔ M > 29; úp ⇔ M < 29; không đẩy nước với khí tan nhiều (HCl, NH3, SO2…);
+@@ -295,15 +332,17 @@
+         raise ValueError(f"[PHANH so_do_dieu_che_khi] khí {khi!r} chưa có trong bảng M ({', '.join(sorted(_M_KHI))}).")
+     loai = [l for l, _ in buoc]
+     for l in loai:
+-        if l not in ('binh_cau_phieu', 'binh_rua_khi', 'binh_thu', 'dai_phun'):
++        if l not in ('binh_cau_phieu', 'binh_cau', 'binh_rua_khi', 'binh_thu', 'ong_thu', 'dai_phun'):
+             raise ValueError(f"[PHANH so_do_dieu_che_khi] khối lạ {l!r}.")
+     if 'dai_phun' in loai and len(loai) > 1:
+         raise ValueError("[PHANH so_do_dieu_che_khi] 'dai_phun' đứng một mình.")
+-    if 'binh_cau_phieu' in loai and loai[0] != 'binh_cau_phieu':
+-        raise ValueError("[PHANH so_do_dieu_che_khi] 'binh_cau_phieu' phải là khối đầu.")
+-    if 'binh_thu' in loai and loai[-1] != 'binh_thu':
+-        raise ValueError("[PHANH so_do_dieu_che_khi] 'binh_thu' phải là khối cuối.")
+-    if loai.count('binh_cau_phieu') > 1 or loai.count('binh_thu') > 1:
++    for dau in ('binh_cau_phieu', 'binh_cau'):
++        if dau in loai and loai[0] != dau:
++            raise ValueError(f"[PHANH so_do_dieu_che_khi] '{dau}' phải là khối đầu.")
++    for cuoi in ('binh_thu', 'ong_thu'):
++        if cuoi in loai and loai[-1] != cuoi:
++            raise ValueError(f"[PHANH so_do_dieu_che_khi] '{cuoi}' phải là khối cuối.")
++    if loai.count('binh_cau_phieu') + loai.count('binh_cau') > 1 or loai.count('binh_thu') + loai.count('ong_thu') > 1:
+         raise ValueError("[PHANH so_do_dieu_che_khi] mỗi sơ đồ một bình phản ứng, một bình thu.")
+     N = _Nhan()
+     b = ""
+@@ -311,8 +350,8 @@
+     ra_truoc = None
+     for l, o in buoc:
+         o = o or {}
+-        if l == 'binh_cau_phieu':
+-            t, ra, x = _khoi_binh_cau_phieu(N, x, o)
++        if l in ('binh_cau_phieu', 'binh_cau'):
++            t, ra, x = _khoi_binh_cau_phieu(N, x, dict(o, _khong_phieu=(l == 'binh_cau')))
+             b += t
+             ra_truoc = ra
+         elif l == 'binh_rua_khi':
+@@ -324,6 +363,11 @@
+             if ra_truoc:
+                 b += f"\\draw[{_DUONG}] ({ra_truoc[0]:.2f},{_Y:.2f}) -- ({vao[0]:.2f},{_Y:.2f});"
+             ra_truoc = ra
++        elif l == 'ong_thu':
++            t, vao, x = _khoi_ong_thu(N, x, o)
++            b += t
++            if ra_truoc:
++                b += f"\\draw[{_DUONG}] ({ra_truoc[0]:.2f},{_Y:.2f}) -- ({vao[0]:.2f},{_Y:.2f});"
+         elif l == 'binh_thu':
+             t, vao, x = _khoi_binh_thu(N, x, o, khi)
+             b += t
+--- a/kiemtra_40r2.py
++++ b/kiemtra_40r2.py
+@@ -0,0 +1,56 @@
++# kiemtra_40r2.py — hồi quy hàm MỚI 40r-2 (OB Hóa THPT, 05/12/2026). Chạy: python3 kiemtra_40r2.py
++import os, sys
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import hinh_hoa11_chung as C, hinh_hoa11_thi_nghiem as T, hinh_hoa11_ch02 as K, hinh_hoa10_ch07 as h7
++ok = 0; ca = []
++def kt(ten, dk):
++    global ok
++    ca.append(ten)
++    if dk: ok += 1; print('  ✓', ten)
++    else: print('  ✗', ten)
++def r(ten, f):
++    try:
++        b = f(); kt(ten, isinstance(b, bytes) and len(b) > 1000)
++    except Exception as e:
++        print('   ', e); kt(ten, False)
++def p(ten, f):
++    try:
++        f(); kt('PHANH ' + ten, False)
++    except Exception:
++        kt('PHANH ' + ten, True)
++# — render —
++r('truc_so_oxi_hoa N', lambda: K.truc_so_oxi_hoa('N', [-3, 0, 2, 4, 5], nhan={-3: 'NH3', 5: 'HNO3'}, vung=True, tra_bytes=True, out='kt40r2_a'))
++for kieu, tam, pt, ce in [('thang', 'C', ['O', 'O'], 0), ('tam_giac_phang', 'S', ['O', 'O', 'O'], 0),
++                          ('goc', 'O', ['H', 'H'], 2), ('chop_tam_giac', 'N', ['H', 'H', 'H'], 1), ('tu_dien', 'C', ['H'] * 4, 0)]:
++    r(f'hinh_hoc_phan_tu {kieu}', lambda: K.hinh_hoc_phan_tu(kieu, tam, pt, cap_e=ce,
++      goc_lk=('104,5°' if kieu == 'goc' else '107°' if kieu == 'chop_tam_giac' else None), tra_bytes=True, out='kt40r2_hh'))
++r('bieu_tuong_ghs 4 loại', lambda: K.bieu_tuong_ghs(['an_mon', 'doc', 'oxi_hoa', 'de_chay'], tra_bytes=True, out='kt40r2_g'))
++r('pha_loang_acid đúng', lambda: K.pha_loang_acid(True, tra_bytes=True, out='kt40r2_p1'))
++r('pha_loang_acid sai', lambda: K.pha_loang_acid(False, tra_bytes=True, out='kt40r2_p2'))
++for kieu in ('chung_cat_phan_doan', 'loi_cuon_hoi_nuoc', 'ket_tinh'):
++    r(f'bo_tach_chat {kieu}', lambda: T.bo_tach_chat(kieu, tra_bytes=True, out='kt40r2_t'))
++r('bo_tach_chat sac_ki_cot 3 dải', lambda: T.bo_tach_chat('sac_ki_cot', mau={'dai': ['vang', 'do', 'xanh_lam']}, tra_bytes=True, out='kt40r2_s'))
++r('dieu_che C2H4 binh_cau → ong_thu', lambda: h7.so_do_dieu_che_khi(
++    [('binh_cau', {'binh': 'C2H5OH + H2SO4 đặc', 'dun': True, 'da_bot': True}),
++     ('binh_rua_khi', {'dd': 'NaOH'}), ('ong_thu', {'dd': 'Br2', 'mau': 'vang_nau'})], tra_bytes=True, out='kt40r2_d'))
++r('dong_phan_hinh_hoc cis but-2-ene', lambda: C.dong_phan_hinh_hoc('CH3', 'H', 'CH3', 'H', ten='cis-but-2-ene', ghi_goc=True, tra_bytes=True, out='kt40r2_c'))
++r('dong_phan_hinh_hoc a/b/c/d', lambda: C.dong_phan_hinh_hoc('a', 'b', 'c', 'd', tra_bytes=True, out='kt40r2_c2'))
++for c in C.VONG_NGUNG_TU:
++    r(f'vong_ngung_tu {c}', lambda: C.vong_ngung_tu(c, tra_bytes=True, out='kt40r2_v'))
++r('vong_ngung_tu catechin + ctpt', lambda: C.vong_ngung_tu('catechin', ctpt='C15H14O6', tra_bytes=True, out='kt40r2_v2'))
++# — PHANH —
++p('truc_so_oxi_hoa mốc trùng', lambda: K.truc_so_oxi_hoa('N', [0, 0, 5], tra_bytes=True))
++p('truc_so_oxi_hoa ngoài −4…+8', lambda: K.truc_so_oxi_hoa('N', [-5, 0], tra_bytes=True))
++p('hinh_hoc_phan_tu sai số phối tử', lambda: K.hinh_hoc_phan_tu('tu_dien', 'C', ['H'] * 3, tra_bytes=True))
++p('hinh_hoc_phan_tu cap_e sai kiểu', lambda: K.hinh_hoc_phan_tu('thang', 'C', ['O', 'O'], cap_e=1, tra_bytes=True))
++p('bieu_tuong_ghs loại lạ', lambda: K.bieu_tuong_ghs(['phong_xa'], tra_bytes=True))
++p('bieu_tuong_ghs trùng', lambda: K.bieu_tuong_ghs(['doc', 'doc'], tra_bytes=True))
++p('sac_ki_cot màu lạ', lambda: T.bo_tach_chat('sac_ki_cot', mau={'dai': ['mau_la']}, tra_bytes=True))
++p('dai ngoài sac_ki_cot', lambda: T.bo_tach_chat('ket_tinh', mau={'dai': ['vang']}, tra_bytes=True))
++p('ong_thu không ở cuối', lambda: h7.so_do_dieu_che_khi([('binh_cau', {'binh': 'x'}), ('ong_thu', {'dd': 'Br2', 'mau': 'vang_nau'}), ('binh_rua_khi', {'dd': 'y'})], tra_bytes=True))
++p('hai khối đầu', lambda: h7.so_do_dieu_che_khi([('binh_cau', {'binh': 'x'}), ('binh_cau_phieu', {'phieu': 'a', 'binh': 'b'})], tra_bytes=True))
++p('ong_thu màu lạ', lambda: h7.so_do_dieu_che_khi([('binh_cau', {'binh': 'x'}), ('ong_thu', {'dd': 'Br2', 'mau': 'cam'})], tra_bytes=True))
++p('dong_phan_hinh_hoc 2 nhóm giống (P14)', lambda: C.dong_phan_hinh_hoc('CH3', 'CH3', 'H', 'C2H5', tra_bytes=True))
++p('vong_ngung_tu chất lạ', lambda: C.vong_ngung_tu('anthracene', tra_bytes=True))
++p('vong_ngung_tu CTPT lệch', lambda: C.vong_ngung_tu('camphor', ctpt='C10H18O', tra_bytes=True))
++print(f"{'PASS' if ok == len(ca) else 'FAIL'} {ok}/{len(ca)} ca 40r-2.")
+--- a/BAN_TRICH_HAM_HOA11_CH02.md
++++ b/BAN_TRICH_HAM_HOA11_CH02.md
+@@ -0,0 +1,23 @@
++# BẢN TRÍCH HÀM VẼ — HOA11_CH02 — tự sinh từ `hinh_hoa11_ch02.py` (module one-shot)
++
++> **Cho AI Soạn.** Module HÀM MỘT-PHÁT: mỗi hàm nhận DỮ LIỆU/KÍCH THƯỚC THẬT → trả PNG (biểu đồ, mô hình, hoặc hình khối). Không theo lối builder `h.ve()`.
++> Tự sinh bằng introspect `hinh_hoa11_ch02.py` qua `sinh_bantrich.py` — KHÔNG sửa tay.
++> Sinh ngày 05/12/2026. AI Soạn khai nghĩa theo phiếu → GỌI HÀM → nhúng qua `H.hinhVe`.
++
++Import trong script bài: `import hinh_hoa11_ch02 as BD`.
++Gọi hàm với `tra_bytes=True` để lấy PNG buffer: `buf = BD.bieu_tuong_ghs(...); H.hinhVe({ imageBuffer: buf })`.
++
++---
++
++## HÀM — AI Soạn GỌI theo phiếu
++
++| Hàm (chữ ký) | Dùng khi |
++|---|---|
++| `bieu_tuong_ghs(loai, ghi_ten=True, out='hoa11_ghs', tra_bytes=False)` | Biểu tượng cảnh báo GHS: hình thoi viền đỏ, nền trắng, hình vẽ đen; xếp hàng ngang. loai: một tên hoặc list tên trong 'an_mon' (ăn mòn — H2SO4 đặc, NaOH), 'doc' (độc cấp tính), 'oxi_hoa' (chất oxi hoá), 'de_chay', 'no' (gây nổ), 'moi_truong', 'kich_ung' (dấu !), 'suc_khoe' (nguy hại sức khoẻ lâu dài). ghi_ten: in tên tiếng Việt dưới mỗi biểu tượng. PHANH: loai hợp lệ, 1–6 biểu tượng, không trùng. |
++| `hinh_hoc_phan_tu(kieu, tam, phoi_tu, cap_e=0, goc_lk=None, ten=None, ghi_kieu=False, out='hoa11_hinhHoc', tra_bytes=False)` | Hình học phân tử dạng nét đậm (hướng ra phía trước) / nét đứt (phía sau mặt giấy). kieu: 'thang' (CO2) · 'tam_giac_phang' (SO3, BF3) · 'goc' (H2O, H2S, SO2) · 'chop_tam_giac' (NH3, PH3) · 'tu_dien' (CH4, NH4+). tam: nguyên tử trung tâm ('N'). phoi_tu: list nhãn phối tử đúng số lượng của kieu (thang/goc 2, tam_giac_phang/chop 3, tu_dien 4). cap_e: số cặp electron tự do trên nguyên tử trung tâm (vẽ thuỳ + 2 chấm) — chop_tam_giac 1, goc 1–2, còn lại 0. goc_lk: chữ góc liên kết ('107°', '104,5°'); mặc định theo kieu (tứ diện 109,5°, tam giác 120°, thẳng 180°; góc/chóp KHÔNG tự ghi — phải khai). ten: chú thích dưới hình; ghi_kieu: in thêm tên dạng hình học. PHANH: kieu hợp lệ; số phối tử đúng; cap_e hợp kieu. |
++| `pha_loang_acid(an_toan=True, acid='H2SO4 đặc', nhan=True, ten=None, out='hoa11_phaLoang', tra_bytes=False)` | Pha loãng acid đặc. an_toan=True (ĐÚNG): rót TỪ TỪ acid (ống đong nghiêng) theo đũa thuỷ tinh vào cốc NƯỚC. an_toan=False (SAI): rót nước vào cốc acid đặc — vẽ dấu ✗ đỏ và tia bắn. acid: nhãn acid ('H2SO4 đặc'). nhan: ghi nhãn bộ phận (ống đong, đũa thuỷ tinh, cốc). ten: chú thích dưới hình. |
++| `truc_so_oxi_hoa(nguyen_to, moc, nhan=None, vung=False, out='hoa11_trucOXH', tra_bytes=False)` | Trục số oxi hoá ngang. nguyen_to: 'N', 'S'… (in ở đầu trục). moc: list số oxi hoá (số nguyên −4…+8, không trùng) — máy tự sắp tăng dần, cách đều. nhan: dict {số oxi hoá: 'NH3, NH4+' …} (chất tiêu biểu, nhiều chất ngăn bằng ', ' — xuống dòng). vung=True: dưới trục vẽ 3 vùng — mốc thấp nhất 'chỉ có tính khử', mốc cao nhất 'chỉ có tính oxi hoá', các mốc giữa 'vừa có tính oxi hoá vừa có tính khử'. PHANH: moc ≥ 2 mốc nguyên, trong −4…+8, không trùng; khoá nhan phải thuộc moc; vung cần ≥ 3 mốc. |
++
++---
++
++**Thống kê:** 4 hàm một-phát (phơi cho AI Soạn).
+--- a/BAN_TRICH_HAM_HOA11_CHUNG.md
++++ b/BAN_TRICH_HAM_HOA11_CHUNG.md
+@@ -14,15 +14,17 @@
+ | Hàm (chữ ký) | Dùng khi |
+ |---|---|
+ | `bo_chuan_do(buret, binh, chi_thi=None, binh_la=None, trang_thai='truoc', out='hoa11_chuanDo', tra_bytes=False)` | Bộ chuẩn độ: giá sắt + kẹp + burette (có vạch, khoá) chứa dung dịch 'buret' nhỏ xuống bình tam giác chứa 'binh'. Nhãn in thẳng tiếng Việt ở bên phải, có đường dẫn. chi_thi: 'phenolphthalein' | 'methyl da cam' | 'quỳ' | None. binh_la: 'acid'|'base' — chất trong bình (cần khi có chỉ thị để máy tô ĐÚNG màu). trang_thai: 'truoc' (màu chỉ thị trong môi trường của bình) | 'diem_cuoi' (màu vừa đổi — môi trường của chất trong burette). PHANH: có chỉ thị thì phải khai binh_la; chỉ thị ngoài danh sách bị chặn. |
+-| `cong_thuc_khung(smiles, kieu='khung', ctpt=None, gop_nhom=None, vong_tron=False, danh_so=None, to_mau=None, ten=None, out='hoa11_ctct', tra_bytes=False)` | Công thức cấu tạo hữu cơ từ SMILES — máy tự bố trí (mạch zig-zag 120°, vòng đa giác đều, liên kết ba thẳng hàng), máy KIỂM hoá trị từng nguyên tử. kieu: 'khung' (công thức khung, C ẩn, dị tố ghi kèm H: OH/HO, NH2) | 'thu_gon' (mạch nằm ngang, mỗi C ghi CH3/CH2/CH, nhánh dựng đứng; vòng vẫn vẽ đa giác) | 'day_du' (vẽ đủ mọi liên kết C–H, chỉ cho chất KHÔNG vòng). smiles: tập con — C N O S P F Cl Br I; 'c' cho vòng benzene (c1ccccc1); liên kết = #; nhánh ( ); số đóng vòng 1–9 (vòng 3–6 cạnh, không ngưng tụ); [O-] [NH4+] cho ion; đồng phân hình học viết F/C=C/F (trans) hoặc F/C=C\F (cis) — máy vẽ đúng phía. VIẾT MẠCH CHÍNH LIỀN MỘT HÀNG, NHÁNH TRONG NGOẶC (máy coi nguyên tử viết sau cùng là mạch chính). ctpt: CTPT mong đợi ('C4H10O') — lệch là DỪNG. gop_nhom: True gộp nhóm đầu mạch thành chữ COOH / CHO / COO⁻ (mặc định True với 'thu_gon', False với 'khung'). vong_tron: vòng benzene vẽ vòng tròn thay cho 3 liên kết đôi. danh_so: danh sách CHỈ SỐ nguyên tử (thứ tự xuất hiện trong SMILES, đếm từ 0, chỉ tính nguyên tử nặng) theo thứ tự đánh số mạch 1, 2, 3… — máy ghi số nhỏ cạnh nguyên tử. to_mau: danh sách chỉ số nguyên tử tô đỏ (nhấn nhóm chức). ten: chú thích in dưới hình (tiếng Việt được). Trả PNG; .CTPT = công thức phân tử máy đếm (sau lần gọi). 40r: 'day_du' — nhánh CH₃/CH₂ vuông góc mạch dài gấp đôi để H nhánh không trùng H của C kề (2-methylbutane, neopentane…). Nhãn: '+H2O'/'-HBr' liền dấu in chỉ số; '(C6H10O5)n' in mắt xích; α β γ δ ω in được; ² ³ là số mũ (SO4²⁻); 'R32' là chữ. |
++| `cong_thuc_khung(smiles, kieu='khung', ctpt=None, gop_nhom=None, vong_tron=False, danh_so=None, to_mau=None, ten=None, out='hoa11_ctct', tra_bytes=False)` | Công thức cấu tạo hữu cơ từ SMILES — máy tự bố trí (mạch zig-zag 120°, vòng đa giác đều, liên kết ba thẳng hàng), máy KIỂM hoá trị từng nguyên tử. kieu: 'khung' (công thức khung, C ẩn, dị tố ghi kèm H: OH/HO, NH2) | 'thu_gon' (mạch nằm ngang, mỗi C ghi CH3/CH2/CH, nhánh dựng đứng; vòng vẫn vẽ đa giác) | 'day_du' (vẽ đủ mọi liên kết C–H, chỉ cho chất KHÔNG vòng). smiles: tập con — C N O S P F Cl Br I; 'c' cho vòng benzene (c1ccccc1); liên kết = #; nhánh ( ); số đóng vòng 1–9 (vòng 3–6 cạnh, không ngưng tụ); [O-] [NH4+] cho ion; đồng phân hình học viết F/C=C/F (trans) hoặc F/C=C\F (cis) — máy vẽ đúng phía. VIẾT MẠCH CHÍNH LIỀN MỘT HÀNG, NHÁNH TRONG NGOẶC (máy coi nguyên tử viết sau cùng là mạch chính). ctpt: CTPT mong đợi ('C4H10O') — lệch là DỪNG. gop_nhom: True gộp nhóm đầu mạch thành chữ COOH / CHO / COO⁻ (mặc định True với 'thu_gon', False với 'khung'). vong_tron: vòng benzene vẽ vòng tròn thay cho 3 liên kết đôi. danh_so: danh sách CHỈ SỐ nguyên tử (thứ tự xuất hiện trong SMILES, đếm từ 0, chỉ tính nguyên tử nặng) theo thứ tự đánh số mạch 1, 2, 3… — máy ghi số nhỏ cạnh nguyên tử. to_mau: danh sách chỉ số nguyên tử tô đỏ (nhấn nhóm chức). ten: chú thích in dưới hình (tiếng Việt được). Trả PNG; .CTPT = công thức phân tử máy đếm (sau lần gọi). |
+ | `do_thi_cot(cot, truc_y, ghi_so=False, nhan_truc_x=None, out='hoa11_cot', tra_bytes=False)` | Biểu đồ cột: cot = list (nhãn cột, giá trị) — vd [('A', 20), ('B', 78), ('C', 118)]. truc_y: dict {'nhan', 'min', 'max', 'buoc'}. ghi_so=True ghi giá trị trên đầu cột (để ẩn số khi đề yêu cầu đọc đồ thị thì để False). PHANH: giá trị trong khung trục, nhãn không trùng. |
+ | `do_thi_duong(day, truc_x, truc_y, thu_tu=None, luoi=True, danh_dau=True, out='hoa11_dothi', tra_bytes=False)` | Đồ thị đường nhiều dãy số liệu (vd nhiệt độ sôi theo số nguyên tử C của 4 dãy đồng đẳng). day: list dict {'nhan': 'A', 'diem': [(x, y), …], 'don_dieu': 'tang'|'giam'|None}. truc_x / truc_y: dict {'nhan': chữ trục, 'min', 'max', 'buoc' (khoảng vạch, tuỳ chọn)}. thu_tu: list nhãn dãy từ TRÊN xuống DƯỚI — PHANH: tại mọi hoành độ chung, thứ tự tung độ đúng như khai (đồ thị không cắt nhau). PHANH: hoành độ tăng ngặt; đơn điệu như khai; điểm trong khung. Nhãn dãy in ở đầu phải mỗi đường. danh_dau: chấm điểm số liệu. |
++| `dong_phan_hinh_hoc(tren_trai, duoi_trai, tren_phai, duoi_phai, ten=None, ghi_goc=False, to_mach=False, out='hoa11_dphh', tra_bytes=False)` | Công thức phẳng quanh liên kết đôi C=C (nằm ngang), bốn nhóm thế toả 120° — vẽ ĐỦ H. tren_trai/duoi_trai: hai nhóm trên C bên trái; tren_phai/duoi_phai: hai nhóm trên C bên phải (chữ công thức 'CH3', 'H', 'Cl', 'COOH'… hoặc chữ cái 'a','b' cho sơ đồ tổng quát). Máy KHÔNG suy cis/trans — người gọi đặt nhóm đúng phía; ten: chú thích ('cis-but-2-ene'). ghi_goc: vẽ cung + '120°' ở C trái. to_mach: tô đỏ hai nhóm 'trên' (nhấn cùng phía). PHANH: một C mang hai nhóm GIỐNG nhau ⇒ không có đồng phân hình học (trừ chữ cái tổng quát). |
+ | `pho_IR(dinh, ghi_so=True, nen_CH=True, van_tay=True, ten=None, out='hoa11_IR', tra_bytes=False)` | Phổ hồng ngoại (IR) dựng lại theo số liệu: trục hoành số sóng 4000 → 500 cm⁻¹ (giảm dần như SGK), trục tung độ truyền qua (%). dinh: list dict {'so_song': 1715, 'do_sau': 0–95 (% hạ xuống, mặc định 70), 'rong': 'hep'|'vua'|'rong' (mặc định: 'rong' cho nhóm OH, 'hep' còn lại), 'nhom': khoá Bảng 10.2 hoặc None}. Khoá nhóm: OH_alcohol, NH_amine, CH_aldehyde, CO_aldehyde, CO_ketone, OH_acid, CO_acid, CO_ester — PHANH: đỉnh có 'nhom' phải nằm TRONG khoảng Bảng 10.2 (P7, nhận dạng bằng VỊ TRÍ). ghi_so: ghi số sóng dưới các đỉnh khai báo. nen_CH: thêm đỉnh nền C–H no ~2960/2870 (không ghi số). van_tay: thêm vài đỉnh nhỏ vùng 1500–600 (cố định, không ngẫu nhiên). ten: tên phổ in dưới (vd 'Phổ IR của chất X'). |
+-| `pho_MS(peak, M=None, ctpt=None, ghi_so=True, ten=None, out='hoa11_MS', tra_bytes=False)` | Phổ khối lượng (MS) dạng vạch: trục hoành m/z, trục tung cường độ tương đối (%). peak: dict {m/z: %} hoặc list (m/z, %). PHANH (P8): có đúng một vạch 100 %; vạch m/z LỚN NHẤT là ion phân tử M⁺ — nếu khai M (hoặc ctpt, máy tính M với C 12, H 1, O 16, N 14, S 32) thì m/z lớn nhất phải = M; không vạch nào vượt M (bỏ M+1). Chất chứa Cl/Br bị chặn (đồng vị ngoài SGK — P8). ghi_so: ghi m/z trên các vạch ≥ 20 % và vạch M⁺. 40r: vạch có vạch cao hơn sát bên → nhãn lệch ra ngoài; kẹp giữa → nâng nhãn có gạch dẫn (không chồng). |
++| `pho_MS(peak, M=None, ctpt=None, ghi_so=True, ten=None, out='hoa11_MS', tra_bytes=False)` | Phổ khối lượng (MS) dạng vạch: trục hoành m/z, trục tung cường độ tương đối (%). peak: dict {m/z: %} hoặc list (m/z, %). PHANH (P8): có đúng một vạch 100 %; vạch m/z LỚN NHẤT là ion phân tử M⁺ — nếu khai M (hoặc ctpt, máy tính M với C 12, H 1, O 16, N 14, S 32) thì m/z lớn nhất phải = M; không vạch nào vượt M (bỏ M+1). Chất chứa Cl/Br bị chặn (đồng vị ngoài SGK — P8). ghi_so: ghi m/z trên các vạch ≥ 20 % và vạch M⁺. |
+ | `so_do_chuyen_hoa(nut, canh=None, kieu='chuoi', moi_hang=5, khung=False, out='hoa11_sodo', tra_bytes=False)` | Sơ đồ chuyển hoá / phản ứng: nút là chất (công thức tự in chỉ số: 'CH3COOH', 'C2H5OH'), mũi tên mang điều kiện phía trên/dưới. kieu: 'chuoi' (nút nối tiếp trái → phải, quá moi_hang nút thì xuống hàng) | 'vong' (vòng kín, nút trên đường tròn — vd chuyển hoá alcohol ⇄ alkene ⇄ dẫn xuất halogen) | 'phan_nhanh' (nut[0] bên trái, các nút còn lại xếp dọc bên phải — một chất cho nhiều sản phẩm/phản ứng) | 'luoi' (mỗi nút là dict {'nhan': …, 'o': (hàng, cột)} — sơ đồ hệ thống hoá tự do). nut: list chuỗi (hoặc dict như trên). canh: list (tu, den[, tren[, duoi]]) hoặc dict {'tu','den','tren','duoi','hai_chieu': True (mũi tên ⇌), 'nhan_ben': chữ ghi bên phải nút đích (vd '(phản ứng khử)')}; bỏ trống canh với 'chuoi'/'vong'/'phan_nhanh' thì máy nối mặc định (i→i+1 / vòng / 0→k) không điều kiện. Ô chữ "?" để học sinh điền: ghi '?' làm nhãn. khung=True đóng khung các nút. |
+ | `so_do_ung_dung(tam, nhanh, mui_ten=False, out='hoa11_ungdung', tra_bytes=False)` | Sơ đồ toả "ứng dụng / vai trò": ô tâm (tam) + 2–8 ô nhánh xếp quanh, chữ tiếng Việt in thẳng (tự xuống dòng trong ô), công thức tự in chỉ số. mui_ten=True: mũi tên từ tâm ra nhánh (mặc định chỉ nối nét). Dùng cho các sơ đồ "Một số ứng dụng của …" SGK. |
+ | `vong_benzene(nhom_the=None, vong_tron=False, danh_so=False, ctpt=None, ten=None, out='hoa11_benzene', tra_bytes=False)` | Vòng benzene + nhóm thế theo VỊ TRÍ SGK (1 ở đỉnh trên, đánh số theo chiều kim đồng hồ). nhom_the: dict {vị trí 1–6: nhóm viết SMILES gắn vào vòng} — vd {1: 'O', 2: 'C'} = 2-methylphenol (o-cresol); {1: 'C(=O)O', 2: 'O'} = salicylic acid; {1: 'CC=O'}; nhóm 'O' là –OH, 'C' là –CH3, '[N+](=O)[O-]' KHÔNG dùng (P19). Vị trí phải 1–6, không trùng. danh_so=True ghi số 1–6 cạnh đỉnh vòng (dạy vị trí ortho/meta/para). vong_tron: vòng tròn thay liên kết đôi. ctpt: kiểm CTPT. Máy dựng SMILES rồi gọi cong_thuc_khung (kieu 'khung'). |
++| `vong_ngung_tu(chat, ctpt=None, ten=None, out='hoa11_vongNT', tra_bytes=False)` | Công thức khung chất có VÒNG NGƯNG TỤ / VÒNG CẦU mà cong_thuc_khung chưa bố trí được. chat: 'naphthalene' · 'alpha_pinene' · 'beta_pinene' · 'camphor' · 'borneol' · 'catechin' (thư viện khung cố định — vẽ đúng SGK). ctpt: CTPT mong đợi — lệch là DỪNG. ten: chú thích dưới hình ('α-pinene' in được). PHANH: chat ngoài thư viện. |
+ 
+ ---
+ 
+-**Thống kê:** 9 hàm một-phát (phơi cho AI Soạn).
++**Thống kê:** 11 hàm một-phát (phơi cho AI Soạn).
+--- a/BAN_TRICH_HAM_HOA11_THI_NGHIEM.md
++++ b/BAN_TRICH_HAM_HOA11_THI_NGHIEM.md
+@@ -13,9 +13,9 @@
+ 
+ | Hàm (chữ ký) | Dùng khi |
+ |---|---|
+-| `bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=False, dun='den')` | Sơ đồ dụng cụ tách / tinh chế / đun. kieu: 'chung_cat' — bình cầu (đun) + nhiệt kế ở nhánh + ống sinh hàn dốc xuống (nước vào ở đầu THẤP, ra ở đầu CAO — máy vẽ đúng) + bình hứng; 'hoi_luu' — bình cầu đun + ống sinh hàn dựng đứng; 'chiet' — phễu chiết trên giá, 2 lớp chất lỏng, cốc hứng; 'loc' — phễu + giấy lọc trên bình; 'ong_dan_nuoc_da' — ống A (đun) nối ống dẫn chữ ∩ sang ống B ngâm cốc nước đá (điều chế, hứng ester). nhan: dict nhãn từng bộ phận (tiếng Việt / công thức), khoá theo kieu — chung_cat: hon_hop, nhiet_ke, sinh_han, binh_hung, nuoc_vao, nuoc_ra · hoi_luu: hon_hop, sinh_han, nuoc_vao, nuoc_ra · chiet: lop_tren, lop_duoi, pheu, coc · loc: hon_hop, giay_loc, nuoc_loc · ong_dan_nuoc_da: ong_A, ong_B, nuoc_da. mau: dict màu {'hon_hop'|'lop_tren'|'lop_duoi': tên màu của ong_nghiem}. PHANH: kieu hợp lệ; khoá nhãn lạ bị chặn; 'chiet' phải khai đủ lop_tren và lop_duoi (hai lớp khác nhau). 40r: dun (chỉ 'hoi_luu') 'den' | 'cach_thuy' (bình cầu ngâm nồi nước nóng trên đèn; nhãn khoá 'be') — phản ứng cần ≤ 100 °C (nitro hoá benzene). |
++| `bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=False, dun='den')` | Sơ đồ dụng cụ tách / tinh chế / đun. kieu: 'chung_cat' — bình cầu (đun) + nhiệt kế ở nhánh + ống sinh hàn dốc xuống (nước vào ở đầu THẤP, ra ở đầu CAO — máy vẽ đúng) + bình hứng; 'hoi_luu' — bình cầu đun + ống sinh hàn dựng đứng; 'chiet' — phễu chiết trên giá, 2 lớp chất lỏng, cốc hứng; 'loc' — phễu + giấy lọc trên bình; 'ong_dan_nuoc_da' — ống A (đun) nối ống dẫn chữ ∩ sang ống B ngâm cốc nước đá (điều chế, hứng ester). nhan: dict nhãn từng bộ phận (tiếng Việt / công thức), khoá theo kieu — chung_cat: hon_hop, nhiet_ke, sinh_han, binh_hung, nuoc_vao, nuoc_ra · hoi_luu: hon_hop, sinh_han, nuoc_vao, nuoc_ra · chiet: lop_tren, lop_duoi, pheu, coc · loc: hon_hop, giay_loc, nuoc_loc · ong_dan_nuoc_da: ong_A, ong_B, nuoc_da. mau: dict màu {'hon_hop'|'lop_tren'|'lop_duoi': tên màu của ong_nghiem}. PHANH: kieu hợp lệ; khoá nhãn lạ bị chặn; 'chiet' phải khai đủ lop_tren và lop_duoi (hai lớp khác nhau). 40r: dun (chỉ 'hoi_luu') — 'den' (đèn cồn, mặc định) | 'cach_thuy' (bình cầu ngâm nồi nước nóng trên đèn; nhãn khoá 'be', mặc định 'nồi nước nóng') — dùng cho phản ứng cần giữ nhiệt độ ≤ 100 °C. |
+ | `lien_ket_hydrogen(chat='alcohol', kieu='chuoi', so_phan_tu=3, goc='R', out='hoa11_lkH', tra_bytes=False)` | Liên kết hydrogen (nét chấm ···) giữa các phân tử. chat: 'nuoc' | 'alcohol' (R–O–H) | 'phenol' (C6H5–O–H) | 'acid' (R–COOH) | 'alcohol_nuoc' (xen kẽ alcohol – nước) | 'ammonia'. kieu: 'chuoi' (2–4 phân tử nối tiếp) | 'dimer' (CHỈ cho 'acid': hai phân tử úp nhau bằng 2 liên kết hydrogen, vòng 8 nguyên tử). goc: nhãn gốc hydrocarbon ('R', 'CH3', 'C2H5'…). PHANH: liên kết hydrogen luôn vẽ từ H (gắn O/N) tới O/N phân tử bên cạnh; dimer chỉ với acid. |
+-| `ong_nghiem(ong, mui_ten=False, nhan_mui_ten=None, out='hoa11_ongNghiem', tra_bytes=False)` | Dãy 1–5 ống nghiệm xếp ngang. ong: list dict, mỗi ống: 'lop': list lớp chất lỏng TỪ ĐÁY LÊN, mỗi lớp {'mau': tên màu, 'cao': 0–0,85 (phần ống), 'nhan': nhãn lớp (có đường dẫn)} — 2 lớp cho chất lỏng không tan vào nhau (lớp NHẸ ở trên); 'ket_tua': màu kết tủa lắng đáy ('trang', 'vang', 'do_gach'…); 'guong_bac': True (lớp bạc bám thành ống — thuốc thử Tollens); 'nho_giot': nhãn thuốc thử nhỏ từ ống hút; 'suc_khi': nhãn khí sục qua ống dẫn; 'them_ran': nhãn chất rắn (tinh thể) thêm vào — vẽ tinh thể rơi vào miệng ống (40q); 'dun': True (đèn cồn dưới); 'ngam': {'loai': 'nuoc_da'|'nuoc_nong'|'nuoc_am'| 'nuoc', 'nhan': chữ} (ống ngâm trong cốc); 'nut': True; 'nhan': chữ dưới ống ((1), (2)… hoặc tên). mui_ten=True: mũi tên → giữa các ống liên tiếp (trước → sau), nhan_mui_ten: chữ trên mũi tên. Màu: khong_mau, vang, vang_nhat, vang_nau, nau, nau_do, do_cam, da_cam, do, do_gach, hong, hong_nhat, hong_dam, tim, xanh_tim, xanh_lam, xanh_lam_dam, xanh_luc, luc_nhat, trang, trang_duc, den, vang_luc, bac. PHANH: ≤ 5 ống; ≤ 3 lớp, tổng ≤ 0,85; màu hợp lệ; mỗi ống chỉ một trong nhỏ giọt / sục khí / thêm chất rắn; gương bạc phải có dung dịch; mui_ten cần ≥ 2 ống. 40r: kết tủa luôn có viền + hạt lấm tấm (thấy được cả khi trắng hoặc cùng màu dung dịch); lớp 'trang_duc' có chấm vẩn đục; nhãn nho_giot dài tự xuống dòng. |
++| `ong_nghiem(ong, mui_ten=False, nhan_mui_ten=None, out='hoa11_ongNghiem', tra_bytes=False)` | Dãy 1–5 ống nghiệm xếp ngang. ong: list dict, mỗi ống: 'lop': list lớp chất lỏng TỪ ĐÁY LÊN, mỗi lớp {'mau': tên màu, 'cao': 0–0,85 (phần ống), 'nhan': nhãn lớp (có đường dẫn)} — 2 lớp cho chất lỏng không tan vào nhau (lớp NHẸ ở trên); 'ket_tua': màu kết tủa lắng đáy ('trang', 'vang', 'do_gach'…); 'guong_bac': True (lớp bạc bám thành ống — thuốc thử Tollens); 'nho_giot': nhãn thuốc thử nhỏ từ ống hút; 'suc_khi': nhãn khí sục qua ống dẫn; 'them_ran': nhãn chất rắn (tinh thể) thêm vào — vẽ tinh thể rơi vào miệng ống (40q); 'dun': True (đèn cồn dưới); 'ngam': {'loai': 'nuoc_da'|'nuoc_nong'|'nuoc_am'| 'nuoc', 'nhan': chữ} (ống ngâm trong cốc); 'nut': True; 'nhan': chữ dưới ống ((1), (2)… hoặc tên). mui_ten=True: mũi tên → giữa các ống liên tiếp (trước → sau), nhan_mui_ten: chữ trên mũi tên. Màu: khong_mau, vang, vang_nhat, vang_nau, nau, nau_do, do_cam, da_cam, do, do_gach, hong, hong_nhat, hong_dam, tim, xanh_tim, xanh_lam, xanh_lam_dam, xanh_luc, luc_nhat, trang, trang_duc, den, vang_luc, bac. PHANH: ≤ 5 ống; ≤ 3 lớp, tổng ≤ 0,85; màu hợp lệ; mỗi ống chỉ một trong nhỏ giọt / sục khí / thêm chất rắn; gương bạc phải có dung dịch; mui_ten cần ≥ 2 ống. |
+ | `thang_ph(danh_dau=None, vung=True, mau=True, moc_H=False, out='hoa11_thangPH', tra_bytes=False)` | Thang pH 0–14 dạng dải ô (màu chỉ thị vạn năng nếu mau=True, xám nếu False). danh_dau: list (giá trị pH, nhãn) — mũi tên chỉ xuống vị trí đó, nhãn tiếng Việt in thẳng (vd [(2, 'nước chanh'), (7, 'nước cất')]). vung=True: ghi 3 vùng "acid · trung tính · base" dưới thang (môi trường trung tính đúng tại pH = 7). moc_H=True (40q): hàng trên ghi [H⁺] (mol/L) tại pH 1, 7, 14 (10⁻¹ · 10⁻⁷ · 10⁻¹⁴) — không dùng chung với danh_dau. Hai dấu cách nhau < 2 đơn vị pH thì máy tự so le nhãn hai tầng. PHANH: pH trong 0…14; hai dấu không trùng giá trị. |
+ 
+ ---
+--- a/BAN_TRICH_HAM_HOA10_CH07.md
++++ b/BAN_TRICH_HAM_HOA10_CH07.md
+@@ -2,7 +2,7 @@
+ 
+ > **Cho AI Soạn.** Module HÀM MỘT-PHÁT: mỗi hàm nhận DỮ LIỆU/KÍCH THƯỚC THẬT → trả PNG (biểu đồ, mô hình, hoặc hình khối). Không theo lối builder `h.ve()`.
+ > Tự sinh bằng introspect `hinh_hoa10_ch07.py` qua `sinh_bantrich.py` — KHÔNG sửa tay.
+-> Sinh ngày 01/12/2026. AI Soạn khai nghĩa theo phiếu → GỌI HÀM → nhúng qua `H.hinhVe`.
++> Sinh ngày 05/12/2026. AI Soạn khai nghĩa theo phiếu → GỌI HÀM → nhúng qua `H.hinhVe`.
+ 
+ Import trong script bài: `import hinh_hoa10_ch07 as BD`.
+ Gọi hàm với `tra_bytes=True` để lấy PNG buffer: `buf = BD.so_do_dieu_che_khi(...); H.hinhVe({ imageBuffer: buf })`.
+@@ -13,7 +13,7 @@
+ 
+ | Hàm (chữ ký) | Dùng khi |
+ |---|---|
+-| `so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False)` | Sơ đồ thí nghiệm khí ghép từ KHỐI CHUẨN, xếp trái → phải, máy tự nối ống dẫn. buoc: list (loai, tuy_chon). Loại khối: • 'binh_cau_phieu' {'phieu': chất trong phễu, 'binh': chất trong bình cầu, 'dun': True|False} — phễu nhỏ giọt + bình cầu có nhánh; dun=True vẽ đèn cồn. Phải là khối ĐẦU. • 'binh_rua_khi' {'dd': dung dịch trong bình, 'nhan': tên bình} — ống vào NGẬP dung dịch, ống ra KHÔNG ngập (máy vẽ đúng chiều). Dùng làm bình làm khô / rửa khí. • 'binh_thu' {'kieu': 'ngua'|'up'|'day_nuoc', 'nhan': khí thu, 'nut': chất tẩm ở miệng bình} — phải là khối CUỐI. • 'dai_phun' {'khi': khí trong bình, 'nuoc': nhãn cốc nước} — TN tính tan (đài phun), đứng MỘT MÌNH. khi: công thức khí cần thu ('Cl2','HCl','NH3','O2','H2','CO2','SO2'…) để PHANH kiểm nghĩa: ngửa ⇔ M > 29; úp ⇔ M < 29; không đẩy nước với khí tan nhiều (HCl, NH3, SO2…); không dùng dung dịch kiềm (NaOH/KOH) ở bình rửa khi khí là khí acid (Cl2, HCl, CO2, SO2…). Nhãn tiếng Việt máy đổi thành số chú thích (đọc .CHU_GIAI sau khi gọi). |
++| `so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False)` | Sơ đồ thí nghiệm khí ghép từ KHỐI CHUẨN, xếp trái → phải, máy tự nối ống dẫn. buoc: list (loai, tuy_chon). Loại khối: • 'binh_cau_phieu' {'phieu': chất trong phễu, 'binh': chất trong bình cầu, 'dun': True|False} — phễu nhỏ giọt + bình cầu có nhánh; dun=True vẽ đèn cồn. Phải là khối ĐẦU. • 'binh_rua_khi' {'dd': dung dịch trong bình, 'nhan': tên bình} — ống vào NGẬP dung dịch, ống ra KHÔNG ngập (máy vẽ đúng chiều). Dùng làm bình làm khô / rửa khí. • 'binh_thu' {'kieu': 'ngua'|'up'|'day_nuoc', 'nhan': khí thu, 'nut': chất tẩm ở miệng bình} — phải là khối CUỐI. • 40r 'binh_cau' {'binh': chất, 'dun': True|False, 'da_bot': True} — bình cầu có nhánh, nút kín, KHÔNG phễu (điều chế C2H4 từ ethanol + H2SO4 đặc). Khối ĐẦU. • 40r 'ong_thu' {'dd': dung dịch thử, 'mau': khong_mau|vang_nau|vang|tim|hong|xanh_lam|trang_duc} — ống nghiệm thử tính chất khí, ống dẫn NGẬP dung dịch. Khối CUỐI (thay binh_thu). • 'dai_phun' {'khi': khí trong bình, 'nuoc': nhãn cốc nước} — TN tính tan (đài phun), đứng MỘT MÌNH. khi: công thức khí cần thu ('Cl2','HCl','NH3','O2','H2','CO2','SO2'…) để PHANH kiểm nghĩa: ngửa ⇔ M > 29; úp ⇔ M < 29; không đẩy nước với khí tan nhiều (HCl, NH3, SO2…); không dùng dung dịch kiềm (NaOH/KOH) ở bình rửa khi khí là khí acid (Cl2, HCl, CO2, SO2…). Nhãn tiếng Việt máy đổi thành số chú thích (đọc .CHU_GIAI sau khi gọi). |
+ 
+ ---
+ 
+--- a/00_MUC_LUC_HAM.md
++++ b/00_MUC_LUC_HAM.md
+@@ -6,7 +6,7 @@
+ 
+ *Ẩn: hàm hạ tầng (`_…`) + cửa render (`ve`) theo Đ5.9. Base compose per-bài không vào kho → không liệt kê.*
+ 
+-## Theo chương / khác  · 144 hàm
++## Theo chương / khác  · 150 hàm
+ 
+ | Hàm | Nghĩa | File | Kiểu | Tầng |
+ |---|---|---|---|---|
+@@ -21,6 +21,7 @@
+ | `bat_dien(day, cao_tren=2.6, cao_duoi=2.6, dinh_tren='S', dinh_duoi="S'", ten_day=None, goc_o=(0.0, 0.0))` | BÁT DIỆN / SONG-CHÓP — hai chóp đáy ĐA GIÁC CHUNG ĐÁY, một đỉnh LÊN (dinh_tren) một đỉnh XUỐNG (dinh_duoi) — vd 2 chóp tứ giác đều ghép đáy (SBT 10.20 | `hinh_hh12_ch02.py` | method | — |
+ | `be_dien_phan_nhom(out='hoa6_dienphan', tra_bytes=False)` | Sơ đồ bể điện phân aluminium oxide nóng chảy (gốc Hình 20.1) | `hinh_hoa_ch06.py` | method | — |
+ | `bieu_do_ven(kieu='cat', nhan=None, phan_tu=None, to=None, bao=None, out='ven', tra_bytes=False, chuThich=None)` | BIỂU ĐỒ VEN minh hoạ tập hợp & phép toán (giấu toạ độ, Đ5.9) | `hinh_tap_hop.py` | method | — |
++| `bieu_tuong_ghs(loai, ghi_ten=True, out='hoa11_ghs', tra_bytes=False)` | Biểu tượng cảnh báo GHS: hình thoi viền đỏ, nền trắng, hình vẽ đen; xếp hàng ngang | `hinh_hoa11_ch02.py` | method | — |
+ | `bo_chuan_do(buret, binh, chi_thi=None, binh_la=None, trang_thai='truoc', out='hoa11_chuanDo', tra_bytes=False)` | Bộ chuẩn độ: giá sắt + kẹp + burette (có vạch, khoá) chứa dung dịch 'buret' nhỏ xuống bình tam giác chứa 'binh' | `hinh_hoa11_chung.py` | method | — |
+ | `bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=False, dun='den')` | Sơ đồ dụng cụ tách / tinh chế / đun | `hinh_hoa11_thi_nghiem.py` | method | — |
+ | `cau_parabol_doc(W=4.0, H=2.0, xP=-2.2, nhan_nua='200 m', nhan_doc='Độ dốc tại $P$', nhan_cao='?', ten_A='A', ten_B='B', ten_P='P', out='cau_parabol', tra_bytes=False, scale=1.0)` | SƠ ĐỒ CẦU VƯỢT PARABOL (H9.5) | `hinh_ds11_giaitich.py` | method | — |
+@@ -57,6 +58,7 @@
+ | `do_thi_tuan_hoan(diem, nhan_truc_dung, truc_y=None, ngat_chu_ki=False, cham_theo_gia_tri=False, mau_theo_loai=True, nhan_diem=True, nhan_truc_ngang='Z', rong=8.0, cao=4.5, out='hoa10_dtTH', tra_bytes=False)` | Đồ thị đại lượng tuần hoàn theo Z | `hinh_hoa10_ch02.py` | method | — |
+ | `doan_oxyz(A, B, net='lien', mau=None)` | Nối 2 điểm Oxyz đã đặt (tên) — tiện ích; = doan base. | `hinh_hh12_oxyz.py` | method | — |
+ | `doc_ba_do_thi(out='ba_do_thi', tra_bytes=False, scale=1.0)` | BA ĐỒ THỊ VỊ TRÍ–VẬN TỐC–GIA TỐC (H9.10 — SGK 9.32, bài đọc đồ thị) | `hinh_ds11_giaitich.py` | method | — |
++| `dong_phan_hinh_hoc(tren_trai, duoi_trai, tren_phai, duoi_phai, ten=None, ghi_goc=False, to_mach=False, out='hoa11_dphh', tra_bytes=False)` | Công thức phẳng quanh liên kết đôi C=C (nằm ngang), bốn nhóm thế toả 120° — vẽ ĐỦ H | `hinh_hoa11_chung.py` | method | — |
+ | `dong_tu_protein(out='hoa9_dongtu', tra_bytes=False)` | 3 ống nghiệm lòng trắng trứng: + HCl · hơ nóng · đun mạnh (TN B31, mục II). | `hinh_hoa_ch09.py` | method | — |
+ | `dot_butane(out='hoa7_dotbutane', tra_bytes=False)` | Sơ đồ thí nghiệm đốt cháy butane (gốc Hình 23.2, B23) | `hinh_hoa_ch07.py` | method | — |
+ | `dung_cu_thu_dan_dien(den_sang=None, coc=None, out='hoa10_thuDanDien', tra_bytes=False, trang_thai=None, nhan_coc=True)` | Dụng cụ thử tính dẫn điện: thân hộp, đèn tín hiệu trên đỉnh ①, hai chân kim loại ② | `hinh_hoa10_ch03.py` | method | — |
+@@ -75,6 +77,7 @@
+ | `hai_mat_phang(quan_he='cat', nhan=('(P)', '(Q)'), vtpt=True)` | HAI MẶT PHẲNG ở quan hệ: 'song_song' | 'vuong_goc' | 'cat' | `hinh_hh12_ch05.py` | method | — |
+ | `he_truc(dai_x=3.2, dai_y=4.2, dai_z=4.2, mp_toado=False, vecto_dv=True, O='O', ten_truc=('x', 'y', 'z'))` | HỆ TRỤC Oxyz: 3 trục đôi một vuông góc (mũi tên + nhãn) + vectơ đơn vị i,j,k | `hinh_hh12_oxyz.py` | method | — |
+ | `hinh_chu_nhat_noi_tiep(goc_theta=35.0, nhan_theta='\\theta', duong_kinh='30 cm', R=2.5, out='cnnt', tra_bytes=False, scale=1.0)` | CHỮ NHẬT NỘI TIẾP ĐƯỜNG TRÒN (SBT xà gỗ — mặt cắt, ứng dụng LG): đường tròn tâm O; chữ nhật ABCD nội tiếp, đường chéo AC = đường kính (qua O); góc θ g | `hinh_ds11_luonggiac.py` | generator | — |
++| `hinh_hoc_phan_tu(kieu, tam, phoi_tu, cap_e=0, goc_lk=None, ten=None, ghi_kieu=False, out='hoa11_hinhHoc', tra_bytes=False)` | Hình học phân tử dạng nét đậm (hướng ra phía trước) / nét đứt (phía sau mặt giấy) | `hinh_hoa11_ch02.py` | generator | — |
+ | `hinh_khuc_xa(goc_toi=50.0, goc_kx_ve=37.0, nhan_i='i', nhan_r='r', nhan_mt1='Không khí', nhan_mt2='$n_2 = 1{,}33$', out='khucxa', tra_bytes=False, scale=1.0)` | KHÚC XẠ ÁNH SÁNG (SGK Bài tập cuối chương, H1.26 — ứng dụng LG): mặt phân cách ngang + pháp tuyến NN' thẳng đứng tại I; tia tới SI (góc tới i với pháp | `hinh_ds11_luonggiac.py` | generator | — |
+ | `keo_dai(ten, A, B, dai=None, nhan='below right', ve_doan=True, mau=None)` | KÉO DÀI đoạn A→B QUA B: đặt 'ten' sao cho A, B, ten THẲNG HÀNG và B nằm GIỮA A và 'ten' (ten trên TIA ĐỐI của tia BA) | `hinh_hh12_ch02.py` | method | — |
+ | `khoi_hop_oxyz(a, b, c, goc=(0.0, 0.0, 0.0), ten_dinh=None, nhan=None, net_khuat='dut', hien_dinh=True)` | KHỐI HỘP CHỮ NHẬT đặt trong Oxyz, cạnh song song 3 trục (nét khuất tự tính) | `hinh_hh12_oxyz.py` | method | — |
+@@ -112,6 +115,7 @@
+ | `ong_tia_am_cuc(out='hoa10_tiaamcuc', tra_bytes=False)` | Ống tia âm cực nằm ngang: màn huỳnh quang (trái), cực dương + cực âm (phải) nối nguồn một chiều; cặp tấm kim loại giữa ống (trên '+', dưới '−') | `hinh_hoa10_ch01.py` | method | — |
+ | `parabol(a, b, c, xmin=None, xmax=None, ymin=None, ymax=None, hien_dinh=True, ten_dinh='I', hien_truc=True, hien_giao_ox=True, hien_giao_oy=True, diem_doi_xung=True, diem_them=None, nhan=None, hien_nhan=True, out='parabol', tra_bytes=False, scale=1.0)` | DO THI PARABOL y = a x^2 + b x + c (a!=0) tren he Oxy — pgfplots, may tu dung tu cong thuc | `hinh_ds10_ch06.py` | method | — |
+ | `parabol_2tiep(k=0.22, q=3.6, net='dut', nhan=('L_1', 'L_2'), ten_P='P', ten_Q='Q', out='parabol_2tiep', tra_bytes=False, scale=1.0)` | PARABOL ÚP + 2 TIẾP TUYẾN NÉT ĐỨT (H9.6b — đường ray tàu lượn, dùng ở BT 9.5) | `hinh_ds11_giaitich.py` | method | — |
++| `pha_loang_acid(an_toan=True, acid='H2SO4 đặc', nhan=True, ten=None, out='hoa11_phaLoang', tra_bytes=False)` | Pha loãng acid đặc | `hinh_hoa11_ch02.py` | method | — |
+ | `phan_ung_phi_kim(ten, out=None, tra_bytes=False)` | Gọi NHANH 1 trong 3 sơ đồ thí nghiệm chuẩn của B18 theo TÊN: 'Fe_O2' (sắt cháy trong oxygen) · 'Na_Cl2' (natri + chlorine) · 'Fe_Cl2' (sắt + chlorine) | `hinh_hoa_ch06.py` | method | — |
+ | `phanh(V, rang_buoc)` | rang_buoc: list dict, mỗi cái có 'loai' + tham số riêng (xem hinh_phang) | `hinh_core.py` | method | — |
+ | `phep_chieu_ss(dinh_goc, canh, cao=2.6, phuong=(0.7, -0.35), ten_goc=None, ten_bong=None, goc=(0.0, 0.0), mp_chieu=True, nhan_mp='(\\alpha)', elip=False)` | PHÉP CHIẾU SONG SONG: hình GỐC (ở độ cao 'cao') đổ bóng xuống mặt phẳng chiếu (sàn, w=0) theo phương chiếu; vẽ tia chiếu đôi một song song | `hinh_hh11_ch04.py` | method | — |
+@@ -146,12 +150,14 @@
+ | `trang_bac(out='hoa9_trangbac', tra_bytes=False)` | Phản ứng tráng bạc của glucose: ống nghiệm trong cốc nước nóng, thành ống tráng lớp bạc (gốc TN B29, mục II.2a). | `hinh_hoa_ch09.py` | method | — |
+ | `trong_tam(ten, *dinh, nhan='right', moc=True, mau=None)` | Đặt TRỌNG TÂM của các đỉnh đã có (trung bình toạ độ — chiếu affine nên trùng trọng tâm hình học) | `hinh_hh12_ch02.py` | method | — |
+ | `truc_so_delta_chi(out='hoa10_trucDelta', tra_bytes=False)` | Trục hiệu độ âm điện Δχ với hai mốc 0,4 và 1,7 (quy ước SGK) chia 3 vùng ①②③ — xem .CHU_GIAI | `hinh_hoa10_ch03.py` | method | — |
++| `truc_so_oxi_hoa(nguyen_to, moc, nhan=None, vung=False, out='hoa11_trucOXH', tra_bytes=False)` | Trục số oxi hoá ngang | `hinh_hoa11_ch02.py` | method | — |
+ | `truc_so_tap_hop(cac_khoang, out='truc_tap', tra_bytes=False, chuThich=None)` | TRỤC SỐ biểu diễn tập con của R: khoảng/đoạn/nửa khoảng/tia (giấu toạ độ vẽ) | `hinh_tap_hop.py` | method | — |
+ | `trung_diem(M, A, B, mau=None)` | M = TRUNG ĐIỂM đoạn AB | `hinh_hh12_ch02.py` | method | — |
+ | `tu_dien(nhan='ABCD', dinh_tren=None, canh=3.0, goc_o=(0.0, 0.0), hien_nhan=True, net_khuat=False)` | TỨ DIỆN phối cảnh chuẩn — 4 đỉnh, 6 cạnh (1 cạnh đáy sau KHUẤT nét đứt) | `hinh_hh12_ch02.py` | method | — |
+ | `tu_dien(nhan='ABCD', dinh_tren=None, canh=3.0, goc_o=(0.0, 0.0), hien_nhan=True, net_khuat=True)` | TỨ DIỆN phối cảnh chuẩn — 4 đỉnh, 6 cạnh (1 cạnh đáy sau KHUẤT nét đứt) | `hinh_hh11_ch04.py` | method | — |
+ | `vat_phong_dung(nhan_v0='$\\vec{v}_0$', nhan_h='h', ten_O='O', H=3.0, out='vat_phong', tra_bytes=False, scale=1.0)` | SƠ ĐỒ VẬT PHÓNG THẲNG ĐỨNG (H9.7, B32 mở đầu) | `hinh_ds11_giaitich.py` | method | — |
+ | `vong_benzene(nhom_the=None, vong_tron=False, danh_so=False, ctpt=None, ten=None, out='hoa11_benzene', tra_bytes=False)` | Vòng benzene + nhóm thế theo VỊ TRÍ SGK (1 ở đỉnh trên, đánh số theo chiều kim đồng hồ) | `hinh_hoa11_chung.py` | method | — |
++| `vong_ngung_tu(chat, ctpt=None, ten=None, out='hoa11_vongNT', tra_bytes=False)` | Công thức khung chất có VÒNG NGƯNG TỤ / VÒNG CẦU mà cong_thuc_khung chưa bố trí được | `hinh_hoa11_chung.py` | method | — |
+ | `xen_phu_orbital(kieu='s-p', nhan=True, out='hoa10_xenPhu', tra_bytes=False)` | Sự xen phủ orbital: AO + AO → vùng xen phủ | `hinh_hoa10_ch03.py` | method | — |
+ | `xi_lanh_nen_khi(out='hoa10_xilanh', tra_bytes=False)` | Hai xi lanh cạnh nhau: trái — pít-tông cao, phân tử khí thưa; phải — pít-tông bị đẩy xuống (mũi tên lực), CÙNG số phân tử dồn trong thể tích nhỏ hơn ⇒ | `hinh_hoa10_ch06.py` | method | — |
+ 
+@@ -368,4 +374,4 @@
+ | `xacSuatDK(A, B)` | 21.4. KÝ HIỆU GÓC — OMML chuẩn SGK KNTT Việt Nam | `hieuhoc_template.js` | JS | — |
+ 
+ ---
+-**Thống kê:** 220 hàm Python (vẽ hình) + 91 hàm JS (dựng Word) = 311.
++**Thống kê:** 226 hàm Python (vẽ hình) + 91 hàm JS (dựng Word) = 317.
+--- a/00_KHO_VERSION.txt
++++ b/00_KHO_VERSION.txt
+@@ -1,3 +1,5 @@
++[40r-2 ĐỀ XUẤT · nối 40r-1 (686fce0)] Hàm MỚI cho Hóa 11: +hinh_hoa11_ch02.py (truc_so_oxi_hoa · hinh_hoc_phan_tu nét đậm/nét đứt, cặp e tự do · bieu_tuong_ghs 8 loại · pha_loang_acid đúng/sai) · hinh_hoa11_thi_nghiem.bo_tach_chat +kieu chung_cat_phan_doan, loi_cuon_hoi_nuoc, ket_tinh, sac_ki_cot (mau={'dai':[…]}) · hinh_hoa10_ch07.so_do_dieu_che_khi +khối 'binh_cau' (không phễu, đá bọt) và 'ong_thu' (ống nghiệm thử cuối) · hinh_hoa11_chung +dong_phan_hinh_hoc (C=C 120°, đủ H; PHANH P14) +vong_ngung_tu (naphthalene, α/β-pinene, camphor, borneol, catechin; PHANH CTPT). +kiemtra_40r2.py 37/37 · +BAN_TRICH_HAM_HOA11_CH02.md · regen BAN_TRICH HOA11_CHUNG/THI_NGHIEM/HOA10_CH07 + 00_MUC_LUC_HAM. ADDITIVE — lời gọi cũ cho ảnh giống 40r-1 từng byte (đã so md5). OB Hóa THPT, 2026-12-05.
++
+ [40q ĐỀ XUẤT · nối 40p (d8953ce)] hinh_hoa11_thi_nghiem.py vá cho Hóa 11 CH01 (Bài 1 Hình 1.3/1.4, Bài 2 thang pH): +màu hong_nhat, hong_dam (dải hồng phenolphthalein nhạt → đậm) · ong_nghiem +'them_ran' (tinh thể rơi vào miệng ống, có nhãn; PHANH mỗi ống chỉ một trong nho_giot/suc_khi/them_ran) · thang_ph +moc_H (hàng [H⁺] 10⁻¹ · 10⁻⁷ · 10⁻¹⁴; PHANH không dùng chung danh_dau) · số pH 11–14 chữ trắng trên ô tối · nhãn danh_dau cách nhau < 2 tự so le hai tầng. kiemtra: render 12/12 · PHANH 12/12. regen BAN_TRICH_HAM_HOA11_THI_NGHIEM.md + 00_MUC_LUC_HAM.md. ADDITIVE — lời gọi 40p cũ cho kết quả như trước (trừ màu chữ số 11–14 và vị trí nhãn so le). OB Hóa THPT, 2026-12-05.
+ 
+ [40p ĐỀ XUẤT · nối 40o] hinh_hoa11_thi_nghiem.py MỚI — dụng cụ/thí nghiệm Hóa 11 (KNTT) dùng chung CH01–CH06, 4 hàm một-phát: ong_nghiem (1–5 ống; lớp chất lỏng 1–3 lớp có nhãn, kết tủa, gương bạc, nhỏ giọt, sục khí, đun, ngâm cốc nước đá/nóng, nút, mũi tên trước → sau; PHANH màu, tràn, nhỏ giọt ⊕ sục khí, gương bạc phải có dung dịch) · lien_ket_hydrogen (nước, alcohol, phenol, acid chuỗi/dimer, alcohol–nước, NH3; PHANH dimer chỉ acid) · thang_ph (0–14, dấu giá trị, vùng acid/trung tính/base) · bo_tach_chat (chưng cất — nước sinh hàn vào đầu thấp ra đầu cao · đun hồi lưu · chiết 2 lớp · lọc · ống dẫn hứng trong nước đá; PHANH khoá nhãn theo kiểu, 2 lớp chiết khác nhau). Dùng hạ tầng render/nhãn của hinh_hoa11_chung (40o — phải có trước). Điều chế khí hữu cơ (C2H4, C2H2, CH4) GỌI hinh_hoa10_ch07.so_do_dieu_che_khi (đã có M khí). +kiemtra_hinh_hoa11_thi_nghiem.py (render 9/9 · PHANH 10/10) · +BAN_TRICH_HAM_HOA11_THI_NGHIEM.md · regen 00_MUC_LUC_HAM.md. ADDITIVE. OB Hóa THPT, 2026-12-05.
+--- a/00_CAPNHAT_KHO__40r2.md
++++ b/00_CAPNHAT_KHO__40r2.md
+@@ -0,0 +1,28 @@
++# CẬP NHẬT KHO 40r-2 — hàm hình MỚI cho Hóa 11 (CH02, B11, B16, vòng ngưng tụ)
++Nối sau: **40r-1 `686fce0`**. OB Hóa THPT · 05/12/2026. ADDITIVE (hàm/khối/kiểu mới; lời gọi cũ cho ảnh giống 40r-1 từng byte — OB đã so md5).
++
++## Thầy làm
++Chép đè 13 file vào gốc repo `hieuhoc-kho-congcu`, commit, push:
++`hinh_hoa11_ch02.py` (MỚI) · `hinh_hoa11_chung.py` · `hinh_hoa11_thi_nghiem.py` · `hinh_hoa10_ch07.py` · `kiemtra_40r2.py` (MỚI) ·
++`BAN_TRICH_HAM_HOA11_CH02.md` (MỚI) · `BAN_TRICH_HAM_HOA11_CHUNG.md` · `BAN_TRICH_HAM_HOA11_THI_NGHIEM.md` · `BAN_TRICH_HAM_HOA10_CH07.md` ·
++`00_MUC_LUC_HAM.md` · `00_KHO_VERSION.txt` · `00_CAPNHAT_KHO__40r2.md` · `40r2.diff` (tham khảo, có thể bỏ).
++Commit gợi ý: `40r-2: ham moi Hoa 11 (CH02 oxi hoa/hinh hoc/GHS, tach chat B11, dieu che khi B16, dong phan hinh hoc, vong ngung tu)`.
++Push xong báo OB mã commit — OB `fetch` + `cmp` rồi ghi mốc.
++
++## Hàm mới
++| Hàm / khối | Dùng cho | PHANH |
++|---|---|---|
++| `hinh_hoa11_ch02.truc_so_oxi_hoa` | trục số oxi hoá N, S (vùng khử – oxi hoá) | mốc nguyên −4…+8, không trùng, nhãn thuộc mốc |
++| `hinh_hoa11_ch02.hinh_hoc_phan_tu` | hình học phân tử nét đậm/nét đứt, cặp e tự do (NH₃, H₂O, CH₄, SO₃, CO₂) | đúng số phối tử, cặp e hợp kiểu |
++| `hinh_hoa11_ch02.bieu_tuong_ghs` | nhãn cảnh báo hoá chất (8 loại, hình đơn giản hoá) | loại có trong bảng, không trùng |
++| `hinh_hoa11_ch02.pha_loang_acid` | rót acid vào nước (đúng) / nước vào acid (sai) | an_toan bool |
++| `bo_tach_chat` kieu `chung_cat_phan_doan`, `loi_cuon_hoi_nuoc`, `ket_tinh`, `sac_ki_cot` | B11 | khoá nhãn theo kiểu; `dai` chỉ cho sac_ki_cot |
++| `so_do_dieu_che_khi` khối `binh_cau`, `ong_thu` | B16 điều chế C₂H₄/C₂H₂ + thử bằng dd Br₂/KMnO₄ | một khối đầu, một khối cuối; màu ống thử trong bảng |
++| `hinh_hoa11_chung.dong_phan_hinh_hoc` | cis/trans đủ H, góc 120°, dạng tổng quát a/b/c/d | một C mang 2 nhóm giống ⇒ dừng (P14) |
++| `hinh_hoa11_chung.vong_ngung_tu` | naphthalene, α/β-pinene, camphor, borneol, catechin | chất ngoài thư viện; CTPT khai lệch |
++
++## Kiểm
++`kiemtra_40r2.py` 37/37 · `kiemtra_40r.py` 15/15 · `kiemtra_hinh_hoa11_chung.py` 14/14 · 15/15 · `kiemtra_hinh_hoa11_thi_nghiem.py` 12/12 · 12/12 · `kiemtra_hinh_hoa10_ch07.py` 2/2 · 4/4 · `kiemtra_hinh_hoa10_ch03.py` 18/18 · 8/8. OB đã soi mắt mọi hình mới.
++
++## Chưa làm (để sau, không chặn bài nào)
++Dụng cụ SBT 20.28 (ống nghiệm nghiêng + bông tẩm NaOH), 23.31 (dây đồng nung), 24.26 (ống sinh khí → ống hứng): cả ba đã dùng DẠNG LỜI trong bài đã ĐẠT; dựng hình khi khối ôn tập cần.
