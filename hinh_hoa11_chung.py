@@ -607,6 +607,21 @@ def cong_thuc_khung(smiles, kieu='khung', ctpt=None, gop_nhom=None, vong_tron=Fa
                 M.at.append({'el': 'H', 'arom': False, 'q': 0, 'hx': 0})
                 M.them_lk(i, len(M.at) - 1, 1)
     P = _bo_tri(M, H + [0] * (len(M.at) - n0), kieu, vongs, dung, an, ham)
+    # 40s: day_du — C lai hoá sp² (một liên kết đôi C=C) mà hai nhóm còn lại đều là H: hai H toả ±120°
+    #      quanh trục liên kết đôi (trước: H vuông góc 90° theo lưới, VD ethylene, nhóm =CH2).
+    if kieu == 'day_du':
+        for i in range(n0):
+            if M.at[i]['el'] != 'C':
+                continue
+            doi = [j for j in M.ke(i) if M.bac(i, j) == 2 and M.at[j]['el'] == 'C']
+            khac = [j for j in M.ke(i) if j not in doi]
+            if len(doi) != 1 or len(khac) != 2 or any(M.at[j]['el'] != 'H' for j in khac):
+                continue
+            (x, y), (xj, yj) = P[i], P[doi[0]]
+            g = math.degrees(math.atan2(yj - y, xj - x))
+            for j, dg in zip(sorted(khac, key=lambda k: -P[k][1]), (120, -120) if xj < x else (-120, 120)):
+                gg = math.radians(g + dg)
+                P[j] = (x + 1.0 * math.cos(gg), y + 1.0 * math.sin(gg))
     # ── vẽ ──
     b = []
     xs = [p[0] for p in P.values()]
@@ -694,7 +709,7 @@ def cong_thuc_khung(smiles, kieu='khung', ctpt=None, gop_nhom=None, vong_tron=Fa
             dx, dy, r = math.cos(math.radians(g)), math.sin(math.radians(g)), 0.42
         b.append(f"\\node[font=\\scriptsize,text=blue!60!black] at ({x + r * dx:.3f},{y + r * dy:.3f}) {{{k}}};")
     if ten:
-        b.append(f"\\node[anchor=north,font=\\small] at ({cx0:.3f},{min(ys) - 0.45:.3f}) {{{_nhan(ten)}}};")
+        b.append(f"\\node[anchor=north,font=\\small] at ({cx0:.3f},{min(ys) - 0.45:.3f}) {{{_ten_dphh(ten)}}};")
     body = r'\begin{tikzpicture}[line width=0.7pt,line cap=round]' + ''.join(b) + r'\end{tikzpicture}'
     return _xuat(body, out, tra_bytes, ham=ham)
 
@@ -935,7 +950,8 @@ def so_do_chuyen_hoa(nut, canh=None, kieu='chuoi', moi_hang=5, khung=False,
 def so_do_ung_dung(tam, nhanh, mui_ten=False, out='hoa11_ungdung', tra_bytes=False):
     """Sơ đồ toả "ứng dụng / vai trò": ô tâm (tam) + 2–8 ô nhánh xếp quanh, chữ tiếng Việt in thẳng
        (tự xuống dòng trong ô), công thức tự in chỉ số. mui_ten=True: mũi tên từ tâm ra nhánh
-       (mặc định chỉ nối nét). Dùng cho các sơ đồ "Một số ứng dụng của …" SGK."""
+       (mặc định chỉ nối nét). Dùng cho các sơ đồ "Một số ứng dụng của …" SGK.
+       40s: tắt ngắt gạch nối trong ô (trước: "sul-furic", "phos-phate"…) — chữ chỉ xuống dòng ở dấu cách."""
     ham = 'so_do_ung_dung'
     nhanh = list(nhanh or [])
     if not 2 <= len(nhanh) <= 8:
@@ -945,11 +961,11 @@ def so_do_ung_dung(tam, nhanh, mui_ten=False, out='hoa11_ungdung', tra_bytes=Fal
     if len(set(nhanh)) != len(nhanh):
         _loi(ham, "hai nhánh trùng chữ.")
     n = len(nhanh)
-    b = [f"\\node[draw,fill=nenhop,rounded corners=4pt,inner sep=5pt,font=\\bfseries,text width=2.6cm,align=center] (t) at (0,0) {{{_nhan(tam)}}};"]
+    b = [f"\\node[draw,fill=nenhop,rounded corners=4pt,inner sep=5pt,font=\\bfseries,text width=2.6cm,align=center,execute at begin node={{\\hyphenpenalty=10000\\exhyphenpenalty=10000}}] (t) at (0,0) {{{_nhan(tam)}}};"]
     for k, t in enumerate(nhanh):
         phi = 90 - 360.0 * k / n + (180.0 / n if n % 2 == 0 and n > 2 else 0)
         x, y = 4.3 * math.cos(math.radians(phi)), 2.4 * math.sin(math.radians(phi))
-        b.append(f"\\node[draw,rounded corners=3pt,inner sep=4pt,text width=3.0cm,align=center,font=\\small] (b{k}) at ({x:.3f},{y:.3f}) {{{_nhan(t)}}};")
+        b.append(f"\\node[draw,rounded corners=3pt,inner sep=4pt,text width=3.0cm,align=center,font=\\small,execute at begin node={{\\hyphenpenalty=10000\\exhyphenpenalty=10000}}] (b{k}) at ({x:.3f},{y:.3f}) {{{_nhan(t)}}};")
         b.append(f"\\draw[{'-{Stealth[length=5pt]}' if mui_ten else '-'}] (t) -- (b{k});")
     body = r'\begin{tikzpicture}[line width=0.6pt]' + ''.join(b) + r'\end{tikzpicture}'
     return _xuat(body, out, tra_bytes, ham=ham)
@@ -1309,9 +1325,17 @@ def dong_phan_hinh_hoc(tren_trai, duoi_trai, tren_phai, duoi_phai, ten=None, ghi
         b.append(r"\draw[thin,gray!70] (-0.25,0.0) ++(0:0) (-0.65,0) ++(120:0.45) arc (120:240:0.45);"
                  r"\node[font=\scriptsize] at (-1.3,0) {120°};")
     if ten:
-        b.append(f"\\node[anchor=north,font=\\small] at (0,-1.25) {{{_nhan(ten)}}};")
+        b.append(f"\\node[anchor=north,font=\\small] at (0,-1.25) {{{_ten_dphh(ten)}}};")
     b.append(r'\end{tikzpicture}')
     return _xuat(''.join(b), out, tra_bytes, ham=ham)
+
+
+def _ten_dphh(ten):
+    """40s: tiền tố cis-/trans-/E-/Z- in NGHIÊNG (quy ước danh pháp), phần còn lại như _nhan."""
+    m = re.match(r'^\s*(cis|trans|E|Z)\s*-\s*(.+)$', str(ten))
+    if not m:
+        return _nhan(ten)
+    return r'\textit{' + m.group(1) + '}-' + _nhan(m.group(2))
 
 
 # ═══════════════════════════════════════════════════════════════════

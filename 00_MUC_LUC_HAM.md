@@ -1,7 +1,7 @@
 # 00_MUC_LUC_HAM — MỤC LỤC HÀM TỔNG (tra "đã-có-chưa" TRƯỚC khi viết)
 
 > **Tự sinh** bởi `sinh_mucluc.py` — TÁI DÙNG `sinh_bantrich.py` (Python) + `API_REFERENCE.md` (output `sinh_apiref.js`, JS). KHÔNG sửa tay.
-> Regen: `python3 sinh_mucluc.py > 00_MUC_LUC_HAM.md`. Sinh ngày 05/12/2026.
+> Regen: `python3 sinh_mucluc.py > 00_MUC_LUC_HAM.md`. Sinh ngày 07/12/2026.
 > **LUẬT VÀNG:** trước khi viết hàm mới → tra file này (Ctrl+F theo NGHĨA). Có hàm khớp → GỌI LẠI. Gần giống → MỞ RỘNG. Viết mới là bậc CUỐI.
 
 *Ẩn: hàm hạ tầng (`_…`) + cửa render (`ve`) theo Đ5.9. Base compose per-bài không vào kho → không liệt kê.*
@@ -33,7 +33,7 @@
 | `chop_cut_deu(n=4, canh_lon=3.2, canh_nho=1.7, cao=2.4, ten_duoi=None, ten_tren=None, goc_o=(0.0, 0.0), duong_cao=False, O='O', Ou="O'")` | CHÓP CỤT ĐỀU n cạnh — đáy lớn (dưới) ∥ đáy nhỏ (trên), tâm thẳng trục; mặt bên hình thang cân; nét khuất tự tính (đỉnh sau = đứt) | `hinh_hh11_ch07.py` | method | — |
 | `chu_giai_cau_hinh(out='hoa10_1s1', tra_bytes=False)` | Kí hiệu 1s¹ ở giữa; dẫn: '1' đầu → ① số thứ tự lớp; chỉ số trên → ② số e trong phân lớp; 's' → ③ kí hiệu phân lớp | `hinh_hoa10_ch01.py` | method | — |
 | `cong_thuc_cau_tao(spec=None, mau=None, out='hoa10_ctct', tra_bytes=False)` | Công thức cấu tạo (khai triển hoặc thu gọn) vẽ bằng TikZ thuần | `hinh_hoa10_ch03.py` | method | — |
-| `cong_thuc_electron(spec, kieu='electron', cho_nhan=None, dien_tich=None, cho_phep_ngoai_le=False, out='hoa10_ctE', tra_bytes=False)` | Công thức electron ('electron': mọi e là chấm), Lewis ('lewis': cặp chung = gạch, cặp riêng = chấm) hoặc cấu tạo ('cau_tao': chỉ gạch) | `hinh_hoa10_ch03.py` | method | — |
+| `cong_thuc_electron(spec, kieu='electron', cho_nhan=None, dien_tich=None, cho_phep_ngoai_le=False, out='hoa10_ctE', tra_bytes=False, mui_ten_cho=True)` | Công thức electron ('electron': mọi e là chấm), Lewis ('lewis': cặp chung = gạch, cặp riêng = chấm) hoặc cấu tạo ('cau_tao': chỉ gạch) | `hinh_hoa10_ch03.py` | method | — |
 | `cong_thuc_khung(smiles, kieu='khung', ctpt=None, gop_nhom=None, vong_tron=False, danh_so=None, to_mau=None, ten=None, out='hoa11_ctct', tra_bytes=False)` | Công thức cấu tạo hữu cơ từ SMILES — máy tự bố trí (mạch zig-zag 120°, vòng đa giác đều, liên kết ba thẳng hàng), máy KIỂM hoá trị từng nguyên tử | `hinh_hoa11_chung.py` | method | — |
 | `cot_loc_than(out='hoa6_cotthan', tra_bytes=False)` | Thí nghiệm hấp phụ của bột than gỗ (gốc Hình 21.1) | `hinh_hoa_ch06.py` | method | — |
 | `cung_goc_3d(ten, nhan=None, mau='orange', br=6)` | Vẽ CUNG đánh dấu GÓC cho hình PHỐI CẢNH — KHÔNG ràng PHANH số đo | `hinh_hh11_ch07.py` | method | — |
@@ -77,7 +77,7 @@
 | `hai_mat_phang(quan_he='cat', nhan=('(P)', '(Q)'), vtpt=True)` | HAI MẶT PHẲNG ở quan hệ: 'song_song' | 'vuong_goc' | 'cat' | `hinh_hh12_ch05.py` | method | — |
 | `he_truc(dai_x=3.2, dai_y=4.2, dai_z=4.2, mp_toado=False, vecto_dv=True, O='O', ten_truc=('x', 'y', 'z'))` | HỆ TRỤC Oxyz: 3 trục đôi một vuông góc (mũi tên + nhãn) + vectơ đơn vị i,j,k | `hinh_hh12_oxyz.py` | method | — |
 | `hinh_chu_nhat_noi_tiep(goc_theta=35.0, nhan_theta='\\theta', duong_kinh='30 cm', R=2.5, out='cnnt', tra_bytes=False, scale=1.0)` | CHỮ NHẬT NỘI TIẾP ĐƯỜNG TRÒN (SBT xà gỗ — mặt cắt, ứng dụng LG): đường tròn tâm O; chữ nhật ABCD nội tiếp, đường chéo AC = đường kính (qua O); góc θ g | `hinh_ds11_luonggiac.py` | generator | — |
-| `hinh_hoc_phan_tu(kieu, tam, phoi_tu, cap_e=0, goc_lk=None, ten=None, ghi_kieu=False, out='hoa11_hinhHoc', tra_bytes=False)` | Hình học phân tử dạng nét đậm (hướng ra phía trước) / nét đứt (phía sau mặt giấy) | `hinh_hoa11_ch02.py` | generator | — |
+| `hinh_hoc_phan_tu(kieu, tam, phoi_tu, cap_e=0, goc_lk=None, ten=None, ghi_kieu=False, out='hoa11_hinhHoc', tra_bytes=False, dien_tich=0)` | Hình học phân tử dạng nét đậm (hướng ra phía trước) / nét đứt (phía sau mặt giấy) | `hinh_hoa11_ch02.py` | generator | — |
 | `hinh_khuc_xa(goc_toi=50.0, goc_kx_ve=37.0, nhan_i='i', nhan_r='r', nhan_mt1='Không khí', nhan_mt2='$n_2 = 1{,}33$', out='khucxa', tra_bytes=False, scale=1.0)` | KHÚC XẠ ÁNH SÁNG (SGK Bài tập cuối chương, H1.26 — ứng dụng LG): mặt phân cách ngang + pháp tuyến NN' thẳng đứng tại I; tia tới SI (góc tới i với pháp | `hinh_ds11_luonggiac.py` | generator | — |
 | `keo_dai(ten, A, B, dai=None, nhan='below right', ve_doan=True, mau=None)` | KÉO DÀI đoạn A→B QUA B: đặt 'ten' sao cho A, B, ten THẲNG HÀNG và B nằm GIỮA A và 'ten' (ten trên TIA ĐỐI của tia BA) | `hinh_hh12_ch02.py` | method | — |
 | `khoi_hop_oxyz(a, b, c, goc=(0.0, 0.0, 0.0), ten_dinh=None, nhan=None, net_khuat='dut', hien_dinh=True)` | KHỐI HỘP CHỮ NHẬT đặt trong Oxyz, cạnh song song 3 trục (nét khuất tự tính) | `hinh_hh12_oxyz.py` | method | — |
@@ -150,7 +150,7 @@
 | `trang_bac(out='hoa9_trangbac', tra_bytes=False)` | Phản ứng tráng bạc của glucose: ống nghiệm trong cốc nước nóng, thành ống tráng lớp bạc (gốc TN B29, mục II.2a). | `hinh_hoa_ch09.py` | method | — |
 | `trong_tam(ten, *dinh, nhan='right', moc=True, mau=None)` | Đặt TRỌNG TÂM của các đỉnh đã có (trung bình toạ độ — chiếu affine nên trùng trọng tâm hình học) | `hinh_hh12_ch02.py` | method | — |
 | `truc_so_delta_chi(out='hoa10_trucDelta', tra_bytes=False)` | Trục hiệu độ âm điện Δχ với hai mốc 0,4 và 1,7 (quy ước SGK) chia 3 vùng ①②③ — xem .CHU_GIAI | `hinh_hoa10_ch03.py` | method | — |
-| `truc_so_oxi_hoa(nguyen_to, moc, nhan=None, vung=False, out='hoa11_trucOXH', tra_bytes=False)` | Trục số oxi hoá ngang | `hinh_hoa11_ch02.py` | method | — |
+| `truc_so_oxi_hoa(nguyen_to, moc, nhan=None, vung=False, chia='gia_tri', out='hoa11_trucOXH', tra_bytes=False)` | Trục số oxi hoá ngang | `hinh_hoa11_ch02.py` | method | — |
 | `truc_so_tap_hop(cac_khoang, out='truc_tap', tra_bytes=False, chuThich=None)` | TRỤC SỐ biểu diễn tập con của R: khoảng/đoạn/nửa khoảng/tia (giấu toạ độ vẽ) | `hinh_tap_hop.py` | method | — |
 | `trung_diem(M, A, B, mau=None)` | M = TRUNG ĐIỂM đoạn AB | `hinh_hh12_ch02.py` | method | — |
 | `tu_dien(nhan='ABCD', dinh_tren=None, canh=3.0, goc_o=(0.0, 0.0), hien_nhan=True, net_khuat=False)` | TỨ DIỆN phối cảnh chuẩn — 4 đỉnh, 6 cạnh (1 cạnh đáy sau KHUẤT nét đứt) | `hinh_hh12_ch02.py` | method | — |

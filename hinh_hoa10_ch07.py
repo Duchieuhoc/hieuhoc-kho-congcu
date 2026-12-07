@@ -373,6 +373,9 @@ def so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False):
             b += t
             if ra_truoc:
                 b += f"\\draw[{_DUONG}] ({ra_truoc[0]:.2f},{_Y:.2f}) -- ({vao[0]:.2f},{_Y:.2f});"
+            else:   # 40s: bình thu đứng một mình — mũi tên chỉ chiều khí đi vào ống dẫn
+                b += (f"\\draw[-{{Stealth[length=6pt]}},line width=1pt,red!70!black] ({vao[0]:.2f},{_Y+0.75:.2f}) -- ({vao[0]:.2f},{_Y+0.1:.2f});"
+                      f"\\node[anchor=south,font=\\scriptsize,text=red!70!black] at ({vao[0]:.2f},{_Y+0.75:.2f}) {{khí}};")
         else:
             t, x = _khoi_dai_phun(N, x, o)
             b += t

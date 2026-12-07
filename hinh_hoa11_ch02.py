@@ -29,9 +29,11 @@ def _dau(n):
 # ═══════════════════════════════════════════════════════════════════
 #  1. TRỤC SỐ OXI HOÁ
 # ═══════════════════════════════════════════════════════════════════
-def truc_so_oxi_hoa(nguyen_to, moc, nhan=None, vung=False, out='hoa11_trucOXH', tra_bytes=False):
+def truc_so_oxi_hoa(nguyen_to, moc, nhan=None, vung=False, chia='gia_tri', out='hoa11_trucOXH', tra_bytes=False):
     """Trục số oxi hoá ngang. nguyen_to: 'N', 'S'… (in ở đầu trục). moc: list số oxi hoá (số nguyên
-       −4…+8, không trùng) — máy tự sắp tăng dần, cách đều. nhan: dict {số oxi hoá: 'NH3, NH4+' …}
+       −4…+8, không trùng) — máy tự sắp tăng dần. chia (40s): 'gia_tri' (mặc định) — đặt mốc đúng
+       theo giá trị trên trục số, có vạch nhỏ cho mọi số nguyên ở giữa (VD N: −3 cách 0 ba đơn vị);
+       'deu' — các mốc cách đều (kiểu cũ ≤ 40r-2). nhan: dict {số oxi hoá: 'NH3, NH4+' …}
        (chất tiêu biểu, nhiều chất ngăn bằng ', ' — xuống dòng). vung=True: dưới trục vẽ 3 vùng —
        mốc thấp nhất 'chỉ có tính khử', mốc cao nhất 'chỉ có tính oxi hoá', các mốc giữa 'vừa có tính
        oxi hoá vừa có tính khử'. PHANH: moc ≥ 2 mốc nguyên, trong −4…+8, không trùng; khoá nhan phải
@@ -50,14 +52,27 @@ def truc_so_oxi_hoa(nguyen_to, moc, nhan=None, vung=False, out='hoa11_trucOXH', 
         _loi(ham, f"nhan có số oxi hoá {la} không thuộc moc.")
     if vung and len(moc) < 3:
         _loi(ham, "vung cần ≥ 3 mốc (thấp nhất – giữa – cao nhất).")
-    d = 1.6
-    x_end = d * (len(moc) - 1)
+    if chia not in ('gia_tri', 'deu'):
+        _loi(ham, "chia phải 'gia_tri' | 'deu'.")
+    if chia == 'deu':
+        d = 1.6
+        X = {m: k * d for k, m in enumerate(moc)}
+    else:
+        d = 1.25
+        X = {m: (m - moc[0]) * d for m in range(moc[0], moc[-1] + 1)}
+    x_end = X[moc[-1]]
     b = [r'\begin{tikzpicture}[line join=round]']
     b.append(f"\\draw[-{{Stealth[length=7pt]}},line width=1pt] (-0.6,0) -- ({x_end + 0.8:.2f},0);")
     b.append(f"\\node[anchor=east,font=\\small] at (-0.65,0) {{{_nhan(nguyen_to)}}};")
     b.append(f"\\node[anchor=west,font=\\scriptsize,align=left] at ({x_end + 0.85:.2f},0) {{số\\\\oxi hoá}};")
+    if chia == 'gia_tri':
+        for m in range(moc[0], moc[-1] + 1):
+            if m not in moc:
+                x = X[m]
+                b.append(f"\\draw[line width=0.6pt,gray!70!black] ({x:.2f},-0.08) -- ({x:.2f},0.08);")
+                b.append(f"\\node[anchor=south,font=\\scriptsize,text=gray!70!black] at ({x:.2f},0.12) {{{_dau(m)}}};")
     for k, m in enumerate(moc):
-        x = k * d
+        x = X[m]
         b.append(f"\\draw[line width=1pt] ({x:.2f},-0.12) -- ({x:.2f},0.12);")
         b.append(f"\\fill ({x:.2f},0) circle (2pt);")
         b.append(f"\\node[anchor=south,font=\\small\\bfseries] at ({x:.2f},0.15) {{{_dau(m)}}};")
@@ -72,7 +87,7 @@ def truc_so_oxi_hoa(nguyen_to, moc, nhan=None, vung=False, out='hoa11_trucOXH', 
             return (f"\\draw[thin] ({x0:.2f},{y + 0.12:.2f}) -- ({x0:.2f},{y:.2f}) -- ({x1:.2f},{y:.2f}) -- ({x1:.2f},{y + 0.12:.2f});"
                     f"\\node[anchor=north,font=\\scriptsize,align=center,text width={max(x1 - x0, 1.6):.2f}cm] at ({(x0 + x1) / 2:.2f},{y - 0.05:.2f}) {{{chu}}};")
         b.append(ngoac(-0.35, 0.35, 'chỉ có\\\\tính khử'))
-        b.append(ngoac(d - 0.35, x_end - d + 0.35, 'vừa có tính oxi hoá, vừa có tính khử'))
+        b.append(ngoac(X[moc[1]] - 0.35, X[moc[-2]] + 0.35, 'vừa có tính oxi hoá, vừa có tính khử'))
         b.append(ngoac(x_end - 0.35, x_end + 0.35, 'chỉ có\\\\tính oxi hoá'))
     b.append(r'\end{tikzpicture}')
     return _xuat(''.join(b), out, tra_bytes, ham=ham)
@@ -119,7 +134,7 @@ def _cap_e(x, y, goc):
 
 
 def hinh_hoc_phan_tu(kieu, tam, phoi_tu, cap_e=0, goc_lk=None, ten=None, ghi_kieu=False,
-                     out='hoa11_hinhHoc', tra_bytes=False):
+                     out='hoa11_hinhHoc', tra_bytes=False, dien_tich=0):
     """Hình học phân tử dạng nét đậm (hướng ra phía trước) / nét đứt (phía sau mặt giấy).
        kieu: 'thang' (CO2) · 'tam_giac_phang' (SO3, BF3) · 'goc' (H2O, H2S, SO2) · 'chop_tam_giac'
        (NH3, PH3) · 'tu_dien' (CH4, NH4+). tam: nguyên tử trung tâm ('N'). phoi_tu: list nhãn phối tử
@@ -127,7 +142,9 @@ def hinh_hoc_phan_tu(kieu, tam, phoi_tu, cap_e=0, goc_lk=None, ten=None, ghi_kie
        do trên nguyên tử trung tâm (vẽ thuỳ + 2 chấm) — chop_tam_giac 1, goc 1–2, còn lại 0.
        goc_lk: chữ góc liên kết ('107°', '104,5°'); mặc định theo kieu (tứ diện 109,5°, tam giác 120°,
        thẳng 180°; góc/chóp KHÔNG tự ghi — phải khai). ten: chú thích dưới hình; ghi_kieu: in thêm tên
-       dạng hình học. PHANH: kieu hợp lệ; số phối tử đúng; cap_e hợp kieu."""
+       dạng hình học. dien_tich (40s): ion — vẽ ngoặc vuông bao quanh + điện tích ở góc trên phải
+       (VD NH4+: dien_tich=1; SO4 2−: −2). PHANH: kieu hợp lệ; số phối tử đúng; cap_e hợp kieu;
+       dien_tich nguyên trong −3…+3."""
     ham = 'hinh_hoc_phan_tu'
     if kieu not in _KIEU_HH:
         _loi(ham, f"kieu phải {list(_KIEU_HH)}.")
@@ -172,6 +189,14 @@ def hinh_hoc_phan_tu(kieu, tam, phoi_tu, cap_e=0, goc_lk=None, ten=None, ghi_kie
         else:
             b.append(_cap_e(0, 0, 60) + _cap_e(0, 0, 120))
     b.append(f"\\node[font=\\large] at (0,0) {{{T}}};")
+    if dien_tich:
+        if not isinstance(dien_tich, int) or not -3 <= dien_tich <= 3:
+            _loi(ham, "dien_tich phải số nguyên −3…+3.")
+        b.append(r"\coordinate (bb) at (current bounding box.south west); \coordinate (tt) at (current bounding box.north east);")
+        b.append(r"\draw[line width=0.9pt] ([xshift=-2pt,yshift=-2pt]bb) ++(5pt,0) -- ++(-5pt,0) |- ([xshift=-2pt,yshift=2pt]bb |- tt) -- ++(5pt,0);"
+                 r"\draw[line width=0.9pt] ([xshift=2pt,yshift=-2pt]bb -| tt) ++(-5pt,0) -- ++(5pt,0) |- ([xshift=2pt,yshift=2pt]tt) -- ++(-5pt,0);")
+        dt = ('' if abs(dien_tich) == 1 else str(abs(dien_tich))) + ('+' if dien_tich > 0 else '-')
+        b.append(f"\\node[font=\\large,anchor=south west,inner sep=1pt] at ([xshift=2pt,yshift=-6pt]tt) {{$^{{{dt}}}$}};")
     if g:
         a1, a2 = lien[0][1], lien[1][1]
         if kieu == 'thang':
@@ -221,13 +246,29 @@ def _ghs_ve(loai, x, y):
                 f"\\fill[white] ({x - 0.11:.2f},{y + 0.13:.2f}) circle (0.075) ({x + 0.11:.2f},{y + 0.13:.2f}) circle (0.075);"
                 f"\\draw[line width=2.6pt,line cap=round] ({x - 0.42:.2f},{y - 0.52:.2f}) -- ({x + 0.42:.2f},{y - 0.28:.2f}) ({x - 0.42:.2f},{y - 0.28:.2f}) -- ({x + 0.42:.2f},{y - 0.52:.2f});")
     if loai == 'an_mon':
+        # 40s: vẽ lại theo mẫu GHS05 — hai ống nghiệm nghiêng nhỏ giọt; giọt trái ăn mòn thanh kim loại,
+        #      giọt phải ăn mòn bàn tay (chỗ bị ăn khuyết trắng); vạch đế đen.
         s = ''
-        for dx in (-0.3, 0.22):
-            s += (f"\\draw[line width=1pt,rotate around={{-35:({x + dx:.2f},{y + 0.35:.2f})}}] ({x + dx - 0.06:.2f},{y + 0.18:.2f}) rectangle ({x + dx + 0.06:.2f},{y + 0.55:.2f});"
-                  f"\\fill ({x + dx + 0.1:.2f},{y + 0.05:.2f}) circle (0.03) ({x + dx + 0.1:.2f},{y - 0.08:.2f}) circle (0.03);")
-        s += (f"\\fill ({x - 0.5:.2f},{y - 0.3:.2f}) -- ({x - 0.05:.2f},{y - 0.3:.2f}) -- ({x - 0.12:.2f},{y - 0.2:.2f}) -- ({x - 0.2:.2f},{y - 0.3:.2f}) -- ({x - 0.05:.2f},{y - 0.42:.2f}) -- ({x - 0.5:.2f},{y - 0.42:.2f}) -- cycle;"
-              f"\\fill ({x + 0.12:.2f},{y - 0.3:.2f}) -- ({x + 0.5:.2f},{y - 0.3:.2f}) -- ({x + 0.5:.2f},{y - 0.42:.2f}) -- ({x + 0.12:.2f},{y - 0.42:.2f}) -- ({x + 0.2:.2f},{y - 0.36:.2f}) -- cycle;"
-              f"\\fill ({x - 0.5:.2f},{y - 0.55:.2f}) rectangle ({x + 0.5:.2f},{y - 0.5:.2f});")
+        for dx in (-0.4, 0.1):
+            cx, cy = x + dx, y + 0.36
+            s += (f"\\begin{{scope}}[rotate around={{-145:({cx:.2f},{cy:.2f})}}]"
+                  f"\\draw[line width=1.4pt] ({cx - 0.08:.2f},{cy + 0.27:.2f}) -- ({cx - 0.08:.2f},{cy - 0.12:.2f}) arc (180:360:0.08) -- ({cx + 0.08:.2f},{cy + 0.27:.2f});"
+                  f"\\end{{scope}}")
+            xx = cx + 0.17
+            for yy in (cy - 0.36, cy - 0.5):
+                s += (f"\\fill ({xx:.2f},{yy + 0.055:.2f}) .. controls ({xx + 0.04:.2f},{yy:.2f}) and ({xx + 0.04:.2f},{yy - 0.035:.2f}) .. ({xx:.2f},{yy - 0.04:.2f})"
+                      f" .. controls ({xx - 0.04:.2f},{yy - 0.035:.2f}) and ({xx - 0.04:.2f},{yy:.2f}) .. cycle;")
+        # thanh kim loại (trái) bị ăn khuyết
+        s += (f"\\fill ({x - 0.56:.2f},{y - 0.38:.2f}) rectangle ({x - 0.06:.2f},{y - 0.24:.2f});"
+              f"\\fill[white] ({x - 0.29:.2f},{y - 0.239:.2f}) -- ({x - 0.23:.2f},{y - 0.32:.2f}) -- ({x - 0.16:.2f},{y - 0.239:.2f}) -- cycle;")
+        # bàn tay (phải), ngón chỉ sang trái, bị ăn khuyết
+        s += (f"\\fill[rounded corners=1.5pt] ({x + 0.28:.2f},{y - 0.4:.2f}) rectangle ({x + 0.56:.2f},{y - 0.2:.2f});")
+        for k in range(4):
+            yy = y - 0.39 + 0.05 * k
+            s += f"\\draw[line width=1.9pt,line cap=round] ({x + 0.3:.2f},{yy + 0.0:.2f}) -- ({x + 0.07 + 0.03 * abs(k - 1.5):.2f},{yy:.2f});"
+        s += f"\\draw[line width=1.9pt,line cap=round] ({x + 0.36:.2f},{y - 0.2:.2f}) -- ({x + 0.24:.2f},{y - 0.13:.2f});"
+        s += f"\\fill[white] ({x + 0.21:.2f},{y - 0.19:.2f}) -- ({x + 0.27:.2f},{y - 0.3:.2f}) -- ({x + 0.34:.2f},{y - 0.19:.2f}) -- cycle;"
+        s += f"\\fill ({x - 0.56:.2f},{y - 0.56:.2f}) rectangle ({x + 0.56:.2f},{y - 0.48:.2f});"
         return s
     if loai == 'no':
         s = f"\\fill ({x:.2f},{y - 0.25:.2f}) circle (0.22);"

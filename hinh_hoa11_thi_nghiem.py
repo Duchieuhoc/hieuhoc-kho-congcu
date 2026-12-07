@@ -312,9 +312,9 @@ def thang_ph(danh_dau=None, vung=True, mau=True, moc_H=False, out='hoa11_thangPH
 #  BỘ TÁCH CHẤT / ĐUN
 # ═══════════════════════════════════════════════════════════════════
 _KHOA_NHAN = {
-    'chung_cat': ('hon_hop', 'nhiet_ke', 'sinh_han', 'binh_hung', 'nuoc_vao', 'nuoc_ra'),
+    'chung_cat': ('hon_hop', 'nhiet_ke', 'sinh_han', 'binh_hung', 'nuoc_vao', 'nuoc_ra', 'da_bot', 'binh_cau', 'nguon_nhiet'),
     'hoi_luu': ('hon_hop', 'sinh_han', 'nuoc_vao', 'nuoc_ra', 'be'),
-    'chung_cat_phan_doan': ('hon_hop', 'nhiet_ke', 'cot', 'sinh_han', 'binh_hung', 'nuoc_vao', 'nuoc_ra'),
+    'chung_cat_phan_doan': ('hon_hop', 'nhiet_ke', 'cot', 'sinh_han', 'binh_hung', 'nuoc_vao', 'nuoc_ra', 'da_bot', 'binh_cau', 'nguon_nhiet'),
     'loi_cuon_hoi_nuoc': ('binh_cap_hoi', 'hoi_nuoc', 'nguyen_lieu', 'hoi_ra', 'sinh_han', 'lop_tren', 'lop_duoi', 'nuoc_vao', 'nuoc_ra'),
     'ket_tinh': ('a', 'b', 'c', 'd'),
     'sac_ki_cot': ('dung_moi', 'pha_tinh', 'phan_doan'),
@@ -370,6 +370,9 @@ def bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=Fals
        nuoc_loc · ong_dan_nuoc_da: ong_A, ong_B, nuoc_da. mau: dict màu {'hon_hop'|'lop_tren'|'lop_duoi':
        tên màu của ong_nghiem}. PHANH: kieu hợp lệ; khoá nhãn lạ bị chặn; 'chiet' phải khai đủ
        lop_tren và lop_duoi (hai lớp khác nhau).
+       40s: chung_cat / chung_cat_phan_doan luôn vẽ ĐÁ BỌT ở đáy bình; khoá nhãn tuỳ chọn mới 'da_bot',
+       'binh_cau' (VD 'bình cầu có nhánh'), 'nguon_nhiet' (VD 'đèn cồn') — chỉ in khi người gọi khai.
+       loi_cuon_hoi_nuoc: ống dẫn hơi cắm sát đáy bình nguyên liệu; nhãn hoi_ra một dòng phía trên.
        40r: dun (chỉ 'hoi_luu') — 'den' (đèn cồn, mặc định) | 'cach_thuy' (bình cầu ngâm nồi nước nóng
        trên đèn; nhãn khoá 'be', mặc định 'nồi nước nóng') — dùng cho phản ứng cần giữ nhiệt độ ≤ 100 °C."""
     ham = 'bo_tach_chat'
@@ -398,7 +401,6 @@ def bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=Fals
             b.append(s0)
             b.append(_den_con(-3.2, -0.05))
             b.append(f"\\fill[brown!60] (-3.4,{top0 - 0.1:.2f}) rectangle (-3.0,{top0 + 0.08:.2f});")
-            b.append(f"\\draw[thuytinh,line width=1pt] (-3.2,{top0:.2f}) -- (-3.2,{top0 + 0.8:.2f}) -- (-0.05,{top0 + 0.8:.2f}) -- (-0.05,0.75);")
             b.append(f"\\draw[-{{Stealth}},black!60] (-3.0,{top0 + 1.05:.2f}) -- (-2.1,{top0 + 1.05:.2f}) node[midway,above,font=\\scriptsize] {{{_nhan(nh['hoi_nuoc'])}}};")
             b.append(_nhan_dan(-3.9, 1.0, -4.3, nh['binh_cap_hoi']))
             s, top = _binh_cau(0, 1.3, 0.75, MAU['khong_mau'])
@@ -406,10 +408,21 @@ def bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=Fals
             for dx, dy in ((-0.4, 0.95), (-0.1, 0.75), (0.25, 0.9), (0.4, 1.15), (-0.3, 1.25), (0.05, 1.1)):
                 b.append(f"\\fill[green!55!black,rotate around={{{int(dx * 90)}:({dx:.2f},{dy:.2f})}}] ({dx:.2f},{dy:.2f}) ellipse (0.16 and 0.07);")
             b.append(_nhan_dan(0.55, 0.85, 1.15, nh['nguyen_lieu']))
+            # 40s: ống dẫn hơi vẽ SAU bình (trước bị lớp tô trắng của bình che) và cắm sát đáy bình nguyên liệu
+            b.append(f"\\draw[thuytinh,line width=1pt] (-3.2,{top0:.2f}) -- (-3.2,{top0 + 0.8:.2f}) -- (-0.05,{top0 + 0.8:.2f}) -- (-0.05,0.72);")
         else:
             s, top = _binh_cau(0, 1.3, 0.75, mm.get('hon_hop', 'dd'))
             b.append(s)
             b.append(_den_con(0, -0.05))
+            # 40s: đá bọt (viên xốp nhỏ ở đáy bình, chống sôi trào) — luôn vẽ
+            for dx, dy, g in ((-0.28, 0.72, 10), (-0.05, 0.66, -25), (0.2, 0.7, 40), (0.05, 0.8, 0)):
+                b.append(f"\\fill[gray!55,rotate around={{{g}:({dx:.2f},{dy:.2f})}}] ({dx - 0.07:.2f},{dy - 0.045:.2f}) -- ({dx + 0.06:.2f},{dy - 0.05:.2f}) -- ({dx + 0.08:.2f},{dy + 0.03:.2f}) -- ({dx - 0.01:.2f},{dy + 0.06:.2f}) -- ({dx - 0.08:.2f},{dy + 0.02:.2f}) -- cycle;")
+            if nh.get('da_bot'):
+                b.append(_nhan_dan(0.25, 0.72, 1.3, nh['da_bot']))
+            if nh.get('binh_cau'):
+                b.append(_nhan_dan(-0.16, top - 0.45, -1.2, nh['binh_cau']))
+            if nh.get('nguon_nhiet'):
+                b.append(_nhan_dan(0.38, -0.35, 1.0, nh['nguon_nhiet']))
         if kieu == 'chung_cat_phan_doan':    # 40r: cột cất phân đoạn có hạt đệm
             b.append(f"\\draw[thuytinh,line width=0.9pt] (-0.2,{top:.2f}) rectangle (0.2,{top + 1.7:.2f});")
             for k in range(14):
@@ -421,7 +434,7 @@ def bo_tach_chat(kieu, nhan=None, mau=None, out='hoa11_tachChat', tra_bytes=Fals
         if not hai_lop:
             b.append(f"\\draw[thuytinh] (0,{top + 1.5:.2f}) -- (0,{top + 0.05:.2f}); \\fill[red!70] (0,{top + 0.05:.2f}) circle (0.05);")
         else:
-            b.append(f"\\node[font=\\scriptsize,anchor=south east,align=center,text width=1.7cm] at (0.1,{top + 0.5:.2f}) {{{_nhan(nh['hoi_ra'])} $\\rightarrow$}};")
+            b.append(f"\\node[font=\\scriptsize,anchor=west] at (0.15,{top + 1.2:.2f}) {{{_nhan(nh['hoi_ra'])} $\\rightarrow$}};")   # 40s: một dòng, không đè ống dẫn
         # sinh hàn: từ (1.0, top-0.15) dốc xuống tới (3.6, top-1.6)
         x0, y0, x1, y1 = 1.0, top - 0.15, 4.0, top - 1.75
         if kieu == 'chung_cat_phan_doan':   # 40r: giữ bình hứng thấp như chưng cất thường

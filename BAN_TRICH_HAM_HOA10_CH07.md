@@ -2,7 +2,7 @@
 
 > **Cho AI Soạn.** Module HÀM MỘT-PHÁT: mỗi hàm nhận DỮ LIỆU/KÍCH THƯỚC THẬT → trả PNG (biểu đồ, mô hình, hoặc hình khối). Không theo lối builder `h.ve()`.
 > Tự sinh bằng introspect `hinh_hoa10_ch07.py` qua `sinh_bantrich.py` — KHÔNG sửa tay.
-> Sinh ngày 05/12/2026. AI Soạn khai nghĩa theo phiếu → GỌI HÀM → nhúng qua `H.hinhVe`.
+> Sinh ngày 07/12/2026. AI Soạn khai nghĩa theo phiếu → GỌI HÀM → nhúng qua `H.hinhVe`.
 
 Import trong script bài: `import hinh_hoa10_ch07 as BD`.
 Gọi hàm với `tra_bytes=True` để lấy PNG buffer: `buf = BD.so_do_dieu_che_khi(...); H.hinhVe({ imageBuffer: buf })`.

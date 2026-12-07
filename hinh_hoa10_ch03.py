@@ -281,7 +281,7 @@ def _cham_cap(cx, cy, h, k, sep=0.12, r=1.25):
             f"\\fill ({px+ox:.3f},{py+oy:.3f}) circle ({r}pt);")
 
 
-def _ve_pt(nt, lk, q, dien_tich, kieu, x0=0.0, y0=0.0, cho_phep_ngoai_le=False, d=None):
+def _ve_pt(nt, lk, q, dien_tich, kieu, x0=0.0, y0=0.0, cho_phep_ngoai_le=False, d=None, mui_ten_cho=True):
     """Trả (tikz, (xmin, xmax, ymin, ymax)) của phân tử đặt tại gốc (x0, y0)."""
     rieng, huong = _phan_tich(nt, lk, q, dien_tich, cho_phep_ngoai_le)
     d = d or (0.95 if kieu == 'electron' else 1.2)
@@ -323,7 +323,8 @@ def _ve_pt(nt, lk, q, dien_tich, kieu, x0=0.0, y0=0.0, cho_phep_ngoai_le=False, 
             khe = 0.1 if (co_cho[kp] and n > 1) else {1: 0, 2: 0.11, 3: 0.085}[n]
             chieu = 1 if i < j else -1          # pháp tuyến đổi dấu khi khai ngược chiều (j, i)
             offs = [chieu * (k0 + s - (n - 1) / 2) * khe for s in range(so)]
-            mui = '-{Stealth[length=5pt]}' if (bac == 'cho' and kieu in ('lewis', 'cau_tao')) else ''  # 40j: Lewis cũng vẽ mũi tên cho – nhận (quy ước SBT)
+            mui = '-{Stealth[length=5pt]}' if (bac == 'cho' and mui_ten_cho and kieu in ('lewis', 'cau_tao')) else ''  # 40s: mui_ten_cho=False → gạch đơn như SGK Hóa 11 (HNO₃)
+            #  # 40j: Lewis cũng vẽ mũi tên cho – nhận (quy ước SBT)
             for o in offs:
                 b += (f"\\draw[line width=0.8pt{',' + mui if mui else ''}] ({a1[0]+nx*o:.3f},{a1[1]+ny*o:.3f}) -- "
                       f"({a2[0]+nx*o:.3f},{a2[1]+ny*o:.3f});")
@@ -419,7 +420,7 @@ ki_hieu_electron.CHU_GIAI = {}
 # 2. cong_thuc_electron
 # ═══════════════════════════════════════════════════════════════════
 def cong_thuc_electron(spec, kieu='electron', cho_nhan=None, dien_tich=None, cho_phep_ngoai_le=False,
-                       out='hoa10_ctE', tra_bytes=False):
+                       out='hoa10_ctE', tra_bytes=False, mui_ten_cho=True):
     """Công thức electron ('electron': mọi e là chấm), Lewis ('lewis': cặp chung = gạch, cặp riêng
        = chấm) hoặc cấu tạo ('cau_tao': chỉ gạch). Liên kết cho – nhận = mũi tên từ nguyên tử CHO ở cả 'lewis' lẫn 'cau_tao' (40j).
        spec — một trong:
@@ -432,6 +433,8 @@ def cong_thuc_electron(spec, kieu='electron', cho_nhan=None, dien_tich=None, cho
            từng nguyên tử], 'dien_tich': tổng} — 'cho' = cặp e của i cho j; cùng một cặp nguyên tử được khai nhiều dòng (VD CO: (0,1,2) và (1,0,'cho')) thì máy gộp thành một bó vạch, vạch cho – nhận ở ngoài cùng (40k).
        MÁY tự tính số cặp riêng (e hoá trị − e góp liên kết − điện tích) và tự đặt chấm.
        cho_nhan=[(i, j)]: đánh dấu liên kết i→j là cho – nhận. Ion vẽ trong ngoặc vuông + điện tích.
+       mui_ten_cho (40s): True (mặc định, như cũ) = vạch cho – nhận là mũi tên; False = vẽ gạch đơn
+       thường ở 'lewis'/'cau_tao' (kiểu SGK Hóa 11, VD Lewis HNO₃). Không ảnh hưởng kieu='electron'.
        PHANH: e còn lại phải chia cặp; mỗi nguyên tử đạt octet (H: 2 e) — cho_phep_ngoai_le=True chỉ
        để vẽ CÓ CHỦ Ý chất không octet (BH3, BF3) hoặc phương án nhiễu."""
     if kieu not in ('electron', 'lewis', 'cau_tao'):
@@ -442,7 +445,7 @@ def cong_thuc_electron(spec, kieu='electron', cho_nhan=None, dien_tich=None, cho
             raise ValueError(f"[PHANH cong_thuc_electron] dien_tich {dien_tich} ≠ mẫu ({dt}).")
     if isinstance(spec, str) and spec in ('BH3', 'BF3') and not cho_phep_ngoai_le:
         raise ValueError(f"[PHANH cong_thuc_electron] {spec} không đạt octet — khai cho_phep_ngoai_le=True nếu CỐ Ý.")
-    b, _ = _ve_pt(nt, lk, q, dt, kieu, cho_phep_ngoai_le=cho_phep_ngoai_le)
+    b, _ = _ve_pt(nt, lk, q, dt, kieu, cho_phep_ngoai_le=cho_phep_ngoai_le, mui_ten_cho=mui_ten_cho)
     return _HC.render_tikz_doc(_doc(b), out, tra_bytes)
 
 
