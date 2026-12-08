@@ -71,11 +71,14 @@ def _xuat(body, out, tra_bytes=False, dpi=200, ham='render'):
 # ── NHÃN: công thức hoá học → chỉ số dưới; chữ tiếng Việt giữ nguyên ──────────
 _SUBU = str.maketrans('₀₁₂₃₄₅₆₇₈₉', '0123456789')
 _SUPU = str.maketrans('⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻', '0123456789+-')
+_SUPA = str.maketrans('0123456789+-', '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻')     # 40t
 _RE_CT = re.compile(r"^(?:\[|\]|\(|\)|[A-Z][a-z]?′?|\d+|[₀-₉]+|[⁰-⁹¹²³⁺⁻]+|[+\-]$|·|=|≡|–)+$")   # 40r: +¹²³ (Latin-1)
 _NGUYEN_TO = set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Cr Mn Fe Co Ni Cu Zn Br Ag I Ba Pb Hg Sn Au Pt R X'.split())
 
 
 def _la_cong_thuc(tok):
+    if '^' in tok:                              # 40t: 'Hg2^2+' — '^' ép điện tích
+        tok = tok.replace('^', '')
     if not _RE_CT.match(tok) or not re.search(r'[A-Z]', tok):
         return False
     if re.fullmatch(r'[RX]\d{2,}', tok):      # 40r: mã chất làm lạnh R32, R410… là chữ, không phải công thức
@@ -90,6 +93,16 @@ def _la_cong_thuc(tok):
 def _ct_math(tok):
     """'CH3COOH' → '$\\mathrm{CH_{3}COOH}$'; 'Na⁺' → '$\\mathrm{Na^{+}}$'."""
     t = tok.translate(_SUBU)
+    # 40t: điện tích ion viết ASCII — 'SO42-' → SO₄²⁻, 'Hg2+' → Hg²⁺, 'Fe3+' → Fe³⁺; 'NH4+'/'NO3-' giữ chỉ số.
+    #      Quy tắc: ion đơn nguyên tử (1 kí hiệu + 1 chữ số + dấu) → chữ số là điện tích;
+    #      ≥ 2 chữ số liền trước dấu ở cuối → chữ số CUỐI là điện tích. Viết '^' để ép: 'Hg2^2+' → Hg₂²⁺.
+    m_ion = re.fullmatch(r'(.*?)\^(\d*[+\-])', t)
+    if m_ion:
+        t = m_ion.group(1) + m_ion.group(2).translate(_SUPA)
+    elif re.fullmatch(r'[A-Z][a-z]?\d[+\-]', t) or re.fullmatch(r'.*\]\d[+\-]', t):
+        t = t[:-2] + t[-2:].translate(_SUPA)
+    elif re.fullmatch(r'.*[A-Za-z)\]]\d{2,}[+\-]', t):
+        t = t[:-2] + t[-2:].translate(_SUPA)
     out = ''
     i = 0
     while i < len(t):
@@ -140,7 +153,19 @@ def _nhan(s):
         return s
     toks = re.split(r'(\s+|/|,)', s)
     out = []
-    for t in toks:
+    bo = set()
+    for ki, t in enumerate(toks):
+        if ki in bo:
+            continue
+        if t in ('-', '−', '–') and ki + 2 < len(toks) and toks[ki + 1].isspace() and _la_cong_thuc(toks[ki + 2]):
+            out.append('–')                                     # 40t: '- H2O' (dấu tách rời) → '–H₂O'
+            bo.add(ki + 1)
+            continue
+        m_omp = re.fullmatch(r'(o|m|p|cis|trans)-([A-Za-z\[(].*)', t) if t else None
+        if m_omp:                                               # 40t: tiền tố o-/m-/p-/cis-/trans- in nghiêng
+            r_ = m_omp.group(2)
+            out.append(r'\textit{' + m_omp.group(1) + '}-' + (_ct_math(r_) if _la_cong_thuc(r_) else _nhan(r_)))
+            continue
         m_dau = re.fullmatch(r'([+\-−])(.+)', t) if t else None
         m_pol = re.fullmatch(r'\((.+)\)([nmx])', t) if t else None
         if t and _la_cong_thuc(t):
@@ -152,6 +177,8 @@ def _nhan(s):
         else:
             t = (t.replace('α', r'$\alpha$').replace('β', r'$\beta$').replace('γ', r'$\gamma$')
                   .replace('δ', r'$\delta$').replace('ω', r'$\omega$'))   # 40r: Latin Modern thiếu chữ Hy Lạp
+            t = re.sub(r"(?<=[A-Za-z0-9)])(″|′′|'')", r"$''$", t)          # 40t: R″
+            t = re.sub(r"(?<=[A-Za-z0-9)])(′|')", r"$'$", t)                 # 40t: R′ — dấu phẩy trên (prime), không thành nháy ’
             out.append(t.replace('%', r'\%').replace('&', r'\&').replace('#', r'\#')
                        .replace('°', r'\textdegree{}').replace('→', r'$\rightarrow$')
                        .replace('−', '-'))
@@ -822,7 +849,10 @@ def so_do_chuyen_hoa(nut, canh=None, kieu='chuoi', moi_hang=5, khung=False,
        hoặc dict {'tu','den','tren','duoi','hai_chieu': True (mũi tên ⇌), 'nhan_ben': chữ ghi bên
        phải nút đích (vd '(phản ứng khử)')}; bỏ trống canh với 'chuoi'/'vong'/'phan_nhanh' thì máy nối
        mặc định (i→i+1 / vòng / 0→k) không điều kiện. Ô chữ "?" để học sinh điền: ghi '?' làm nhãn.
-       khung=True đóng khung các nút."""
+       khung=True đóng khung các nút. 40t — nhãn (nút và điều kiện): ion viết ASCII 'SO42-' → SO₄²⁻,
+       'Fe3+', 'Hg2+' → Hg²⁺, '[Cu(NH3)4]2+'; ion có chỉ số ĐỨNG CẠNH điện tích dùng '^': 'Hg2^2+' → Hg₂²⁺;
+       R′ giữ dấu phẩy trên; tiền tố o-/m-/p-/cis-/trans- tự in nghiêng; '- H2O' (gạch rời) in –H₂O;
+       hai_chieu vẽ hai nửa mũi tên song song (⇌) cả với cạnh chéo và nhánh dọc."""
     ham = 'so_do_chuyen_hoa'
     if kieu not in ('chuoi', 'vong', 'phan_nhanh', 'luoi'):
         _loi(ham, f"kieu phải 'chuoi'|'vong'|'phan_nhanh'|'luoi', khai {kieu!r}.")
@@ -904,18 +934,33 @@ def so_do_chuyen_hoa(nut, canh=None, kieu='chuoi', moi_hang=5, khung=False,
         tren, duoi = d.get('tren'), d.get('duoi')
         ngang = abs(P[i][1] - P[j][1]) < 0.05
         if d.get('hai_chieu'):
-            if ngang:
+            # 40t: mũi tên ⇌ — hai nửa mũi tên cách 2,2 pt, ngạnh 6 pt, chừa 3 pt hai đầu; lệch vuông góc
+            #      với hướng nối (trước chỉ lệch theo x → xiên khi nối chéo); phan_nhanh đi theo đường trục.
+            HC = "-{Straight Barb[left,length=6pt,width=4pt]},shorten <=3pt,shorten >=3pt"
+            if kieu == 'phan_nhanh' and i == 0 and not ngang:
+                b.append(f"\\coordinate (bus{j}) at ([xshift=0.35cm]n0.east); \\path (bus{j} |- n{j}.west) coordinate (bj{j});")
+                b.append(f"\\draw (n0.east) -- (bus{j}) -- (bj{j}) -- ([yshift=2.2pt]bj{j}) ([yshift=-2.2pt]bj{j}) -- (bj{j});")
+                b.append(f"\\draw[{HC},shorten <=0pt] ([yshift=2.2pt]bj{j}) -- ([yshift=2.2pt]n{j}.west);")
+                b.append(f"\\draw[{HC},shorten >=0pt] ([yshift=-2.2pt]n{j}.west) -- ([yshift=-2.2pt]bj{j});")
+                if tren:
+                    b.append(f"\\node[font=\\footnotesize,above=3pt] at ($(bj{j})!0.5!(n{j}.west)$) {{{_nhan(tren)}}};")
+                if duoi:
+                    b.append(f"\\node[font=\\footnotesize,below=3pt] at ($(bj{j})!0.5!(n{j}.west)$) {{{_nhan(duoi)}}};")
+            elif ngang:
                 sx = 1 if P[j][0] > P[i][0] else -1
                 ai, aj = ('east', 'west') if sx > 0 else ('west', 'east')
-                b.append(f"\\draw[-{{Straight Barb[left,length=4pt]}}] ([yshift=1.6pt]n{i}.{ai}) -- ([yshift=1.6pt]n{j}.{aj});")
-                b.append(f"\\draw[-{{Straight Barb[left,length=4pt]}}] ([yshift=-1.6pt]n{j}.{aj}) -- ([yshift=-1.6pt]n{i}.{ai});")
+                b.append(f"\\draw[{HC}] ([yshift=2.2pt]n{i}.{ai}) -- ([yshift=2.2pt]n{j}.{aj});")
+                b.append(f"\\draw[{HC}] ([yshift=-2.2pt]n{j}.{aj}) -- ([yshift=-2.2pt]n{i}.{ai});")
                 if tren:
-                    b.append(f"\\node[font=\\footnotesize,above=2pt] at ($(n{i}.{ai})!0.5!(n{j}.{aj})$) {{{_nhan(tren)}}};")
+                    b.append(f"\\node[font=\\footnotesize,above=3pt] at ($(n{i}.{ai})!0.5!(n{j}.{aj})$) {{{_nhan(tren)}}};")
                 if duoi:
-                    b.append(f"\\node[font=\\footnotesize,below=2pt] at ($(n{i}.{ai})!0.5!(n{j}.{aj})$) {{{_nhan(duoi)}}};")
+                    b.append(f"\\node[font=\\footnotesize,below=3pt] at ($(n{i}.{ai})!0.5!(n{j}.{aj})$) {{{_nhan(duoi)}}};")
             else:
-                b.append(f"\\draw[-{{Straight Barb[left,length=4pt]}},transform canvas={{shift={{(1.6pt,0)}}}}] (n{i}) -- (n{j});")
-                b.append(f"\\draw[-{{Straight Barb[left,length=4pt]}},transform canvas={{shift={{(-1.6pt,0)}}}}] (n{j}) -- (n{i});")
+                dx, dy = P[j][0] - P[i][0], P[j][1] - P[i][1]
+                L = math.hypot(dx, dy) or 1.0
+                nx, ny = -dy / L * 2.2, dx / L * 2.2      # pháp tuyến (pt)
+                b.append(f"\\draw[{HC},transform canvas={{shift={{({nx:.2f}pt,{ny:.2f}pt)}}}}] (n{i}) -- (n{j});")
+                b.append(f"\\draw[{HC},transform canvas={{shift={{({-nx:.2f}pt,{-ny:.2f}pt)}}}}] (n{j}) -- (n{i});")
                 if tren:
                     b.append(f"\\path (n{i}) -- (n{j}) node[midway,auto,font=\\footnotesize] {{{_nhan(tren)}}};")
                 if duoi:

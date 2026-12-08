@@ -6,7 +6,7 @@
 
 *Ẩn: hàm hạ tầng (`_…`) + cửa render (`ve`) theo Đ5.9. Base compose per-bài không vào kho → không liệt kê.*
 
-## Theo chương / khác  · 150 hàm
+## Theo chương / khác  · 152 hàm
 
 | Hàm | Nghĩa | File | Kiểu | Tầng |
 |---|---|---|---|---|
@@ -116,6 +116,7 @@
 | `parabol(a, b, c, xmin=None, xmax=None, ymin=None, ymax=None, hien_dinh=True, ten_dinh='I', hien_truc=True, hien_giao_ox=True, hien_giao_oy=True, diem_doi_xung=True, diem_them=None, nhan=None, hien_nhan=True, out='parabol', tra_bytes=False, scale=1.0)` | DO THI PARABOL y = a x^2 + b x + c (a!=0) tren he Oxy — pgfplots, may tu dung tu cong thuc | `hinh_ds10_ch06.py` | method | — |
 | `parabol_2tiep(k=0.22, q=3.6, net='dut', nhan=('L_1', 'L_2'), ten_P='P', ten_Q='Q', out='parabol_2tiep', tra_bytes=False, scale=1.0)` | PARABOL ÚP + 2 TIẾP TUYẾN NÉT ĐỨT (H9.6b — đường ray tàu lượn, dùng ở BT 9.5) | `hinh_ds11_giaitich.py` | method | — |
 | `pha_loang_acid(an_toan=True, acid='H2SO4 đặc', nhan=True, ten=None, out='hoa11_phaLoang', tra_bytes=False)` | Pha loãng acid đặc | `hinh_hoa11_ch02.py` | method | — |
+| `phan_tu_S8(ghi_nhan=True, ten=None, out='hoa11_S8', tra_bytes=False)` | 40t | `hinh_hoa11_ch02.py` | method | — |
 | `phan_ung_phi_kim(ten, out=None, tra_bytes=False)` | Gọi NHANH 1 trong 3 sơ đồ thí nghiệm chuẩn của B18 theo TÊN: 'Fe_O2' (sắt cháy trong oxygen) · 'Na_Cl2' (natri + chlorine) · 'Fe_Cl2' (sắt + chlorine) | `hinh_hoa_ch06.py` | method | — |
 | `phanh(V, rang_buoc)` | rang_buoc: list dict, mỗi cái có 'loai' + tham số riêng (xem hinh_phang) | `hinh_core.py` | method | — |
 | `phep_chieu_ss(dinh_goc, canh, cao=2.6, phuong=(0.7, -0.35), ten_goc=None, ten_bong=None, goc=(0.0, 0.0), mp_chieu=True, nhan_mp='(\\alpha)', elip=False)` | PHÉP CHIẾU SONG SONG: hình GỐC (ở độ cao 'cao') đổ bóng xuống mặt phẳng chiếu (sàn, w=0) theo phương chiếu; vẽ tia chiếu đôi một song song | `hinh_hh11_ch04.py` | method | — |
@@ -146,6 +147,7 @@
 | `tia_so_vi_tri(ten_truc='s', xP=3.0, xQ=7.0, L=9.0, nhan_P='Vị trí tại $t_0$', nhan_Q='Vị trí tại $t$', nhan_doan='$s(t)-s(t_0)$', out='tia_vitri', tra_bytes=False, scale=1.0)` | TIA SỐ VỊ TRÍ VẬT (H9.2 — minh họa quãng đường đi được từ t0 đến t) | `hinh_ds11_giaitich.py` | method | — |
 | `tiep_xuc_phan_tu(kieu='pentane', out='hoa10_tiepXuc', tra_bytes=False)` | Tương tác van der Waals phụ thuộc diện tích tiếp xúc | `hinh_hoa10_ch03.py` | method | — |
 | `tinh_the_nacl(kieu='rong', nhan_ion=True, out='hoa10_NaCl', tra_bytes=False)` | Mạng tinh thể NaCl 3×3×3 nút, ion Na+ (nhỏ, cam) và Cl− (lớn, lục) XEN KẼ theo cả 3 chiều (mỗi ion có 6 ion trái dấu gần nhất) | `hinh_hoa10_ch03.py` | method | — |
+| `tinh_the_sulfur(dang='ca_hai', ghi_ten=True, out='hoa11_tinhTheS', tra_bytes=False)` | 40t | `hinh_hoa11_ch02.py` | method | — |
 | `to_mien(ham, a, b, ham2=None, nhan_ham=None, nhan_ham2=None, xmin=-1.0, xmax=5.0, ymin=-1.0, ymax=6.0, mau='blue', mau2='red!70!black', mau_to='blue!12', nhan_can=('a', 'b'), hien_can=True, nhan_mien=None, nhan_mien_xy=None, nhan_pos=0.55, xtick=None, xticklabels=None, ytick=None, yticklabels=None, samples=200, width=8.0, height=7.0, out='tomien', tra_bytes=False, scale=1.0)` | TÔ MIỀN DIỆN TÍCH tích phân (pgfplots) — chuẩn SGK Giải tích 12 (Bài 12 hình thang cong · Bài 13 diện tích) | `hinh_ds12_giaitich.py` | method | — |
 | `trang_bac(out='hoa9_trangbac', tra_bytes=False)` | Phản ứng tráng bạc của glucose: ống nghiệm trong cốc nước nóng, thành ống tráng lớp bạc (gốc TN B29, mục II.2a). | `hinh_hoa_ch09.py` | method | — |
 | `trong_tam(ten, *dinh, nhan='right', moc=True, mau=None)` | Đặt TRỌNG TÂM của các đỉnh đã có (trung bình toạ độ — chiếu affine nên trùng trọng tâm hình học) | `hinh_hh12_ch02.py` | method | — |
@@ -374,4 +376,4 @@
 | `xacSuatDK(A, B)` | 21.4. KÝ HIỆU GÓC — OMML chuẩn SGK KNTT Việt Nam | `hieuhoc_template.js` | JS | — |
 
 ---
-**Thống kê:** 226 hàm Python (vẽ hình) + 91 hàm JS (dựng Word) = 317.
+**Thống kê:** 228 hàm Python (vẽ hình) + 91 hàm JS (dựng Word) = 319.

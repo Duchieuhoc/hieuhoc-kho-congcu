@@ -50,8 +50,8 @@ def _mot_ong(x, o, k, ham):
     tong = sum(float(l.get('cao', 0.3)) for l in lop)
     if tong > 0.85:
         _loi(ham, f"ống {k + 1}: tổng chiều cao các lớp {tong:g} > 0,85 (tràn ống).")
-    if sum(bool(o.get(t)) for t in ('nho_giot', 'suc_khi', 'them_ran')) > 1:
-        _loi(ham, f"ống {k + 1}: chỉ một trong nho_giot / suc_khi / them_ran mỗi ống.")
+    if sum(bool(o.get(t)) for t in ('nho_giot', 'suc_khi', 'them_ran', 'them_kim_loai')) > 1:
+        _loi(ham, f"ống {k + 1}: chỉ một trong nho_giot / suc_khi / them_ran / them_kim_loai mỗi ống.")
     if o.get('guong_bac') and not lop:
         _loi(ham, f"ống {k + 1}: gương bạc cần có dung dịch trong ống.")
     # bể (cốc) ngâm ống
@@ -123,6 +123,14 @@ def _mot_ong(x, o, k, ham):
             b.append(f"\\draw[gray!60!black,fill=white,rotate around={{25:({x + dx:.3f},{t + dy:.3f})}}] ({x + dx - 0.06:.3f},{t + dy - 0.06:.3f}) rectangle ({x + dx + 0.06:.3f},{t + dy + 0.06:.3f});")
         b.append(f"\\draw[-{{Stealth[length=4pt]}},thin] ({x:.3f},{t + 0.95:.3f}) -- ({x:.3f},{t + 0.78:.3f});")
         b.append(f"\\node[anchor=south,font=\\small,align=center,text width=2.1cm] at ({x:.3f},{t + 0.95:.3f}) {{{_nhan(o['them_ran'])}}};")
+    # 40t: thả MẨU KIM LOẠI (Na, K…) — một mẩu xám ánh kim, cạnh cắt, rơi vào miệng ống (khác tinh thể them_ran)
+    if o.get('them_kim_loai'):
+        t = H + 0.32
+        b.append(f"\\fill[gray!55,draw=black!70,line width=0.5pt] ({x - 0.13:.3f},{t:.3f}) -- ({x + 0.1:.3f},{t - 0.03:.3f}) "
+                 f"-- ({x + 0.15:.3f},{t + 0.13:.3f}) -- ({x + 0.04:.3f},{t + 0.21:.3f}) -- ({x - 0.15:.3f},{t + 0.15:.3f}) -- cycle;")
+        b.append(f"\\fill[white,opacity=0.75] ({x - 0.07:.3f},{t + 0.12:.3f}) -- ({x + 0.03:.3f},{t + 0.16:.3f}) -- ({x - 0.02:.3f},{t + 0.07:.3f}) -- cycle;")
+        b.append(f"\\draw[-{{Stealth[length=4pt]}},thin] ({x:.3f},{t + 0.62:.3f}) -- ({x:.3f},{t + 0.3:.3f});")
+        b.append(f"\\node[anchor=south,font=\\small,align=center,text width=2.1cm] at ({x:.3f},{t + 0.62:.3f}) {{{_nhan(o['them_kim_loai'])}}};")
     # sục khí
     if o.get('suc_khi'):
         b.append(f"\\draw[thuytinh,line width=1.0pt] ({x - 0.05:.3f},0.3) -- ({x - 0.05:.3f},{H + 0.7:.3f});")
@@ -154,14 +162,15 @@ def ong_nghiem(ong, mui_ten=False, nhan_mui_ten=None, out='hoa11_ongNghiem', tra
        'ket_tua': màu kết tủa lắng đáy ('trang', 'vang', 'do_gach'…); 'guong_bac': True (lớp bạc bám
        thành ống — thuốc thử Tollens); 'nho_giot': nhãn thuốc thử nhỏ từ ống hút; 'suc_khi': nhãn khí
        sục qua ống dẫn; 'them_ran': nhãn chất rắn (tinh thể) thêm vào — vẽ tinh thể rơi vào miệng ống
-       (40q); 'dun': True (đèn cồn dưới); 'ngam': {'loai': 'nuoc_da'|'nuoc_nong'|'nuoc_am'|
+       (40q); 'them_kim_loai': nhãn kim loại (Na, K…) — vẽ MỘT mẩu kim loại xám ánh kim rơi vào ống (40t);
+       'dun': True (đèn cồn dưới); 'ngam': {'loai': 'nuoc_da'|'nuoc_nong'|'nuoc_am'|
        'nuoc', 'nhan': chữ} (ống ngâm trong cốc); 'nut': True; 'nhan': chữ dưới ống ((1), (2)… hoặc
        tên). mui_ten=True: mũi tên → giữa các ống liên tiếp (trước → sau), nhan_mui_ten: chữ trên mũi tên.
        Màu: khong_mau, vang, vang_nhat, vang_nau, nau, nau_do, do_cam, da_cam, do, do_gach, hong, hong_nhat,
        hong_dam, tim,
        xanh_tim, xanh_lam, xanh_lam_dam, xanh_luc, luc_nhat, trang, trang_duc, den, vang_luc, bac.
        PHANH: ≤ 5 ống; ≤ 3 lớp, tổng ≤ 0,85; màu hợp lệ; mỗi ống chỉ một trong nhỏ giọt / sục khí /
-       thêm chất rắn;
+       thêm chất rắn / thêm kim loại;
        gương bạc phải có dung dịch; mui_ten cần ≥ 2 ống."""
     ham = 'ong_nghiem'
     ong = list(ong or [])
@@ -187,7 +196,7 @@ def ong_nghiem(ong, mui_ten=False, nhan_mui_ten=None, out='hoa11_ongNghiem', tra
 # ═══════════════════════════════════════════════════════════════════
 #  LIÊN KẾT HYDROGEN
 # ═══════════════════════════════════════════════════════════════════
-_LKH_CHAT = {'nuoc', 'alcohol', 'phenol', 'acid', 'alcohol_nuoc', 'ammonia'}
+_LKH_CHAT = {'nuoc', 'alcohol', 'phenol', 'acid', 'alcohol_nuoc', 'ammonia', 'sulfuric'}
 
 
 def lien_ket_hydrogen(chat='alcohol', kieu='chuoi', so_phan_tu=3, goc='R', out='hoa11_lkH', tra_bytes=False):
@@ -195,6 +204,8 @@ def lien_ket_hydrogen(chat='alcohol', kieu='chuoi', so_phan_tu=3, goc='R', out='
        'phenol' (C6H5–O–H) | 'acid' (R–COOH) | 'alcohol_nuoc' (xen kẽ alcohol – nước) | 'ammonia'.
        kieu: 'chuoi' (2–4 phân tử nối tiếp) | 'dimer' (CHỈ cho 'acid': hai phân tử úp nhau bằng
        2 liên kết hydrogen, vòng 8 nguyên tử). goc: nhãn gốc hydrocarbon ('R', 'CH3', 'C2H5'…).
+       40t: chat='sulfuric' — phân tử H2SO4 (S ở tâm, 2 O= trên/dưới, 2 –OH hai bên) xếp so le 2–4
+       phân tử; mỗi cặp kề nhau có 2 liên kết hydrogen O–H···O=S (giải thích H2SO4 sánh, sôi cao).
        PHANH: liên kết hydrogen luôn vẽ từ H (gắn O/N) tới O/N phân tử bên cạnh; dimer chỉ với acid."""
     ham = 'lien_ket_hydrogen'
     if chat not in _LKH_CHAT:
@@ -212,7 +223,22 @@ def lien_ket_hydrogen(chat='alcohol', kieu='chuoi', so_phan_tu=3, goc='R', out='
     nd = lambda n, x, y, t, a='center': b.append(f"\\node[inner sep=1pt,anchor={a}] ({n}) at ({x:.2f},{y:.2f}) {{{t}}};")
     ln = lambda a, c: b.append(f"\\draw ({a}) -- ({c});")
     hb = lambda a, c: b.append(f"\\draw[dotted,line width=1.3pt,red!70!black] ({a}) -- ({c});")
-    if kieu == 'dimer':
+    if chat == 'sulfuric':
+        if kieu != 'chuoi':
+            _loi(ham, "sulfuric chỉ vẽ kieu='chuoi'.")
+        for k in range(so_phan_tu):
+            x, y = k * 2.3, (0.0 if k % 2 == 0 else -0.8)
+            nd(f'S{k}', x, y, 'S'); nd(f'Ot{k}', x, y + 0.8, 'O'); nd(f'Od{k}', x, y - 0.8, 'O')
+            nd(f'Ol{k}', x - 0.8, y, 'O'); nd(f'Hl{k}', x - 1.45, y, 'H')
+            nd(f'Or{k}', x + 0.8, y, 'O'); nd(f'Hr{k}', x + 1.45, y, 'H')
+            b.append(f"\\draw[double distance=2pt] (S{k}) -- (Ot{k}); \\draw[double distance=2pt] (S{k}) -- (Od{k});")
+            ln(f'S{k}', f'Ol{k}'); ln(f'Ol{k}', f'Hl{k}'); ln(f'S{k}', f'Or{k}'); ln(f'Or{k}', f'Hr{k}')
+            if k > 0:
+                if k % 2 == 1:     # phân tử k thấp hơn: H phải của k−1 ··· O= trên của k; H trái của k ··· O= dưới của k−1
+                    hb(f'Hr{k-1}', f'Ot{k}'); hb(f'Hl{k}', f'Od{k-1}')
+                else:
+                    hb(f'Hr{k-1}', f'Od{k}'); hb(f'Hl{k}', f'Ot{k-1}')
+    elif kieu == 'dimer':
         # R–C(=O)–O–H ··· O=C(–R)–O–H (vòng)
         nd('R1', -2.6, 0, R); nd('C1', -1.6, 0, r'C'); nd('Oa1', -1.0, 0.85, r'O'); nd('Ob1', -1.0, -0.85, r'O')
         nd('H1', -0.35, -0.85, r'H')

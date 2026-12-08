@@ -209,6 +209,48 @@ def _khoi_binh_rua_khi(N, x, o):
     return b, (cx - 0.09, _Y), (cx + 0.09, _Y), x + 2.3
 
 
+_HUT_AM_KIEM = ('CaO', 'NaOH', 'KOH', 'vôi', 'Ca(OH)')
+_HUT_AM_ACID = ('CaCl2', 'P2O5', 'H2SO4')
+
+
+def _khoi_ong_lam_kho(N, x, o):
+    """40t: ống chữ U chứa chất làm khô RẮN dạng hạt (CaCl2 khan, CaO, P2O5…), hai đầu nút bông."""
+    xl, xr, r = x + 0.55, x + 1.45, 0.17          # tâm hai nhánh, bán kính lòng ống
+    yt, yb = _Y - 0.35, 1.15                       # miệng ống, tâm cung đáy
+    R = (xr - xl) / 2
+    cx = (xl + xr) / 2
+    # thành ống: vỏ ngoài + vỏ trong
+    b = (f"\\draw[{_DUONG}] ({xl-r:.2f},{yt:.2f}) -- ({xl-r:.2f},{yb:.2f}) arc (180:360:{R+r:.2f}) -- ({xr+r:.2f},{yt:.2f});"
+         f"\\draw[{_DUONG}] ({xl+r:.2f},{yt:.2f}) -- ({xl+r:.2f},{yb:.2f}) arc (180:360:{R-r:.2f}) -- ({xr-r:.2f},{yt:.2f});")
+    # hạt chất làm khô
+    import math
+    pts = []
+    for k in range(9):
+        yy = yt - 0.42 - 0.2 * k
+        if yy < yb:
+            break
+        pts += [(xl - 0.07 + 0.14 * (k % 2), yy), (xr + 0.07 - 0.14 * (k % 2), yy)]
+    for a in range(200, 345, 22):
+        rr = R + (0.06 if a % 44 else -0.06)
+        pts.append((cx + rr * math.cos(math.radians(a)), yb + rr * math.sin(math.radians(a))))
+    for (px, py) in pts:
+        b += f"\\filldraw[fill=black!8,draw=black!45,line width=0.3pt] ({px:.2f},{py:.2f}) circle (0.065);"
+    # nút bông hai đầu
+    for xm in (xl, xr):
+        b += f"\\fill[black!10] ({xm-r+0.03:.2f},{yt-0.3:.2f}) rectangle ({xm+r-0.03:.2f},{yt-0.08:.2f});"
+        b += f"\\draw[{_DUONG}] ({xm:.2f},{yt-0.08:.2f}) -- ({xm:.2f},{_Y:.2f});"
+    if o.get('chat'):
+        cong_thuc, _, them = str(o['chat']).partition(' ')
+        t = _tex_hoa(cong_thuc)
+        if t is not None:
+            b += f"\\node[font=\\footnotesize] at ({cx:.2f},{yb-R-0.42:.2f}) {{{t}{(' ' + them) if them else ''}}};"
+        else:
+            b += _lab(N, o['chat'], (xr + r, 1.6), (xr + 0.75, 1.6))
+    if o.get('nhan'):
+        b += _lab(N, o['nhan'], (cx, yb - R - 0.62), (cx, yb - R - 1.05), 'north')
+    return b, (xl, _Y), (xr, _Y), x + 2.1
+
+
 _MAU_THU = {'khong_mau': 'cyan!6', 'vang_nau': 'brown!55!orange', 'vang': 'yellow!60', 'tim': 'violet!60',
             'hong': 'magenta!30', 'xanh_lam': 'blue!45', 'trang_duc': 'gray!18'}
 
@@ -315,6 +357,8 @@ def so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False):
            — phễu nhỏ giọt + bình cầu có nhánh; dun=True vẽ đèn cồn. Phải là khối ĐẦU.
          • 'binh_rua_khi' {'dd': dung dịch trong bình, 'nhan': tên bình} — ống vào NGẬP dung dịch,
            ống ra KHÔNG ngập (máy vẽ đúng chiều). Dùng làm bình làm khô / rửa khí.
+         • 40t 'ong_lam_kho' {'chat': chất làm khô RẮN ('CaCl2 khan', 'CaO', 'P2O5'…), 'nhan': tên}
+           — ống chữ U chứa hạt chất làm khô, nút bông hai đầu (SBT 7.16). Đặt giữa bình phản ứng và bình thu.
          • 'binh_thu' {'kieu': 'ngua'|'up'|'day_nuoc', 'nhan': khí thu, 'nut': chất tẩm ở miệng bình}
            — phải là khối CUỐI.
          • 40r 'binh_cau' {'binh': chất, 'dun': True|False, 'da_bot': True} — bình cầu có nhánh, nút kín,
@@ -324,7 +368,8 @@ def so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False):
          • 'dai_phun' {'khi': khí trong bình, 'nuoc': nhãn cốc nước} — TN tính tan (đài phun), đứng MỘT MÌNH.
        khi: công thức khí cần thu ('Cl2','HCl','NH3','O2','H2','CO2','SO2'…) để PHANH kiểm nghĩa:
          ngửa ⇔ M > 29; úp ⇔ M < 29; không đẩy nước với khí tan nhiều (HCl, NH3, SO2…);
-         không dùng dung dịch kiềm (NaOH/KOH) ở bình rửa khi khí là khí acid (Cl2, HCl, CO2, SO2…).
+         không dùng dung dịch kiềm (NaOH/KOH) ở bình rửa khi khí là khí acid (Cl2, HCl, CO2, SO2…);
+         ong_lam_kho: khí acid không dùng CaO/NaOH/KOH/vôi; NH3 không dùng CaCl2/P2O5/H2SO4.
        Nhãn tiếng Việt máy đổi thành số chú thích (đọc .CHU_GIAI sau khi gọi)."""
     if not buoc:
         raise ValueError("[PHANH so_do_dieu_che_khi] buoc rỗng.")
@@ -332,7 +377,7 @@ def so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False):
         raise ValueError(f"[PHANH so_do_dieu_che_khi] khí {khi!r} chưa có trong bảng M ({', '.join(sorted(_M_KHI))}).")
     loai = [l for l, _ in buoc]
     for l in loai:
-        if l not in ('binh_cau_phieu', 'binh_cau', 'binh_rua_khi', 'binh_thu', 'ong_thu', 'dai_phun'):
+        if l not in ('binh_cau_phieu', 'binh_cau', 'binh_rua_khi', 'ong_lam_kho', 'binh_thu', 'ong_thu', 'dai_phun'):
             raise ValueError(f"[PHANH so_do_dieu_che_khi] khối lạ {l!r}.")
     if 'dai_phun' in loai and len(loai) > 1:
         raise ValueError("[PHANH so_do_dieu_che_khi] 'dai_phun' đứng một mình.")
@@ -359,6 +404,17 @@ def so_do_dieu_che_khi(buoc, khi=None, out='hoa10_dieuChe', tra_bytes=False):
             if khi in _KHI_ACID and any(k in dd for k in ('NaOH', 'KOH', 'Ca(OH)', 'kiềm')):
                 raise ValueError(f"[PHANH so_do_dieu_che_khi] dung dịch kiềm hấp thụ mất {khi} — không đặt ở bình rửa/làm khô.")
             t, vao, ra, x = _khoi_binh_rua_khi(N, x, o)
+            b += t
+            if ra_truoc:
+                b += f"\\draw[{_DUONG}] ({ra_truoc[0]:.2f},{_Y:.2f}) -- ({vao[0]:.2f},{_Y:.2f});"
+            ra_truoc = ra
+        elif l == 'ong_lam_kho':
+            chat = str(o.get('chat', ''))
+            if khi in _KHI_ACID and any(k in chat for k in _HUT_AM_KIEM):
+                raise ValueError(f"[PHANH so_do_dieu_che_khi] chất làm khô có tính base ({chat}) hấp thụ mất {khi} — dùng CaCl2 khan / P2O5.")
+            if khi == 'NH3' and any(k in chat for k in _HUT_AM_ACID):
+                raise ValueError(f"[PHANH so_do_dieu_che_khi] {chat} phản ứng với NH3 — làm khô NH3 bằng CaO.")
+            t, vao, ra, x = _khoi_ong_lam_kho(N, x, o)
             b += t
             if ra_truoc:
                 b += f"\\draw[{_DUONG}] ({ra_truoc[0]:.2f},{_Y:.2f}) -- ({vao[0]:.2f},{_Y:.2f});"

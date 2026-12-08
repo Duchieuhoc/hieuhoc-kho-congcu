@@ -10,6 +10,8 @@
 #                           môi trường, kích ứng, nguy hại sức khoẻ) — hình thoi viền đỏ + tên
 #     • pha_loang_acid    : cách pha loãng acid đặc: rót TỪ TỪ acid theo đũa thuỷ tinh vào nước
 #                           (an_toan=True) / rót nước vào acid — SAI, có dấu ✗ (an_toan=False)
+#     • phan_tu_S8        : (40t) phân tử S8 vòng vương miện, phối cảnh
+#     • tinh_the_sulfur   : (40t) tinh thể sulfur tà phương (tám mặt) / đơn tà (hình kim)
 #   Hạ tầng: hinh_hoa11_chung._xuat / _nhan (XeLaTeX, chữ tiếng Việt in thẳng).
 #   [40r ĐỀ XUẤT · nối 40q 1f71592] Ông Bụt (Hóa THPT) 2026-12-05.
 #   ADDITIVE — module riêng, KHÔNG đụng hieuhoc_template.js / module khác.
@@ -19,7 +21,7 @@ import math
 from hinh_hoa11_chung import _xuat, _nhan, _loi
 
 LOP_MODULE = [10, 11, 12]
-CUA_RENDER = {'truc_so_oxi_hoa', 'hinh_hoc_phan_tu', 'bieu_tuong_ghs', 'pha_loang_acid'}
+CUA_RENDER = {'truc_so_oxi_hoa', 'hinh_hoc_phan_tu', 'bieu_tuong_ghs', 'pha_loang_acid', 'phan_tu_S8', 'tinh_the_sulfur'}
 
 
 def _dau(n):
@@ -367,5 +369,79 @@ def pha_loang_acid(an_toan=True, acid='H2SO4 đặc', nhan=True, ten=None, out='
     y = -1.95
     if ten:
         b.append(f"\\node[anchor=north,font=\\small,align=center] at (0.3,{y}) {{{_nhan(ten)}}};")
+    b.append(r'\end{tikzpicture}')
+    return _xuat(''.join(b), out, tra_bytes, ham=ham)
+
+
+# ═══════════════════════════════════════════════════════════════════
+#  5. 40t — PHÂN TỬ S8 (vòng vương miện) · TINH THỂ SULFUR
+# ═══════════════════════════════════════════════════════════════════
+def phan_tu_S8(ghi_nhan=True, ten=None, out='hoa11_S8', tra_bytes=False):
+    """40t. Phân tử S8: vòng 8 nguyên tử S hình vương miện (4 nguyên tử nhô lên, 4 nguyên tử hạ xuống
+       xen kẽ), vẽ phối cảnh — liên kết phía sau nhạt hơn. ghi_nhan: chữ S trên mỗi quả cầu.
+       ten: chú thích dưới hình (vd 'Phân tử S8'). Không tham số toạ độ."""
+    ham = 'phan_tu_S8'
+    b = [r'\begin{tikzpicture}[line join=round]']
+    P = []
+    for k in range(8):
+        a = math.radians(90 + 45 * k)
+        P.append((1.7 * math.cos(a), 0.55 * math.sin(a) + (0.38 if k % 2 == 0 else -0.38), math.sin(a)))
+    lk = [(k, (k + 1) % 8) for k in range(8)]
+    for sau in (True, False):          # liên kết phía sau trước, phía trước sau
+        for i, j in lk:
+            if ((P[i][2] + P[j][2]) / 2 > 0) == sau:
+                mau = 'black!40' if sau else 'black'
+                b.append(f"\\draw[{mau},line width={1.6 if sau else 2.2}pt] ({P[i][0]:.3f},{P[i][1]:.3f}) -- ({P[j][0]:.3f},{P[j][1]:.3f});")
+    for k in sorted(range(8), key=lambda k: -P[k][2]):   # cầu phía sau vẽ trước
+        x, y, z = P[k]
+        r = 0.26 if z <= 0 else 0.22
+        b.append(f"\\shade[ball color=yellow!{80 if z <= 0 else 55}!orange] ({x:.3f},{y:.3f}) circle ({r});")
+        if ghi_nhan:
+            b.append(f"\\node[font=\\footnotesize] at ({x:.3f},{y:.3f}) {{S}};")
+    if ten:
+        b.append(f"\\node[anchor=north,font=\\small] at (0,-1.25) {{{_nhan(ten)}}};")
+    b.append(r'\end{tikzpicture}')
+    return _xuat(''.join(b), out, tra_bytes, ham=ham)
+
+
+def _tt_ta_phuong(x0):
+    T, D = (x0, 1.35), (x0, -1.35)
+    E = [(x0 - 0.95, 0.05), (x0 - 0.3, -0.28), (x0 + 0.95, -0.05), (x0 + 0.3, 0.28)]   # vòng xích đạo (E[3] phía sau)
+    f = lambda pts: ' -- '.join(f'({p[0]:.2f},{p[1]:.2f})' for p in pts) + ' -- cycle'
+    b = [f"\\draw[black!35,dashed,thin] {f([T, E[3], D])};",
+         f"\\draw[black!35,dashed,thin] ({E[0][0]:.2f},{E[0][1]:.2f}) -- ({E[3][0]:.2f},{E[3][1]:.2f}) -- ({E[2][0]:.2f},{E[2][1]:.2f});"]
+    for pts, m in (([T, E[0], E[1]], 'yellow!75'), ([T, E[1], E[2]], 'yellow!45'),
+                   ([D, E[0], E[1]], 'yellow!80!orange'), ([D, E[1], E[2]], 'yellow!60!orange')):
+        b.append(f"\\filldraw[draw=orange!60!black,line width=0.7pt,fill={m},fill opacity=0.92] {f(pts)};")
+    return b
+
+
+def _tt_don_ta(x0):
+    b = []
+    for (dx, dy, g, L) in ((0.0, 0.0, 35, 2.4), (0.15, -0.1, -20, 2.1), (-0.2, 0.15, 75, 1.9), (0.3, 0.2, 10, 1.6)):
+        b.append(f"\\begin{{scope}}[shift={{({x0 + dx:.2f},{dy:.2f})}},rotate={g}]")
+        h, w = L / 2, 0.13
+        b.append(f"\\filldraw[draw=orange!60!black,line width=0.6pt,fill=yellow!60] ({-h:.2f},0) -- ({-h + 0.15:.2f},{w:.2f}) -- ({h - 0.15:.2f},{w:.2f}) "
+                 f"-- ({h:.2f},0) -- ({h - 0.15:.2f},{-w:.2f}) -- ({-h + 0.15:.2f},{-w:.2f}) -- cycle;")
+        b.append(f"\\draw[orange!60!black,line width=0.3pt] ({-h + 0.15:.2f},0) -- ({h - 0.15:.2f},0);")
+        b.append(r"\end{scope}")
+    return b
+
+
+def tinh_the_sulfur(dang='ca_hai', ghi_ten=True, out='hoa11_tinhTheS', tra_bytes=False):
+    """40t. Hình dạng tinh thể sulfur (minh hoạ, không theo tỉ lệ): dang='ta_phuong' (S tà phương —
+       khối tám mặt thoi, bền ở nhiệt độ thường) | 'don_ta' (S đơn tà — tinh thể hình kim) | 'ca_hai'
+       (đặt cạnh nhau để so sánh). ghi_ten: tên dưới mỗi hình."""
+    ham = 'tinh_the_sulfur'
+    if dang not in ('ta_phuong', 'don_ta', 'ca_hai'):
+        _loi(ham, "dang phải 'ta_phuong'|'don_ta'|'ca_hai'.")
+    ds = ['ta_phuong', 'don_ta'] if dang == 'ca_hai' else [dang]
+    ten = {'ta_phuong': 'Sulfur tà phương', 'don_ta': 'Sulfur đơn tà'}
+    b = [r'\begin{tikzpicture}[line join=round]']
+    for k, d in enumerate(ds):
+        x0 = k * 3.6
+        b += _tt_ta_phuong(x0) if d == 'ta_phuong' else _tt_don_ta(x0)
+        if ghi_ten:
+            b.append(f"\\node[anchor=north,font=\\small] at ({x0:.2f},-1.55) {{{ten[d]}}};")
     b.append(r'\end{tikzpicture}')
     return _xuat(''.join(b), out, tra_bytes, ham=ham)
