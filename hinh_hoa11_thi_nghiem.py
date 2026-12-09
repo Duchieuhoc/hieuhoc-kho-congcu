@@ -26,7 +26,8 @@ MAU = {'khong_mau': 'cyan!6', 'vang': 'yellow!60', 'vang_nhat': 'yellow!28', 'va
        'do': 'red!65', 'do_gach': 'red!55!brown', 'hong': 'magenta!30', 'hong_nhat': 'magenta!12', 'hong_dam': 'magenta!62', 'tim': 'violet!60',
        'xanh_tim': 'blue!45!violet', 'xanh_lam': 'blue!45', 'xanh_lam_dam': 'blue!70!black',
        'xanh_luc': 'green!50!black', 'luc_nhat': 'green!25', 'trang': 'white', 'trang_duc': 'gray!18',
-       'den': 'black!80', 'vang_luc': 'yellow!50!green', 'bac': 'gray!45'}
+       'den': 'black!80', 'vang_luc': 'yellow!50!green', 'bac': 'gray!45',
+       'xanh_nhat': 'cyan!40!blue!35', 'xanh_reu': 'olive!80!black', 'hong_do': 'red!55!pink'}   # 40u: phức chất Hóa 12 CH08
 
 
 def _mau(ten, ham):
@@ -91,6 +92,33 @@ def _mot_ong(x, o, k, ham):
         if l.get('nhan'):
             b.append(f"\\draw[thin] ({x + _R:.3f},{y - h / 2:.3f}) -- ({x + _R + 0.35:.3f},{y - h / 2:.3f}) node[anchor=west,font=\\scriptsize] {{{_nhan(l['nhan'])}}};")
     muc = y
+    # 40u: chất hút ẩm rắn trắng ở đáy (CaCl2 khan…) — vẽ trước vật để vật cắm lên trên
+    if o.get('chat_hut_am'):
+        if lop:
+            _loi(ham, f"ống {k + 1}: chat_hut_am (không khí khô) không đi cùng lớp chất lỏng.")
+        b.append(f"\\fill[white,draw=gray!60] ({x - _R + 0.03:.3f},{_R:.3f}) arc (180:360:{_R - 0.03}) -- ({x + _R - 0.03:.3f},0.55) -- ({x - _R + 0.03:.3f},0.55) -- cycle;")
+        for dx, dy in ((-0.14, 0.15), (0.0, 0.1), (0.13, 0.17), (-0.08, 0.33), (0.08, 0.36), (-0.16, 0.47), (0.15, 0.48), (0.0, 0.46)):
+            b.append(f"\\draw[gray!60!black,fill=white] ({x + dx:.3f},{dy:.3f}) circle (0.045);")
+        b.append(f"\\draw[thin] ({x + _R:.3f},0.3) -- ({x + _R + 0.35:.3f},0.3) node[anchor=west,font=\\scriptsize,align=left,text width=1.5cm] {{{_nhan(o['chat_hut_am'])}}};")
+    if o.get('vat'):
+        v = o['vat']
+        if not isinstance(v, dict) or v.get('loai') not in ('dinh_sat', 'dinh_sat_quan_kem', 'dinh_sat_quan_dong'):
+            _loi(ham, f"ống {k + 1}: vat phải là dict {{'loai': 'dinh_sat'|'dinh_sat_quan_kem'|'dinh_sat_quan_dong', 'gi': bool, 'nhan': chữ}}.")
+        y_d = 0.6 if o.get('chat_hut_am') else 0.18
+        mau_d = 'brown!70!red' if v.get('gi') else 'gray!62'
+        b.append(f"\\fill[{mau_d}] ({x - 0.05:.3f},{y_d + 0.12:.3f}) -- ({x:.3f},{y_d:.3f}) -- ({x + 0.05:.3f},{y_d + 0.12:.3f}) -- ({x + 0.05:.3f},1.95) -- ({x - 0.05:.3f},1.95) -- cycle;")
+        b.append(f"\\fill[{'brown!60!black' if v.get('gi') else 'gray!45!black'}] ({x - 0.14:.3f},1.95) rectangle ({x + 0.14:.3f},2.03);")
+        if v.get('gi'):
+            for dy in (0.35, 0.6, 0.85, 1.1):
+                if y_d + 0.1 < dy < max(muc, y_d + 0.4):
+                    b.append(f"\\fill[brown!55!red] ({x + 0.06:.3f},{dy:.3f}) circle (0.03);\\fill[brown!55!red] ({x - 0.06:.3f},{dy + 0.1:.3f}) circle (0.025);")
+        if v['loai'] != 'dinh_sat':
+            mau_q = 'gray!35' if v['loai'] == 'dinh_sat_quan_kem' else 'red!55!brown'
+            for j in range(7):
+                yy = 0.55 + j * 0.13
+                b.append(f"\\draw[{mau_q},line width=0.9pt] ({x - 0.09:.3f},{yy:.3f}) -- ({x + 0.09:.3f},{yy + 0.07:.3f});")
+        if v.get('nhan'):
+            b.append(f"\\draw[thin] ({x + 0.06:.3f},1.6) -- ({x + _R + 0.35:.3f},1.75) node[anchor=west,font=\\scriptsize] {{{_nhan(v['nhan'])}}};")
     if o.get('ket_tua'):
         c = _mau(o['ket_tua'], ham)
         b.append(f"\\fill[{c}] ({x - _R + 0.03:.3f},{_R:.3f}) arc (180:360:{_R - 0.03}) -- ({x + _R - 0.05:.3f},0.36) .. controls ({x:.3f},0.46) .. ({x - _R + 0.05:.3f},0.36) -- cycle;")
@@ -163,6 +191,9 @@ def ong_nghiem(ong, mui_ten=False, nhan_mui_ten=None, out='hoa11_ongNghiem', tra
        thành ống — thuốc thử Tollens); 'nho_giot': nhãn thuốc thử nhỏ từ ống hút; 'suc_khi': nhãn khí
        sục qua ống dẫn; 'them_ran': nhãn chất rắn (tinh thể) thêm vào — vẽ tinh thể rơi vào miệng ống
        (40q); 'them_kim_loai': nhãn kim loại (Na, K…) — vẽ MỘT mẩu kim loại xám ánh kim rơi vào ống (40t);
+       'vat' (40u): {'loai': 'dinh_sat'|'dinh_sat_quan_kem'|'dinh_sat_quan_dong', 'gi': True (gỉ nâu đỏ),
+       'nhan': chữ} — đinh sắt cắm dọc ống; 'chat_hut_am' (40u): nhãn chất rắn hút ẩm trắng ở đáy
+       (vd 'Calcium chloride') — không đi cùng 'lop'; màu 40u: 'xanh_nhat', 'xanh_reu', 'hong_do';
        'dun': True (đèn cồn dưới); 'ngam': {'loai': 'nuoc_da'|'nuoc_nong'|'nuoc_am'|
        'nuoc', 'nhan': chữ} (ống ngâm trong cốc); 'nut': True; 'nhan': chữ dưới ống ((1), (2)… hoặc
        tên). mui_ten=True: mũi tên → giữa các ống liên tiếp (trước → sau), nhan_mui_ten: chữ trên mũi tên.
@@ -180,6 +211,8 @@ def ong_nghiem(ong, mui_ten=False, nhan_mui_ten=None, out='hoa11_ongNghiem', tra
         _loi(ham, "mui_ten cần ít nhất 2 ống.")
     gap = 2.4 if mui_ten else 1.9
     if any(o.get('lop') and any(l.get('nhan') for l in o['lop']) for o in ong):
+        gap += 1.0
+    elif any(o.get('chat_hut_am') or (o.get('vat') or {}).get('nhan') for o in ong):   # 40u
         gap += 1.0
     b = []
     for k, o in enumerate(ong):

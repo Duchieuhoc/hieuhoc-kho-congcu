@@ -166,6 +166,10 @@ def _nhan(s):
             r_ = m_omp.group(2)
             out.append(r'\textit{' + m_omp.group(1) + '}-' + (_ct_math(r_) if _la_cong_thuc(r_) else _nhan(r_)))
             continue
+        m_tt = re.fullmatch(r'(.+)\((s|l|g|aq)\)', t) if t else None
+        if m_tt and _la_cong_thuc(m_tt.group(1)):               # 40u: trạng thái 'NaHCO3(s)', 'NH4Cl(aq)'
+            out.append(_ct_math(m_tt.group(1)) + '(' + m_tt.group(2) + ')')
+            continue
         m_dau = re.fullmatch(r'([+\-−])(.+)', t) if t else None
         m_pol = re.fullmatch(r'\((.+)\)([nmx])', t) if t else None
         if t and _la_cong_thuc(t):
@@ -198,7 +202,7 @@ def _so(v, chu_so=None):
 #  CÔNG THỨC CẤU TẠO TỪ SMILES (tập con SGK)
 # ═══════════════════════════════════════════════════════════════════
 _HOA_TRI = {'C': 4, 'N': 3, 'O': 2, 'S': 2, 'P': 3, 'F': 1, 'Cl': 1, 'Br': 1, 'I': 1, 'H': 1}
-_RE_TOKEN = re.compile(r"Cl|Br|\[[^\]]+\]|[BCNOSPFIH]|[cnos]|[=#\-/\\()]|%\d\d|\d|\.")
+_RE_TOKEN = re.compile(r"Cl|Br|\[[^\]]+\]|[BCNOSPFIH]|[cnos]|[=#\-/\\()]|%\d\d|\d|\.|\*")   # 40u: '*' đầu mắt xích
 
 
 class _Mol:
@@ -224,10 +228,10 @@ class _Mol:
         self.thu_tu.setdefault(j, []).append(i)
 
 
-def _doc_smiles(s, ham):
+def _doc_smiles(s, ham, sao=False):
     M = _Mol()
     toks = _RE_TOKEN.findall(s)
-    if ''.join(toks) != s:
+    if ''.join(toks) != s or (not sao and any(t in ('*', '[*]') for t in toks)):
         _loi(ham, f"SMILES {s!r} có kí tự ngoài tập hỗ trợ (C N O S P F Cl Br I, c vòng thơm, "
                   f"= # / \\ ( ) số đóng vòng, [O-] [NH4+]…).")
     truoc, nhanh, vong = None, [], {}
@@ -265,6 +269,13 @@ def _doc_smiles(s, ham):
             lk = None
             continue
         # nguyên tử
+        if t in ('*', '[*]'):                    # 40u: điểm cắt mắt xích (chỉ qua mat_xich_polymer)
+            M.at.append({'el': '*', 'arom': False, 'q': 0, 'hx': 0})
+            i = len(M.at) - 1
+            if truoc is not None:
+                M.them_lk(truoc, i, lk if lk is not None else 1)
+            truoc, lk, sp = i, None, None
+            continue
         if t.startswith('['):
             m = re.fullmatch(r"\[([A-Z][a-z]?|[cnos])(H\d?)?([+-]\d?|\++|-+)?\]", t)
             if not m:
@@ -297,6 +308,8 @@ def _doc_smiles(s, ham):
 
 def _so_H(M, i, ham):
     a = M.at[i]
+    if a['el'] == '*':                          # 40u
+        return 0
     tong = sum(M.bac(i, j) for j in M.ke(i))
     ht = _HOA_TRI[a['el']]
     if a['el'] in ('N', 'P') and a['q'] == 1:
@@ -305,6 +318,9 @@ def _so_H(M, i, ham):
         ht = 3
     elif a['q'] == -1:
         ht = ht - 1
+    if a['el'] in ('S', 'P') and tong > ht + 0.01 and \
+            any(M.at[j]['el'] == 'O' and M.bac(i, j) == 2 for j in M.ke(i)):   # 40u: S(IV/VI), P(V) — sulfonate…
+        ht = next((v for v in ((4, 6) if a['el'] == 'S' else (5,)) if v >= tong - 0.01), ht)
     if a['hx'] is not None:
         h = a['hx']
         if tong + h > ht + 0.01:
@@ -358,8 +374,8 @@ def _tim_vong(M, ham):
         vongs.append(path[::-1])
     dung = {}
     for k, v in enumerate(vongs):
-        if not 3 <= len(v) <= 6:
-            _loi(ham, f"vòng {len(v)} cạnh chưa hỗ trợ (chỉ 3–6 cạnh).")
+        if not 3 <= len(v) <= 7:                 # 40u: +vòng 7 (caprolactam)
+            _loi(ham, f"vòng {len(v)} cạnh chưa hỗ trợ (chỉ 3–7 cạnh).")
         for x in v:
             if x in dung:
                 _loi(ham, "vòng ngưng tụ / vòng chung nguyên tử chưa hỗ trợ.")
@@ -589,7 +605,7 @@ def cong_thuc_khung(smiles, kieu='khung', ctpt=None, gop_nhom=None, vong_tron=Fa
        C ẩn, dị tố ghi kèm H: OH/HO, NH2) | 'thu_gon' (mạch nằm ngang, mỗi C ghi CH3/CH2/CH, nhánh
        dựng đứng; vòng vẫn vẽ đa giác) | 'day_du' (vẽ đủ mọi liên kết C–H, chỉ cho chất KHÔNG vòng).
        smiles: tập con — C N O S P F Cl Br I; 'c' cho vòng benzene (c1ccccc1); liên kết = #; nhánh ( );
-       số đóng vòng 1–9 (vòng 3–6 cạnh, không ngưng tụ); [O-] [NH4+] cho ion; đồng phân hình học viết
+       số đóng vòng 1–9 (vòng 3–7 cạnh — 40u +vòng 7, không ngưng tụ); S/P hoá trị cao khi có =O (40u: sulfonate S(=O)(=O)[O-]); [O-] [NH4+] cho ion; đồng phân hình học viết
        F/C=C/F (trans) hoặc F/C=C\\F (cis) — máy vẽ đúng phía. VIẾT MẠCH CHÍNH LIỀN MỘT HÀNG, NHÁNH
        TRONG NGOẶC (máy coi nguyên tử viết sau cùng là mạch chính). ctpt: CTPT mong đợi
        ('C4H10O') — lệch là DỪNG. gop_nhom: True gộp nhóm đầu mạch thành chữ COOH / CHO / COO⁻
@@ -599,14 +615,25 @@ def cong_thuc_khung(smiles, kieu='khung', ctpt=None, gop_nhom=None, vong_tron=Fa
        nguyên tử. to_mau: danh sách chỉ số nguyên tử tô đỏ (nhấn nhóm chức). ten: chú thích in dưới
        hình (tiếng Việt được). Trả PNG; .CTPT = công thức phân tử máy đếm (sau lần gọi)."""
     ham = 'cong_thuc_khung'
+    b, P, cx0, ys, dem = _khung_ve(smiles, kieu, ctpt, gop_nhom, vong_tron, danh_so, to_mau, ham)
+    cong_thuc_khung.CTPT = _ghi_ctpt(dem)
+    if ten:
+        b.append(f"\\node[anchor=north,font=\\small] at ({cx0:.3f},{min(ys) - 0.45:.3f}) {{{_ten_dphh(ten)}}};")
+    body = r'\begin{tikzpicture}[line width=0.7pt,line cap=round]' + ''.join(b) + r'\end{tikzpicture}'
+    return _xuat(body, out, tra_bytes, ham=ham)
+
+
+def _khung_ve(smiles, kieu, ctpt, gop_nhom, vong_tron, danh_so, to_mau, ham, sao=False):
+    """40u: thân vẽ của cong_thuc_khung (tách ra để mat_xich_polymer dùng lại). sao=True cho phép '*'.
+    Trả (lệnh TikZ, toạ độ P, cx0, ys, đếm nguyên tố — không tính '*')."""
     if kieu not in ('khung', 'thu_gon', 'day_du'):
         _loi(ham, f"kieu phải 'khung'|'thu_gon'|'day_du', khai {kieu!r}.")
-    M = _doc_smiles(str(smiles).strip(), ham)
+    M = _doc_smiles(str(smiles).strip(), ham, sao)
     n0 = len(M.at)
     vongs, dung = _tim_vong(M, ham)
     H = [_so_H(M, i, ham) for i in range(n0)]
     dem = _ctpt(M, H)
-    cong_thuc_khung.CTPT = _ghi_ctpt(dem)
+    dem.pop('*', None)
     if ctpt is not None and _doc_ctpt(ctpt) != dem:
         _loi(ham, f"SMILES {smiles!r} cho {_ghi_ctpt(dem)}, KHÔNG khớp CTPT khai {ctpt!r}.")
     if kieu == 'day_du' and vongs:
@@ -660,7 +687,9 @@ def cong_thuc_khung(smiles, kieu='khung', ctpt=None, gop_nhom=None, vong_tron=Fa
         nh = None
         hang_xom = [j for j in M.ke(i) if j in P]
         nguoc = bool(hang_xom) and all(P[j][0] > x + 0.3 for j in hang_xom)
-        if i in nhan_gop:
+        if a['el'] == '*':
+            nh = None
+        elif i in nhan_gop:
             t = nhan_gop[i][1] if nguoc else nhan_gop[i][0]
             nh = _ct_math(t)
         elif a['el'] == 'H':
@@ -735,10 +764,7 @@ def cong_thuc_khung(smiles, kieu='khung', ctpt=None, gop_nhom=None, vong_tron=Fa
             g = 270 if all(_lech(270, u) > 30 for u in gs) else 90 if all(_lech(90, u) > 30 for u in gs) else 225
             dx, dy, r = math.cos(math.radians(g)), math.sin(math.radians(g)), 0.42
         b.append(f"\\node[font=\\scriptsize,text=blue!60!black] at ({x + r * dx:.3f},{y + r * dy:.3f}) {{{k}}};")
-    if ten:
-        b.append(f"\\node[anchor=north,font=\\small] at ({cx0:.3f},{min(ys) - 0.45:.3f}) {{{_ten_dphh(ten)}}};")
-    body = r'\begin{tikzpicture}[line width=0.7pt,line cap=round]' + ''.join(b) + r'\end{tikzpicture}'
-    return _xuat(body, out, tra_bytes, ham=ham)
+    return b, P, cx0, ys, dem
 
 
 cong_thuc_khung.CTPT = ''
@@ -839,7 +865,7 @@ def _canh_chuan(canh, n, ham):
 
 
 def so_do_chuyen_hoa(nut, canh=None, kieu='chuoi', moi_hang=5, khung=False,
-                     out='hoa11_sodo', tra_bytes=False):
+                     out='hoa11_sodo', tra_bytes=False, hoi_luu=None):
     """Sơ đồ chuyển hoá / phản ứng: nút là chất (công thức tự in chỉ số: 'CH3COOH', 'C2H5OH'),
        mũi tên mang điều kiện phía trên/dưới. kieu: 'chuoi' (nút nối tiếp trái → phải, quá moi_hang
        nút thì xuống hàng) | 'vong' (vòng kín, nút trên đường tròn — vd chuyển hoá alcohol ⇄ alkene ⇄
@@ -852,7 +878,12 @@ def so_do_chuyen_hoa(nut, canh=None, kieu='chuoi', moi_hang=5, khung=False,
        khung=True đóng khung các nút. 40t — nhãn (nút và điều kiện): ion viết ASCII 'SO42-' → SO₄²⁻,
        'Fe3+', 'Hg2+' → Hg²⁺, '[Cu(NH3)4]2+'; ion có chỉ số ĐỨNG CẠNH điện tích dùng '^': 'Hg2^2+' → Hg₂²⁺;
        R′ giữ dấu phẩy trên; tiền tố o-/m-/p-/cis-/trans- tự in nghiêng; '- H2O' (gạch rời) in –H₂O;
-       hai_chieu vẽ hai nửa mũi tên song song (⇌) cả với cạnh chéo và nhánh dọc."""
+       hai_chieu vẽ hai nửa mũi tên song song (⇌) cả với cạnh chéo và nhánh dọc.
+       40u — hoi_luu (chỉ kieu='chuoi', một hàng): list dict cạnh HỒI LƯU nét đứt (quay vòng nguyên liệu,
+       vd sơ đồ Solvay): {'tu': k (nút) | (a, b) (giữa mũi tên a→b), 'den': k, 'phia': 'tren'|'duoi',
+       'nhan': chữ trên đoạn ngang (vd 'CO2'), 'nhan_tu': chữ đặt tại góc rẽ đầu tiên (vd 'NH4Cl(aq)')}.
+       Đường đi: thẳng đứng từ điểm đầu lên/xuống → ngang → vào nút đích (mũi tên). Mặc định None —
+       lời gọi cũ cho ảnh giống byte."""
     ham = 'so_do_chuyen_hoa'
     if kieu not in ('chuoi', 'vong', 'phan_nhanh', 'luoi'):
         _loi(ham, f"kieu phải 'chuoi'|'vong'|'phan_nhanh'|'luoi', khai {kieu!r}.")
@@ -988,8 +1019,62 @@ def so_do_chuyen_hoa(nut, canh=None, kieu='chuoi', moi_hang=5, khung=False,
                 b.append(f"\\draw[-{{Stealth[length=5pt]}},shorten <=2pt,shorten >=2pt] (n{i}) -- (n{j}){lbl};")
         if d.get('nhan_ben'):
             b.append(f"\\node[anchor=west,font=\\footnotesize] at ([xshift=4pt]n{j}.east) {{{_nhan(d['nhan_ben'])}}};")
+    if hoi_luu:
+        b.extend(_hoi_luu(hoi_luu, P, W, n, kieu, khung, ham))
     body = r'\begin{tikzpicture}[line width=0.6pt]' + ''.join(b) + r'\end{tikzpicture}'
     return _xuat(body, out, tra_bytes, ham=ham)
+
+
+def _hoi_luu(hoi_luu, P, W, n, kieu, khung, ham):
+    """40u: cạnh hồi lưu nét đứt cho so_do_chuyen_hoa (kieu 'chuoi' một hàng)."""
+    if kieu != 'chuoi' or len({round(v[1], 3) for v in P.values()}) != 1:
+        _loi(ham, "hoi_luu chỉ dùng với kieu='chuoi' một hàng (giảm số nút hoặc tăng moi_hang).")
+    if not isinstance(hoi_luu, (list, tuple)):
+        _loi(ham, "hoi_luu phải là list dict.")
+    out = []
+    dem = {'tren': 0, 'duoi': 0}
+    for h in hoi_luu:
+        if not isinstance(h, dict) or 'tu' not in h or 'den' not in h:
+            _loi(ham, "mỗi hoi_luu là dict có 'tu' và 'den'.")
+        la = [k for k in h if k not in ('tu', 'den', 'phia', 'nhan', 'nhan_tu')]
+        if la:
+            _loi(ham, f"hoi_luu khoá lạ {la}.")
+        phia = h.get('phia', 'tren')
+        if phia not in ('tren', 'duoi'):
+            _loi(ham, "hoi_luu 'phia' phải 'tren' | 'duoi'.")
+        tu, den = h['tu'], h['den']
+        if not (isinstance(den, int) and 0 <= den < n):
+            _loi(ham, f"hoi_luu 'den' {den!r} ngoài 0…{n - 1}.")
+        sg = 1 if phia == 'tren' else -1
+        neo = 'north' if sg > 0 else 'south'
+        if isinstance(tu, (tuple, list)):
+            a_, b_ = tu
+            if not all(isinstance(v, int) and 0 <= v < n for v in (a_, b_)) or abs(a_ - b_) != 1:
+                _loi(ham, "hoi_luu 'tu' dạng (a, b) phải là hai nút kề nhau.")
+            xs = (P[a_][0] + W[a_] / 2 + P[b_][0] - W[b_] / 2) / 2
+            S = f"({xs:.3f},{P[a_][1]:.3f})"
+        elif isinstance(tu, int) and 0 <= tu < n:
+            S = f"(n{tu}.{neo})"
+            xs = P[tu][0]
+        else:
+            _loi(ham, f"hoi_luu 'tu' {tu!r} không hợp lệ.")
+        if abs(xs - P[den][0]) < 0.05:
+            _loi(ham, "hoi_luu: điểm đầu trùng cột nút đích.")
+        dem[phia] += 1
+        y = P[den][1] + sg * (0.75 + 0.45 * dem[phia])
+        st = "dashed,-{Stealth[length=5pt]},line width=0.7pt"
+        if h.get('nhan_tu'):
+            out.append(f"\\node[font=\\footnotesize,inner sep=2pt] (hl{id(h) % 997}) at ({xs:.3f},{y:.3f}) {{{_nhan(h['nhan_tu'])}}};")
+            k = id(h) % 997
+            out.append(f"\\draw[dashed,line width=0.7pt] {S} -- (hl{k}.{'south' if sg > 0 else 'north'});")
+            out.append(f"\\draw[{st}] (hl{k}.{'west' if P[den][0] < xs else 'east'}) -| (n{den}.{neo});")
+            xm = (xs + P[den][0]) / 2
+        else:
+            out.append(f"\\draw[{st}] {S} -- ({xs:.3f},{y:.3f}) -| (n{den}.{neo});")
+            xm = (xs + P[den][0]) / 2
+        if h.get('nhan'):
+            out.append(f"\\node[font=\\footnotesize,{'above' if sg > 0 else 'below'}=1pt] at ({xm:.3f},{y:.3f}) {{{_nhan(h['nhan'])}}};")
+    return out
 
 
 def so_do_ung_dung(tam, nhanh, mui_ten=False, out='hoa11_ungdung', tra_bytes=False):
