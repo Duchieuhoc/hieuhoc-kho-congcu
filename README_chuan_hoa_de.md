@@ -1,21 +1,17 @@
-# Công cụ chuẩn hoá đề — chuan_hoa_de.py (HH2627)
 
-Tự động áp chuẩn trình bày cho file đề .docx (môn Toán), thay cho chỉnh tay.
+## Cập nhật: chuẩn hoá KHỐI ĐẦU ĐỀ (title block) — tự động
+Công cụ nay tự đưa mọi đề về **một mẫu đầu đề chuẩn** (mẫu Toán 9):
 
-## Dùng
-```
-python3 chuan_hoa_de.py <input.docx> [output.docx] --mon "Toán 6" --ki I
-```
-- Không ghi output → tự tạo `<tên>_chuan.docx`.
-- `--mon` tên môn hiện ở header (vd "Toán 6", "Toán 9"). `--ki` học kì (I/II).
+1. Tiêu đề: `ĐỀ KIỂM TRA CUỐI HỌC KÌ {ki} - {MÔN} - ĐỀ 0X` (số đề tự trích từ nguồn "ĐỀ SỐ 0X").
+2. Dòng `THỜI GIAN: 90 PHÚT (không kể thời gian phát đề)` — đậm, đỏ, căn giữa.
+3. Chèn **bảng khung** 2 ô: *Họ và tên:/Điểm:* | *Nhận xét của GV:*.
+4. Xoá dòng "HỆ THỐNG PHÁT TRIỂN NGUỒN LỰC HIẾU HỌC" lặp ở thân (đã có ở header trang).
+5. Bỏ phần ghi chú thừa trong nhãn mục, ví dụ "(Câu 9–12, mỗi câu 0,25 điểm)".
 
-## Tự động làm
-- Lề chuẩn: trên/dưới 1 cm, trái/phải 1,3 cm (A4); font Times New Roman.
-- Header (kẻ dưới): trái "HỆ THỐNG PHÁT TRIỂN NGUỒN LỰC HIẾU HỌC" · phải "Đề kiểm tra cuối học kì … - <Môn>".
-- Footer (kẻ trên): "© Hiếu Học - TL nội bộ · Tập trung - Tự Tin - Chiến thắng · Trang <số>".
-- Căn tab phương án trắc nghiệm: ngắn 4 cột (4,6–9,2–13,8 cm), dài 2 cột (9,2 cm).
-- Khử marker tab còn sót (ZZTABZZ/@T@…), bỏ nhãn mức độ (NB/TH/VD/VDC), cụm "PHẦN HÌNH", "HẾT PHẦN HÌNH", dòng ghi chú nội bộ.
-- Idempotent: chạy lại nhiều lần không nhân đôi header/footer.
+Lưu ý an toàn: khối "ĐÁP ÁN & LỜI GIẢI" trong bản GV **không bị đổi thành tiêu đề đề** — chỉ xoá dòng HỆ THỐNG lặp. Đề đã đúng mẫu (Toán 9) thì giữ nguyên. Idempotent — chạy lại nhiều lần vẫn an toàn.
 
-## Cần
-Python 3 + thư viện python-docx (`pip install python-docx`).
+## Cập nhật: ghi điểm mỗi phần + bảng ĐÚNG/SAI (theo mẫu Vật lý)
+- Thêm tham số `--diem "I=3,0;II=2,0;III=2,0;IV=3,0"` → tự ghi "(x,x điểm)" sau mỗi nhãn PHẦN (chỉ nhãn phần thật: TRẮC NGHIỆM/TỰ LUẬN/TRẢ LỜI, không đụng dòng lời giải).
+- Tự chuyển phần ĐÚNG/SAI sang **bảng** 3 cột *Mệnh đề | Đúng | Sai* cho MỌI câu (cả câu Số lẫn câu Hình), nhảy qua hình vẽ chen giữa, giữ nguyên công thức Word (OMML) và hình.
+- Bảng kẻ viền thủ công (không phụ thuộc style 'Table Grid' có/không trong file nguồn).
+- Barem đã dùng: Toán 6 `I=3,0;II=2,0;III=2,0;IV=3,0` · Toán 9 `I=1,5;II=1,0;III=0,5;IV=7,0`.
