@@ -4,7 +4,8 @@
 //   Một nguồn dữ liệu đề → bản GV (đáp án + lời giải + bảng ma trận) và bản HS (đề sạch).
 //   Xuất LUÔN qua cửa template (H.taoTaiLieuDeKT → H.xuatFile/kiemMay). Không tự Packer.
 //   Dùng chung mọi môn, cả THCS lẫn THPT (khung đề không phụ thuộc môn, chỉ theo cấp).
-//   40z (2026-12-15 · OB Vật Lí): +KHUNG_THCS + nhận biết cấp (capCuaDe) từ de.cap hoặc lớp trong mã.
+//   40z (2026-12-15 · OB Vật Lí): +KHUNG_THCS + nhận biết cấp (capCuaDe) từ de.cap hoặc lớp trong mã;
+//     +điểm Phần IV theo từng bài; cửa "≥1 bài có hình" MIỄN cho DS/XS (monCuaDe), ghi đè bằng de.canHinh.
 // ───────────────────────────────────────────────────────────────────────────
 // HAI CÁCH DÙNG
 //
@@ -89,6 +90,8 @@ function capCuaDe(de) {
   return "THPT";
 }
 const layKhung = de => BANG_KHUNG[capCuaDe(de)][de.thoiLuong];
+// Mã môn (chữ cái đầu mã bài): VL6_… → "VL"; DS7_… → "DS". Dùng để miễn cửa hình cho DS/XS.
+const monCuaDe = de => { const m = /^([A-Za-z]+)\d/.exec((de && de.ma) || ""); return m ? m[1].toUpperCase() : ""; };
 // KHUNG giữ tên cũ (= khung THPT) để tương thích ngược nơi nào còn require KHUNG.
 const KHUNG = KHUNG_THPT;
 const MUC = ["NB", "TH", "VD", "VDC", "NC"];
@@ -158,7 +161,13 @@ function kiemMaTran(de) {
     const tong = phan.IV.reduce((s, c) => s + (c.diem != null ? c.diem : K.IV.diem / K.IV.soCau), 0);
     if (Math.abs(tong - K.IV.diem) > 1e-6) canhBao.push(`Phần IV: tổng điểm từng bài = ${fmt(tong)} lệch điểm Phần IV = ${fmt(K.IV.diem)}.`);
   }
-  if (phan.IV.length && !phan.IV.some(c => (c.coHinh && c.coHinh.length) || (c.hinhBenPhai && c.hinhBenPhai.imageBuffer)))
+  // Cửa "≥1 bài có hình": chỉ BẮT BUỘC với các môn trong danh sách MON_BAT_BUOC_HINH (Phụ lục §8).
+  //   Hiện: VL (Vật Lí) · HOA (Hóa Học) · HH (Hình học). Các môn khác — Đại số (DS), Xác suất (XS),
+  //   Sinh Học (SH, khi mở), và MỌI môn mới — MẶC ĐỊNH MIỄN (không chặn), để thêm môn không vỡ build.
+  //   Muốn bắt buộc hình cho một môn mới: thêm mã môn vào mảng dưới. Ghi đè từng đề: de.canHinh=true/false.
+  const MON_BAT_BUOC_HINH = ["VL", "HOA", "HH"];
+  const batBuocHinh = de.canHinh != null ? de.canHinh : MON_BAT_BUOC_HINH.includes(monCuaDe(de));
+  if (batBuocHinh && phan.IV.length && !phan.IV.some(c => (c.coHinh && c.coHinh.length) || (c.hinhBenPhai && c.hinhBenPhai.imageBuffer)))
     loi.push("Phần IV: cần ≥ 1 bài tự luận có hình (thiết bị/hiện tượng/đồ thị) — Phụ lục §8.");
 
   return { loi, canhBao, tenDe };
@@ -309,7 +318,7 @@ function chay(de, mod, { thuMuc } = {}) {
   }
 }
 
-module.exports = { H, KHUNG, KHUNG_THCS, KHUNG_THPT, BANG_KHUNG, capCuaDe, layKhung, kiemMaTran, dungChildren, dungDe, xuat, chay, tenFile };
+module.exports = { H, KHUNG, KHUNG_THCS, KHUNG_THPT, BANG_KHUNG, capCuaDe, monCuaDe, layKhung, kiemMaTran, dungChildren, dungDe, xuat, chay, tenFile };
 
 // ── CLI: node build_dekt.js <de_data.js|.json> [A|B] [ban=GV|HS|CA] [thư_mục_ra] ──
 if (require.main === module) {
