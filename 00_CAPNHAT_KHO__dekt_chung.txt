@@ -1,0 +1,31 @@
+CẬP NHẬT KHO — ĐỀ KIỂM TRA DÙNG CHUNG MỌI MÔN (THCS + THPT)
+Ngày 2026-12-15 · OB Vật Lí (nhánh KHTN THCS)
+
+MỤC ĐÍCH
+  Nâng build_dekt.js (vốn chỉ khung THPT) thành NHẬN BIẾT CẤP: dùng chung THCS (6–9) + THPT (10–12).
+  Trước đây đề THCS (8/2/2/3–4) bị builder CHẶN vì khóa khung THPT (12/3/4/2).
+
+CÁC FILE TRONG GÓI → ĐẶT VÀO ĐÂU
+  1) build_dekt.js                      → ĐÈ file cũ trong kho (gốc repo).  *** file CHUNG — xem lưu ý đồng bộ ***
+  2) CHUAN_TRINHBAY_DE_CHUNG_HH2627.md  → MỚI, để cạnh CHUAN_TRINHBAY_DE_TOAN_HH2627.md (chuẩn trình bày đề, bản chung).
+  3) MAU_DE_CHUNG_data.js + fig.png     → MỚI, thư mục ví dụ (mẫu dữ liệu 1 đề THCS để AI Soạn chép-và-điền).
+  4) MAU_CHUAN_DE_CHUNG_HH2627_GV.docx / _HS.docx → khuôn Word minh họa (render từ #3 qua template thật).
+
+THAY ĐỔI TRONG build_dekt.js (tối thiểu, tương thích ngược)
+  - Tách KHUNG → KHUNG_THPT (giữ nguyên) + KHUNG_THCS (mới).
+      THCS 45': I 8/2đ · II 2/2đ · III 2/1đ · IV 3 bài/5đ.
+      THCS 90': như trên, IV 4 bài/5đ.
+  - capCuaDe(de): suy cấp từ de.cap, hoặc từ LỚP trong mã (VL6→THCS, VL10→THPT); không rõ → THPT (giữ hành vi cũ).
+  - layKhung(de) thay cho KHUNG[thoiLuong] ở 3 chỗ (kiểm ma trận · bảng ma trận · dựng children).
+  - phanIV: CHO PHÉP "diem" theo từng bài (THCS 3 bài/5đ = 1,5-1,5-2,0); thiếu → chia đều như cũ. Có cảnh báo nếu tổng lệch.
+  - KHUNG (tên cũ) = KHUNG_THPT để tương thích nơi nào còn require.
+  Đã test: cấp nhận đúng cho VL6/HOA9/DS6 (THCS) và VL10/DS11 (THPT); THPT khung giữ nguyên (90' I=12); đề THCS mẫu build GV+HS ĐẠT qua xuatFile/kiemMay.
+
+LƯU Ý ĐỒNG BỘ (file chung — chống lệch version)
+  - build_dekt.js là file CHUNG. Trước khi đẩy: CLONE bản kho mới nhất làm nền rồi áp thay đổi (đừng đè mù bản cũ trên máy).
+  - Một thời điểm chỉ một máy sửa file chung. Sau khi đẩy GitHub: các Project OB khác bụng lại kho mới trước khi dùng.
+  - OB KHÔNG tự đẩy GitHub — Giám đốc commit/push.
+
+CÒN TREO (chờ Giám đốc quyết — không chặn dùng)
+  - Cửa "Phần IV cần ≥1 bài có hình" đang bật cho MỌI môn (gốc Phụ lục Vật Lí). Với Toán THCS có thể không cần hình.
+    → Nếu muốn, tách điều kiện hình theo môn. Hiện giữ nguyên để không đổi hành vi THPT đang chạy.

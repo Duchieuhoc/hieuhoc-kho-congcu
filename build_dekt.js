@@ -1,9 +1,10 @@
 // ═══════════════════════════════════════════════════════════════════════════
-// KHO 40l (2026-12-02): build_dekt.js MỚI — dựng ⑥ ĐỀ KIỂM TRA CUỐI CHƯƠNG THPT theo
-//   KHUNG_DE_THPT (HP Điều 28.2) · Phụ lục VL THPT §8 · Instructions AI Soạn VL THPT §8.
+// KHO 40l (2026-12-02): build_dekt.js — dựng ⑥ ĐỀ KIỂM TRA theo khung CẤP tương ứng
+//   (HP Điều 28 · Phụ lục môn §8 · Instructions AI Soạn §8). THPT: KHUNG_THPT (28.2) · THCS: KHUNG_THCS.
 //   Một nguồn dữ liệu đề → bản GV (đáp án + lời giải + bảng ma trận) và bản HS (đề sạch).
 //   Xuất LUÔN qua cửa template (H.taoTaiLieuDeKT → H.xuatFile/kiemMay). Không tự Packer.
-//   Dùng chung mọi môn THPT (khung đề không phụ thuộc môn). OB Vật Lý THPT.
+//   Dùng chung mọi môn, cả THCS lẫn THPT (khung đề không phụ thuộc môn, chỉ theo cấp).
+//   40z (2026-12-15 · OB Vật Lí): +KHUNG_THCS + nhận biết cấp (capCuaDe) từ de.cap hoặc lớp trong mã.
 // ───────────────────────────────────────────────────────────────────────────
 // HAI CÁCH DÙNG
 //
@@ -25,7 +26,8 @@
 // TÊN FILE RA:  DEKT__<ma>__<thoiLuong><bo>__<GV|HS>.docx   (vd DEKT__VL10_CH02__90A__GV.docx)
 //
 // LƯỢC ĐỒ DỮ LIỆU ĐỀ
-//   ma        "VL10_CH02"            (bắt buộc; ASCII)
+//   ma        "VL10_CH02"            (bắt buộc; ASCII) — lớp trong mã quyết CẤP nếu thiếu "cap"
+//   cap       "THCS" | "THPT"        (tuỳ chọn — mặc định suy từ lớp trong mã: ≤9 THCS, ≥10 THPT)
 //   chuong    "II"                   (bắt buộc nếu không tự đặt tenDe)
 //   thoiLuong 45 | 90 ;  bo "A" | "B"
 //   tenDe     (tuỳ chọn) — mặc định:  45 → "Đề kiểm tra 45 phút - Chương II - Đề A"
@@ -39,7 +41,8 @@
 //   mucDo ∈ NB | TH | VD | VDC | NC.   loiGiai/loiGiaiND: như H.loiGiai (chuỗi, mảng, hoặc {cacBuoc, ketLuan}).
 //
 // KIỂM MA TRẬN (chặn = DỪNG, không xuất; cảnh báo = in ra, vẫn xuất)
-//   CHẶN: số câu từng phần đúng khung (90': 12/3/4/2 · 45': 8/2/4/2) · đáp án Phần I hợp lệ ·
+//   CHẶN: số câu từng phần đúng khung theo CẤP (THPT 90': 12/3/4/2 · 45': 8/2/4/2 ·
+//         THCS 90': 8/2/2/4 · 45': 8/2/2/3) · đáp án Phần I hợp lệ ·
 //         Phần I không hình · ≥1 bài tự luận có hình · tenDe ↔ phút · Phần III có đáp án ·
 //         Phần IV có lời giải · mức độ hợp lệ · ma ASCII.
 //   CẢNH BÁO: phân bố mức độ lệch đề xuất · số lần mỗi chữ đáp án lệch đều.
@@ -51,7 +54,7 @@ const H = require(path.join(__dirname, "hieuhoc_template.js"));
 const { AlignmentType } = require("docx");
 
 // ── KHUNG_DE_THPT (HP 28.2) ──────────────────────────────────────────────
-const KHUNG = {
+const KHUNG_THPT = {
   90: { I: { soCau: 12, diem: 3, mucDo: { NB: 3, TH: 4, VD: 3, VDC: 2 } },
         II: { soCau: 3, diem: 3 },
         III: { soCau: 4, diem: 2, mucDo: { VD: 2, VDC: 2 } },
@@ -61,6 +64,33 @@ const KHUNG = {
         III: { soCau: 4, diem: 2, mucDo: { VD: 2, VDC: 2 } },
         IV: { soCau: 2, diem: 4, mucDo: { VD: 1, VDC: 1 } } },
 };
+// ── KHUNG_DE_THCS (HP 28 · Phụ lục môn THCS §8) ───────────────────────────
+// [40z 2026-12-15 · OB Vật Lí] Thêm khung THCS để builder nhận BIẾT CẤP, dùng chung
+//   THCS (lớp 6–9) + THPT (10–12). Một file, hai khung — tránh tách file gây lệch version.
+//   THCS: I 8 câu/2đ · II 2 câu×4 ý/2đ · III 2 câu/1đ · IV 3 bài(45')/4 bài(90') / 5đ (TN 5đ + TL 5đ).
+const KHUNG_THCS = {
+  90: { I: { soCau: 8, diem: 2, mucDo: { NB: 2, TH: 3, VD: 2, VDC: 1 } },
+        II: { soCau: 2, diem: 2 },
+        III: { soCau: 2, diem: 1, mucDo: { VD: 1, VDC: 1 } },
+        IV: { soCau: 4, diem: 5, mucDo: { TH: 1, VD: 1, VDC: 1, NC: 1 } } },
+  45: { I: { soCau: 8, diem: 2, mucDo: { NB: 2, TH: 3, VD: 2, VDC: 1 } },
+        II: { soCau: 2, diem: 2 },
+        III: { soCau: 2, diem: 1, mucDo: { VD: 1, VDC: 1 } },
+        IV: { soCau: 3, diem: 5, mucDo: { TH: 1, VD: 1, VDC: 1 } } },
+};
+const BANG_KHUNG = { THCS: KHUNG_THCS, THPT: KHUNG_THPT };
+// Suy cấp: ưu tiên de.cap ("THCS"/"THPT"); nếu thiếu → đọc lớp trong mã (VL6_… → 6 → THCS;
+//   VL10_… → 10 → THPT). Không đọc được → THPT (giữ hành vi cũ, không phá đề THPT đang chạy).
+function capCuaDe(de) {
+  if (de && de.cap && /^(THCS|THPT)$/i.test(de.cap)) return de.cap.toUpperCase();
+  const m = /^[A-Za-z]+(\d{1,2})_/.exec((de && de.ma) || "");
+  const lop = m ? parseInt(m[1], 10) : null;
+  if (lop != null) return lop <= 9 ? "THCS" : "THPT";
+  return "THPT";
+}
+const layKhung = de => BANG_KHUNG[capCuaDe(de)][de.thoiLuong];
+// KHUNG giữ tên cũ (= khung THPT) để tương thích ngược nơi nào còn require KHUNG.
+const KHUNG = KHUNG_THPT;
 const MUC = ["NB", "TH", "VD", "VDC", "NC"];
 const fmt = n => (Number.isInteger(n) ? n.toFixed(1) : String(n)).replace(".", ",");
 
@@ -73,7 +103,7 @@ function tenDeMacDinh(de) {
 // ── KIỂM MA TRẬN ─────────────────────────────────────────────────────────
 function kiemMaTran(de) {
   const loi = [], canhBao = [];
-  const K = KHUNG[de.thoiLuong];
+  const K = layKhung(de);
   if (!K) return { loi: [`thoiLuong phải là 45 hoặc 90 (đang là ${de.thoiLuong}).`], canhBao };
   if (!["A", "B"].includes(de.bo)) loi.push(`bo phải là "A" hoặc "B" (đang là ${de.bo}).`);
   if (!de.ma || !/^[A-Z0-9_]+$/.test(de.ma)) loi.push(`ma phải là mã ASCII in hoa, vd "VL10_CH02" (đang là ${de.ma}).`);
@@ -124,6 +154,10 @@ function kiemMaTran(de) {
   phan.IV.forEach((c, i) => { if (!c.loiGiaiND) loi.push(`Phần IV bài ${i + 1}: thiếu loiGiaiND (bản GV).`); });
   kiemMuc("IV", phan.IV.map(c => c.mucDo));
   if (!loi.length) soSanh("IV", phan.IV.map(c => c.mucDo));
+  if (phan.IV.some(c => c.diem != null)) {   // nếu đặt điểm từng bài → tổng phải khớp điểm Phần IV
+    const tong = phan.IV.reduce((s, c) => s + (c.diem != null ? c.diem : K.IV.diem / K.IV.soCau), 0);
+    if (Math.abs(tong - K.IV.diem) > 1e-6) canhBao.push(`Phần IV: tổng điểm từng bài = ${fmt(tong)} lệch điểm Phần IV = ${fmt(K.IV.diem)}.`);
+  }
   if (phan.IV.length && !phan.IV.some(c => (c.coHinh && c.coHinh.length) || (c.hinhBenPhai && c.hinhBenPhai.imageBuffer)))
     loi.push("Phần IV: cần ≥ 1 bài tự luận có hình (thiết bị/hiện tượng/đồ thị) — Phụ lục §8.");
 
@@ -147,7 +181,7 @@ function tuLuanHS({ soBai, diem, deBai, cacCau, coHinh, hinhBenPhai }) {
 
 // ── BẢNG MA TRẬN (cuối bản GV) ───────────────────────────────────────────
 function bangMaTran(de) {
-  const K = KHUNG[de.thoiLuong];
+  const K = layKhung(de);
   const dem = (ds) => MUC.map(m => ds.filter(x => x === m).length);
   const hangPhan = (ten, ds, p) => [ten, String(K[p].soCau), ...dem(ds).map(String), fmt(K[p].diem)];
   const ii = (de.phanII || []).flatMap(c => c.mucDo || []);
@@ -169,7 +203,7 @@ function bangMaTran(de) {
 // ── DỰNG CHILDREN ────────────────────────────────────────────────────────
 function dungChildren(de, ban) {
   const GV = ban === "GV";
-  const K = KHUNG[de.thoiLuong];
+  const K = layKhung(de);
   const tenDe = de.tenDe || tenDeMacDinh(de);
   const C = [];
   const P = x => C.push(...(Array.isArray(x) ? x : [x]));
@@ -200,8 +234,9 @@ function dungChildren(de, ban) {
   });
 
   P(H.tieuDePhanIV_DeKT(K.IV.soCau, fmt(K.IV.diem)));
-  const diemBai = K.IV.diem / K.IV.soCau;
+  const diemDeu = K.IV.diem / K.IV.soCau;
   de.phanIV.forEach((c, i) => {
+    const diemBai = (c.diem != null ? c.diem : diemDeu);   // cho phép ĐIỂM từng bài (THCS 3 bài/5đ: 1,5-1,5-2,0); thiếu → chia đều
     if (GV) P(H.tuLuanBTVN({ soBai: i + 1, mucDo: c.mucDo, diem: diemBai, deBai: c.deBai, cacCau: c.cacCau,
       thamChieu: c.thamChieu, loiGiaiND: c.loiGiaiND, coHinh: c.coHinh, hinhBenPhai: c.hinhBenPhai }));
     else P(tuLuanHS({ soBai: i + 1, diem: diemBai, deBai: c.deBai, cacCau: c.cacCau, coHinh: c.coHinh, hinhBenPhai: c.hinhBenPhai }));
@@ -274,7 +309,7 @@ function chay(de, mod, { thuMuc } = {}) {
   }
 }
 
-module.exports = { H, KHUNG, kiemMaTran, dungChildren, dungDe, xuat, chay, tenFile };
+module.exports = { H, KHUNG, KHUNG_THCS, KHUNG_THPT, BANG_KHUNG, capCuaDe, layKhung, kiemMaTran, dungChildren, dungDe, xuat, chay, tenFile };
 
 // ── CLI: node build_dekt.js <de_data.js|.json> [A|B] [ban=GV|HS|CA] [thư_mục_ra] ──
 if (require.main === module) {
