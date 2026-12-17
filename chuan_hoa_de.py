@@ -226,6 +226,162 @@ def _dung_bang(doc, menhde_ps):
         mp.getparent().remove(mp); cell._tc.append(mp)
 
 
+
+def xoa_ghichu_phanhinh(doc):
+    for p in list(doc.paragraphs):
+        tt=p.text.strip()
+        if tt.startswith("Phần Hình (ghép") or tt.startswith("Phần Hình do OB") or "PHẦN HÌNH: ô Câu" in tt:
+            p._p.getparent().remove(p._p)
+
+def dam_bao_khung(doc):
+    # moi dong "THỜI GIAN:" neu ngay sau khong phai bang -> chen bang khung Ho ten/Diem
+    for p in list(doc.paragraphs):
+        if p.text.strip().startswith("THỜI GIAN:"):
+            nxt=p._p.getnext()
+            if nxt is None or nxt.tag!=qn('w:tbl'):
+                kh=_mk_khung(doc); p._p.addnext(kh._tbl)
+
+
+
+TEN_PHAN = {
+ "TOÁN 6": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG / SAI","III":"TRẮC NGHIỆM TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
+ "TOÁN 9": {"I":"TRẮC NGHIỆM CHỌN ĐÁP ÁN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
+ "TOÁN 7": {"I":"TRẮC NGHIỆM KHÁCH QUAN","II":"TỰ LUẬN"},
+ "TOÁN 8": {"I":"TRẮC NGHIỆM KHÁCH QUAN","II":"TỰ LUẬN"},
+}
+def chuan_nhan_phan(doc, mon):
+    names=TEN_PHAN.get(mon.upper())
+    if not names: return
+    for p in doc.paragraphs:
+        t=p.text.strip()
+        m=_re2.match(r"^PHẦN\s+([IVX]+)\.?\s*(.*)$", t)
+        if not m: continue
+        key=m.group(1); rest=m.group(2).strip()
+        if key in names and p.runs and "điểm)" not in t:
+            full=f"PHẦN {key}. {names[key]}"
+            if t!=full:
+                p.runs[0].text=full
+                for r in p.runs[1:]: r.text=""
+
+def dung_khoi_dau(doc, mon, ki):
+    if any(p.text.strip().startswith("ĐỀ KIỂM TRA CUỐI HỌC KÌ") for p in doc.paragraphs): return
+    n=1
+    for p in doc.paragraphs:
+        m=_re2.search(r"ĐỀ\s*S?[ỐO]?\s*0*(\d+)", p.text)
+        if m: n=int(m.group(1)); break
+    for p in list(doc.paragraphs):
+        tt=p.text.strip().upper()
+        if (("PHẦN HÌNH" in tt and ("BẢN" in tt or "—" in p.text))
+            or _re2.match(r"^ĐỀ\s*\d+\s*[—-]", tt)
+            or _re2.match(r"^ĐỀ\s+S[ỐO]\s*\d+$", tt)
+            or "(BẢN HS)" in tt or "(BẢN GV" in tt):
+            p._p.getparent().remove(p._p)
+    body=doc.element.body; first=None
+    for ch in body.iterchildren():
+        if ch.tag in (qn("w:p"), qn("w:tbl")): first=ch; break
+    if first is None: return
+    tp=_mk_title_p(doc, f"ĐỀ KIỂM TRA CUỐI HỌC KÌ {ki} - {mon.upper()} - ĐỀ {n:02d}", size=15)
+    timep=_mk_title_p(doc, "THỜI GIAN: 90 PHÚT (không kể thời gian phát đề)", red=True, size=13)
+    first.addprevious(tp._p); first.addprevious(timep._p)
+
+
+
+def bo_dam_ycon_tl(doc):
+    # trong PHẦN IV, bỏ in đậm các ý con tự luận a)/b)/c)/d) (giữ nhãn Bài, giữ nghiêng)
+    in4=False
+    for p in doc.paragraphs:
+        t=p.text.strip()
+        if t.startswith("PHẦN IV"): in4=True
+        elif t.startswith("PHẦN "): in4=False
+        if in4 and _re2.match(r"^[a-dA-D]\)", t):
+            for r in p.runs: r.bold=False
+
+
+
+def dongbo_tn_hinh(doc):
+    # Dua dap an TN phan Hinh (✓ + "Lời giải.") ve kieu Dai: gop 4 phuong an 1 dong + "Đáp án: X."
+    ps=doc.paragraphs; in1=False; jobs=[]; i=0
+    while i < len(ps):
+        t=ps[i].text.strip()
+        if t.startswith("PHẦN II"): in1=False
+        elif t.startswith("PHẦN I"): in1=True
+        if in1 and _re2.match(r"^Câu\s+\d+\.", t):
+            opts=[]; j=i+1
+            while j < len(ps) and _re2.match(r"^(✓\s*)?[A-D]\.", ps[j].text.strip()):
+                opts.append(ps[j]); j+=1
+            lg = ps[j] if j<len(ps) and ps[j].text.strip().startswith("Lời giải") else None
+            if len(opts)>=2: jobs.append((opts,lg))
+            i=j; continue
+        i+=1
+    for opts,lg in jobs:
+        letter=None; vals=[]
+        for op in opts:
+            mt=_re2.match(r"^(✓\s*)?([A-D])\.\s*(.*)$", op.text.strip())
+            if not mt: vals=[]; break
+            if mt.group(1): letter=mt.group(2)
+            vals.append((mt.group(2), mt.group(3)))
+        if not vals or letter is None: continue
+        if any(op._p.findall(qn("m:oMath")) for op in opts): 
+            # co cong thuc -> chi bo ✓/bold, them dong Đáp án; giu 4 dong
+            for op in opts:
+                for r in op.runs:
+                    if "✓" in r.text: r.text=r.text.replace("✓","").lstrip()
+                    r.bold=False
+            if lg and lg.runs and "Lời giải" in lg.runs[0].text:
+                lg.runs[0].text=f"Đáp án: {letter}. "; lg.runs[0].bold=True
+            continue
+        first=opts[0]
+        for r in list(first.runs): r._r.getparent().remove(r._r)
+        for idx,(lt,val) in enumerate(vals):
+            rb=first.add_run(f"{lt}."); rb.bold=True
+            first.add_run(" "+val+("     " if idx<len(vals)-1 else ""))
+        for op in opts[1:]: op._p.getparent().remove(op._p)
+        if lg and lg.runs and "Lời giải" in lg.runs[0].text:
+            lg.runs[0].text=f"Đáp án: {letter}. "; lg.runs[0].bold=True
+
+
+def _ins_breaks(p):
+    # Chen xuong dong truoc B./C./D. -> moi phuong an 1 dong (cot 1)
+    runs=p.runs
+    for idx,r in enumerate(runs):
+        if r.bold and r.text.strip() in ("B.","C.","D."):
+            if idx>0 and runs[idx-1].text.endswith(' '): runs[idx-1].text=runs[idx-1].text.rstrip(' ')
+            wt=r._r.find(qn('w:t')); br=OxmlElement('w:br')
+            r._r.insert(list(r._r).index(wt) if wt is not None else len(list(r._r)), br)
+def _opt_rat_dai(p):
+    txt=p.text; has_math=bool(p._p.findall('.//'+qn('m:oMath')))
+    return len(txt)>70 or (has_math and len(txt)>40)
+
+def dongbo_nhan_gv(doc):
+    """Ep nhan loi giai ban GV ve chuan: 'Đáp án:' (I·II·III) va 'Lời giải:' (IV); TN them dau cham cuoi."""
+    for p in doc.paragraphs:
+        if not p.runs: continue
+        # ca le: 'Đáp án: X' (TN, 1 chu A-D) thieu dau cham, du trai nhieu run
+        full=p.text.strip()
+        if _re2.match(r'^Đáp án:\s*[A-D]\s*$', full):
+            for r in reversed(p.runs):
+                if r.text.strip(): r.text=r.text.rstrip()+'.'; break
+            continue
+        r0=p.runs[0]; h=r0.text.lstrip()
+        if not h:
+            if len(p.runs)>1: r0=p.runs[1]; h=r0.text.lstrip()
+            if not h: continue
+        low=h
+        # Lời giải. / Lời giải  -> Lời giải:
+        m=_re2.match(r'^Lời giải\s*[\.:]?', low)
+        if m and not low.startswith("Lời giải:"):
+            r0.text=r0.text.replace(m.group(0), "Lời giải:", 1); continue
+        # ĐA / Đáp số / Đáp án (thiếu hai chấm) -> Đáp án:
+        m=_re2.match(r'^(Đáp án|Đáp số|ĐA)\s*[\.:]?\s*', low)
+        if m:
+            rest=low[m.end():]
+            pre="Đáp án: "
+            # TN: dap an chi 1 chu A-D -> bao dam co dau cham cuoi
+            mm=_re2.match(r'^([A-D])\s*\.?\s*$', rest)
+            if mm: rest=f"{mm.group(1)}."
+            r0.text=r0.text.replace(h[:len(h)], pre+rest, 1) if r0.text.strip()==h else (pre+rest)
+    return doc
+
 def chuan_hoa(path_in, path_out, mon="Toán", ki="I", diem=None):
     d=Document(path_in)
     # 1) le + font mac dinh
@@ -238,13 +394,17 @@ def chuan_hoa(path_in, path_out, mon="Toán", ki="I", diem=None):
     except KeyError: pass
     # 2) khu marker, bo chu thua
     _expand_markers(d); _strip_text(d)
-    normalize_title(d, mon, ki); clean_phan_labels(d)
-    ghi_diem_phan(d, diem); bang_dungsai(d)
-    # 3) can tab phuong an
+    normalize_title(d, mon, ki); dung_khoi_dau(d, mon, ki); chuan_nhan_phan(d, mon); clean_phan_labels(d)
+    xoa_ghichu_phanhinh(d); dam_bao_khung(d)
+    ghi_diem_phan(d, diem); bang_dungsai(d); bo_dam_ycon_tl(d); dongbo_tn_hinh(d); dongbo_nhan_gv(d)
+    # 3) can cot phuong an: rat dai -> 1 cot (moi PA 1 dong); dai vua -> 2 cot; ngan -> 4 cot
     for p in d.paragraphs:
         if _is_opt(p):
-            if not _has_tab(p): _ins_tabs(p)
-            _set_stops(p, TWO if _has_br(p) else FOUR)
+            if _opt_rat_dai(p):
+                if not _has_br(p): _ins_breaks(p)
+            else:
+                if not _has_tab(p): _ins_tabs(p)
+                _set_stops(p, TWO if _has_br(p) else FOUR)
     # 4) header + footer (idempotent)
     sec=d.sections[0]
     sec.header.is_linked_to_previous=False; _clear_hf(sec.header)
