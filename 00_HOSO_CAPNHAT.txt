@@ -1,0 +1,18 @@
+CAPNHAT_KHO — CHUẨN RA ĐỀ CHUNG + KHUÔN THPT HOÀN CHỈNH (Toán 10–12)
+Ngày: 2026-12-18 · OB Đại số THPT soạn (ủy quyền Giám đốc). CẬP NHẬT MỘT LẦN.
+
+PUSH ĐÈ LÊN repo hieuhoc-kho-congcu:
+  [NỀN CHUNG]
+  CHUAN_RA_DE_CHUNG_HH2627.md   MỚI  — chuẩn ra đề 4 tầng + LUẬT (1.1 bám đề thật · 1.2 phủ cấp độ · 1.3 đa dạng/bẫy · 1.4 chuẩn giao).
+  KHUNG_DE_CAC_LOP.md           MỚI  — cấu hình khung + barem + tỉ lệ lớp 6–12.
+  [KHUÔN THPT]
+  gen_t12_v2.py                 MỚI  — sinh Đại số (gen_khung, tăng dần, sympy giải-lại-mù). QC: ma_tran·cautruc·sympy ĐẠT.
+  render_t12.py                 MỚI  — render base Đại (docx thô).
+  merge_t12_v2.py               MỚI  — ghép Đại + Hình theo số câu.
+  README_T12.md                 MỚI  — quy trình 6 bước + cách thêm lớp 10/11.
+  [SỬA additive]
+  chuan_hoa_de.py               SỬA  — thêm TEN_PHAN Toán 10/11/12 (không đụng logic THCS; đã kiểm biên dịch).
+
+ĐÃ TEST end-to-end: gen → render → chuan_hoa ra đề Toán 12 đúng mẫu (title/barem/câu/đáp án/header-footer).
+CHỜ: base Hình v2 (OB Hình nộp theo lời nhắn) → merge → ra 10 đề đầy đủ.
+Phụ thuộc: pip install sympy python-docx.
