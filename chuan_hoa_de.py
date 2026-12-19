@@ -189,9 +189,11 @@ def bang_dungsai(doc):
             if t.startswith("PHẦN"):
                 in_ds = ("ĐÚNG" in t.upper() and "SAI" in t.upper())
             elif in_ds and (t.startswith("Câu")):
-                # nhay qua hinh ve / dong trong giua dong dan va menh de dau
+                # nhay qua hinh ve / BẢNG SỐ LIỆU / dong trong giua dong dan va menh de dau
                 j=i+1
-                while j < len(kids) and kids[j].tag==qn('w:p'):
+                while j < len(kids):
+                    if kids[j].tag==qn('w:tbl'): j+=1; continue   # bỏ qua bảng số liệu (Đ/S thống kê)
+                    if kids[j].tag!=qn('w:p'): break
                     tj=Paragraph(kids[j],doc).text.strip()
                     if _is_menhde(tj): break
                     if tj.startswith("Câu") or tj.startswith("PHẦN"): break
@@ -248,8 +250,8 @@ TEN_PHAN = {
  "TOÁN 9": {"I":"TRẮC NGHIỆM CHỌN ĐÁP ÁN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
  "TOÁN 7": {"I":"TRẮC NGHIỆM KHÁCH QUAN","II":"TỰ LUẬN"},
  "TOÁN 8": {"I":"TRẮC NGHIỆM KHÁCH QUAN","II":"TỰ LUẬN"},
- "TOÁN 10": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN"},
- "TOÁN 11": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN"},
+ "TOÁN 10": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
+ "TOÁN 11": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
  "TOÁN 12": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN"},
 }
 def chuan_nhan_phan(doc, mon):
