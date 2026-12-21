@@ -112,13 +112,27 @@ def _mk_title_p(doc, text, red=False, size=15):
     rpr.append(rf)
     if red: r.font.color.rgb=RGBColor(0xC0,0x00,0x00)
     return p
+def _fix_widths(t, widths):
+    """Ép layout cố định + đặt bề rộng từng ô (python-docx column.width một mình không chắc)."""
+    tblPr=t._tbl.tblPr
+    lay=tblPr.find(qn('w:tblLayout'))
+    if lay is None: lay=OxmlElement('w:tblLayout'); tblPr.append(lay)
+    lay.set(qn('w:type'),'fixed')
+    for row in t.rows:
+        for cell,w in zip(row.cells,widths): cell.width=w
+    for col,w in zip(t.columns,widths):
+        try: col.width=w
+        except Exception: pass
+
 def _mk_khung(doc):
-    from docx.enum.table import WD_TABLE_ALIGNMENT
+    from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
     t=doc.add_table(rows=1,cols=2); t.alignment=WD_TABLE_ALIGNMENT.CENTER; _tbl_borders(t)
-    t.columns[0].width=Cm(8.0); t.columns[1].width=Cm(10.4)
-    c0=t.cell(0,0); c0.text=""; rr=c0.paragraphs[0].add_run("Họ và tên: "); rr.bold=True
-    rr2=c0.add_paragraph().add_run("Điểm:"); rr2.bold=True
-    c1=t.cell(0,1); c1.text=""; r=c1.paragraphs[0].add_run("Nhận xét của GV:"); r.bold=True
+    _fix_widths(t,[Cm(11.0),Cm(7.4)])
+    c0=t.cell(0,0); c0.text=""; c0.vertical_alignment=WD_ALIGN_VERTICAL.CENTER
+    p0=c0.paragraphs[0]; r=p0.add_run("Họ và tên: "); r.bold=True; p0.add_run("…"*18)
+    p1=c0.add_paragraph(); r=p1.add_run("Điểm: "); r.bold=True; p1.add_run("…"*8)
+    c1=t.cell(0,1); c1.text=""; c1.vertical_alignment=WD_ALIGN_VERTICAL.CENTER
+    r=c1.paragraphs[0].add_run("Nhận xét của giáo viên:"); r.bold=True
     for cell in (c0,c1):
         for p in cell.paragraphs:
             for rn in p.runs:
@@ -210,7 +224,6 @@ def bang_dungsai(doc):
 def _dung_bang(doc, menhde_ps):
     from docx.enum.table import WD_TABLE_ALIGNMENT
     t=doc.add_table(rows=1, cols=3); t.alignment=WD_TABLE_ALIGNMENT.CENTER; _tbl_borders(t)
-    t.columns[0].width=Cm(13.0); t.columns[1].width=Cm(2.2); t.columns[2].width=Cm(2.2)
     hd=t.rows[0].cells
     for c,txt in zip(hd,["Mệnh đề","Đúng","Sai"]):
         c.paragraphs[0].text=""; r=c.paragraphs[0].add_run(txt); r.bold=True
@@ -226,6 +239,8 @@ def _dung_bang(doc, menhde_ps):
         for pe in list(cell._tc.iterchildren()):
             if pe.tag==qn('w:p'): cell._tc.remove(pe)
         mp.getparent().remove(mp); cell._tc.append(mp)
+    # cột Đúng/Sai nhỏ tối đa, nhường chỗ cho Mệnh đề
+    _fix_widths(t,[Cm(14.8),Cm(1.6),Cm(1.6)])
 
 
 
@@ -267,6 +282,30 @@ def chuan_nhan_phan(doc, mon):
             if t!=full:
                 p.runs[0].text=full
                 for r in p.runs[1:]: r.text=""
+
+def dam_phan(doc):
+    """In đậm toàn bộ dòng tiêu đề PHẦN I/II/III/IV."""
+    for p in doc.paragraphs:
+        if p.text.strip().startswith("PHẦN ") and p.runs:
+            for r in p.runs: r.bold=True
+
+def can_bang_bang_dulieu(doc):
+    """Cân đều cột các bảng SỐ LIỆU (tần số ghép nhóm…) — chừa khung đầu + bảng Đúng/Sai."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+    for t in doc.tables:
+        hdr=[c.text.strip() for c in t.rows[0].cells]
+        if (not hdr) or hdr[0]=="Mệnh đề" or any("Họ và tên" in c.text for c in t.rows[0].cells):
+            continue
+        nc=len(t.columns)
+        if nc<2: continue
+        t.alignment=WD_TABLE_ALIGNMENT.CENTER
+        first=Cm(2.8); rest=int((Cm(18.0)-first)/(nc-1))
+        _fix_widths(t,[first]+[rest]*(nc-1))
+        for row in t.rows:
+            for ci,cell in enumerate(row.cells):
+                for p in cell.paragraphs:
+                    p.alignment=WD_ALIGN_PARAGRAPH.LEFT if ci==0 else WD_ALIGN_PARAGRAPH.CENTER
 
 def dung_khoi_dau(doc, mon, ki):
     if any(p.text.strip().startswith("ĐỀ KIỂM TRA CUỐI HỌC KÌ") for p in doc.paragraphs): return
@@ -401,7 +440,7 @@ def chuan_hoa(path_in, path_out, mon="Toán", ki="I", diem=None):
     _expand_markers(d); _strip_text(d)
     normalize_title(d, mon, ki); dung_khoi_dau(d, mon, ki); chuan_nhan_phan(d, mon); clean_phan_labels(d)
     xoa_ghichu_phanhinh(d); dam_bao_khung(d)
-    ghi_diem_phan(d, diem); bang_dungsai(d); bo_dam_ycon_tl(d); dongbo_tn_hinh(d); dongbo_nhan_gv(d)
+    ghi_diem_phan(d, diem); bang_dungsai(d); can_bang_bang_dulieu(d); bo_dam_ycon_tl(d); dongbo_tn_hinh(d); dongbo_nhan_gv(d); dam_phan(d)
     # 3) can cot phuong an: rat dai -> 1 cot (moi PA 1 dong); dai vua -> 2 cot; ngan -> 4 cot
     for p in d.paragraphs:
         if _is_opt(p):
