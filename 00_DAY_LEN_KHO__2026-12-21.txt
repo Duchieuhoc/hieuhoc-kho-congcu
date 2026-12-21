@@ -1,0 +1,23 @@
+ĐẨY LÊN KHO — 2026-12-21 (OB Đại số THPT)
+Repo: github.com/Duchieuhoc/hieuhoc-kho-congcu
+
+3 FILE (chép đè vào thư mục gốc kho):
+  CHUAN_TRINHBAY_DE_TOAN_HH2627.md   -> ĐÈ (bản cũ đã có trong kho)
+  QUY_TAC_RADE_HH2627.md             -> THÊM MỚI (kho chưa có)
+  chuan_hoa_de.py                    -> ĐÈ (thêm 4 fix trình bày + TOÁN 10/11/12 + bảng Đ/S có số liệu)
+
+NỘI DUNG SỬA:
+  - CHUAN_TRINHBAY: dựng OMML (LaTeX→pandoc) · chống lỗi dấu · nguồn phương án căn cột
+    · §5bis lời giải 4 bước súc tích đầy đủ ý · §5ter chèn hình Phần II/III (field "hinh").
+  - QUY_TAC_RADE: +8 ý (phủ phổ NB→VDC mỗi đề · chống trùng đáp số · QC: cân bằng đáp án PI
+    · trộn PII · giải-lại-mù eq/eqf · đồng bộ HS↔GV · đáp số đọc được+đơn vị).
+  - chuan_hoa_de.py: khung đầu căn giữa+dòng chấm · PHẦN in đậm · cột Đúng/Sai nhỏ lại
+    · cân đều bảng số liệu · dựng được bảng Đ/S khi có bảng số liệu xen giữa.
+
+LỆNH PUSH (chạy trong thư mục kho đã clone):
+  # chép 3 file trên vào gốc kho, rồi:
+  git add CHUAN_TRINHBAY_DE_TOAN_HH2627.md QUY_TAC_RADE_HH2627.md chuan_hoa_de.py
+  git commit -m "LUAT+TOOL 2026-12-21: CHUAN_TRINHBAY v2 (loi giai 4 buoc + chen hinh II/III) + QUY_TAC_RADE (8 y) + chuan_hoa_de 4 fix trinh bay"
+  git push origin main
+
+(Hoặc: lên GitHub web -> Upload files -> kéo 3 file -> Commit.)
