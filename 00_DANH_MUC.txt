@@ -1,8 +1,19 @@
-GÓI: CAPNHAT_KHO__39a  → thầy PUSH GitHub (repo hieuhoc-kho-congcu), Commit changes.
-| File | Trạng thái | Ghi chú |
-|---|---|---|
-| hinh_hoa_ch09.py | MỚI | module hình chương IX Hóa 9 — 6 hàm sơ đồ (ADDITIVE, nối 38a) |
-| kiemtra_hinh_hoa_ch09.py | MỚI | self-test (PASS 6/6) |
-| 00_KHO_VERSION.txt | CẬP NHẬT | +dòng [39a] ở đầu |
-⚠️ PUSH gói này TRƯỚC khi AI Soạn chạy B29–B32 (cần bụng kho ≥39a để có hinh_hoa_ch09).
-KHÔNG đụng hieuhoc_template.js / hinh_core.py / module chương khác (36d/37a/38a).
+DANH MỤC — CAPNHAT_KHO 2026-12-25 (OB_DS_THPT -> Giám đốc push)
+================================================================
+chuan_hoa_de.py ................... VÁ căn cột (đo cả OMML, bỏ câu dẫn)        [thay]
+cua_quet_hinh.py ................. VÁ nhận mọi chương (_lop_hinh)              [thay]
+cua_quet_de.py ................... CỬA QUÉT ĐỀ (mới) + tự nhận diện đề tự luận [thêm]
+kiemtra_cua_quet_de.py ........... Self-test cửa quét đề                        [thêm]
+CHUAN_TRINHBAY_DE_TOAN_HH2627.md . Chuẩn trình bày v2 -> v3                     [thay]
+README_CAPNHAT.md ................ Mô tả thay đổi + quy trình áp
+BUMP_KHO_VERSION.txt ............. Dòng bump dán sẵn
+
+GỘP gói CAPNHAT_KHO__chuan_hoa_de__cancot_OMML gửi trước.
+
+⚠️ ĐỒNG BỘ 2 NƠI (chuẩn sống ở CẢ kho LẪN Project):
+  - Kho GitHub: thay 5 file trên -> commit -> push -> bump 00_KHO_VERSION.txt.
+  - Project: nạp đè CHUAN_TRINHBAY_DE_TOAN_HH2627.md (v3) cho CẢ 4 Project.
+  -> Hai bản phải CÙNG v3. (Bản kho CŨ còn v2 = gốc lệch pha gây bug căn cột.)
+
+GHI CHÚ: kho còn CHUAN_TRINHBAY_DE_CHUNG_HH2627.md (bản mọi môn) — rule §5.6 (tách đoạn)
+và §5ter (bản HS) có thể cũng nên thêm vào bản chung; để Giám đốc quyết, phiên này KHÔNG đụng.

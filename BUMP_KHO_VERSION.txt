@@ -1,0 +1,3 @@
+[ĐỀ XUẤT bump 00_KHO_VERSION — dán dòng này lên đầu 00_KHO_VERSION.txt sau khi push]
+
+[<mốc mới> ĐỀ XUẤT] Lớp ÉP-TUÂN RA ĐỀ: (1) chuan_hoa_de.py vá _opt_rat_dai — căn cột đo cả OMML, bỏ câu dẫn (công thức ngắn 4 cột, nghiệm/mệnh đề dài 1 cột). (2) cua_quet_hinh.py vá _lop_hinh — nhận lớp Hình mọi chương (Hinh/HinhHH11CH04/HinhDS…), hết crash THPT; --kho mọi chương. (3) cua_quet_de.py MỚI — cửa quét đề (ép CHUAN_TRINHBAY §5/§5.6/§5bis + QC cấu trúc), song sinh cua_quet_hinh; +kiemtra_cua_quet_de.py self-test. Kiểm: 10 đề HK1 Toán 11 GV+HS 10/10 sạch; self-test PASS. OB_DS_THPT, 2026-12-25.

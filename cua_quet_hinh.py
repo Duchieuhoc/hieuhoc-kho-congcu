@@ -18,10 +18,23 @@
 # ═══════════════════════════════════════════════════════════════════
 import ast, sys, inspect, importlib
 
+def _lop_hinh(mod):
+    """Tìm lớp Hình của module — chấp nhận `Hinh` (THCS) lẫn `HinhHH11CH04`/`HinhDS…` (THPT).
+    Vá 2026-12-25: trước cứng `mod.Hinh` → crash mọi module không tên 'Hinh'."""
+    if hasattr(mod, 'Hinh'):
+        return mod.Hinh
+    cands = [obj for nm, obj in inspect.getmembers(mod, inspect.isclass)
+             if nm.startswith('Hinh') and obj.__module__ == mod.__name__]
+    if not cands:
+        raise SystemExit(f"[cua_quet_hinh] Module '{mod.__name__}' không có lớp Hình (Hinh*).")
+    cands.sort(key=lambda c: sum(1 for n, _ in inspect.getmembers(c, inspect.isfunction)
+                                 if not n.startswith('_')), reverse=True)
+    return cands[0]
+
 def _tap_ham_kho(ten_kho):
     """Introspect kho → (phơi, hạ tầng). Cùng quy tắc prefix '_' với sinh_bantrich."""
     mod = importlib.import_module(ten_kho)
-    Hinh = mod.Hinh
+    Hinh = _lop_hinh(mod)
     phoi, hatang = set(), set()
     for name, _ in inspect.getmembers(Hinh, inspect.isfunction):
         if name.startswith('__'):

@@ -393,8 +393,26 @@ def _ins_breaks(p):
             wt=r._r.find(qn('w:t')); br=OxmlElement('w:br')
             r._r.insert(list(r._r).index(wt) if wt is not None else len(list(r._r)), br)
 def _opt_rat_dai(p):
-    txt=p.text; has_math=bool(p._p.findall('.//'+qn('m:oMath')))
-    return len(txt)>70 or (has_math and len(txt)>40)
+    # Đo bề rộng HIỂN THỊ của phương án DÀI NHẤT (kể cả công thức OMML),
+    # KHÔNG đếm chuỗi LaTeX thô, KHÔNG tính câu dẫn trước marker A. (vá 2026-12-25).
+    segs=[]; cur=-1
+    for ch in p._p:
+        tag=ch.tag
+        if tag==qn('w:r'):
+            txt=''.join((t.text or '') for t in ch.findall(qn('w:t')))
+            rpr=ch.find(qn('w:rPr'))
+            is_marker=(rpr is not None and rpr.find(qn('w:b')) is not None
+                       and txt.strip() in ("A.","B.","C.","D."))
+            if is_marker:
+                cur+=1; segs.append(0)
+            elif cur>=0:
+                segs[cur]+=len(txt)
+        elif tag==qn('m:oMath'):
+            mt=''.join((t.text or '') for t in ch.findall('.//'+qn('m:t')))
+            if cur>=0: segs[cur]+=len(mt)
+    if len(segs)<4:  # không tách được 4 phương án -> giữ heuristic cũ (an toàn)
+        txt=p.text; return len(txt)>70 or (bool(p._p.findall('.//'+qn('m:oMath'))) and len(txt)>40)
+    return max(segs) > 18  # phương án dài nhất > ~18 ký tự hiển thị -> 1 cột; còn lại 4 cột
 
 def dongbo_nhan_gv(doc):
     """Ep nhan loi giai ban GV ve chuan: 'Đáp án:' (I·II·III) va 'Lời giải:' (IV); TN them dau cham cuoi."""
