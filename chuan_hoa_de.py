@@ -71,14 +71,19 @@ def _strip_text(doc):
                 r.text=s
 
 def _is_opt(p):
-    got=set(r.text.strip() for r in p.runs if r.bold and r.text.strip() in ("A.","B.","C.","D."))
+    # nhan dien KHONG phu thuoc dam: pandoc doi khi lam mat dam marker "A."/"B."/"C."/"D."
+    got=set(r.text.strip() for r in p.runs if r.text.strip() in ("A.","B.","C.","D."))
     return {"A.","B.","C.","D."}<=got
+def _rebold_markers(p):
+    # dam bao 4 marker A./B./C./D. luon in dam (sua loi pandoc lam mat dam)
+    for r in p.runs:
+        if r.text.strip() in ("A.","B.","C.","D."): r.bold=True
 def _has_tab(p): return any(r._r.find(qn('w:tab')) is not None for r in p.runs)
 def _has_br(p): return any(r._r.find(qn('w:br')) is not None for r in p.runs)
 def _ins_tabs(p):
     runs=p.runs
     for idx,r in enumerate(runs):
-        if r.bold and r.text.strip() in ("B.","C.","D."):
+        if r.text.strip() in ("B.","C.","D."):
             if idx>0 and runs[idx-1].text.endswith(' '): runs[idx-1].text=runs[idx-1].text.rstrip(' ')
             wt=r._r.find(qn('w:t')); tb=OxmlElement('w:tab')
             r._r.insert(list(r._r).index(wt) if wt is not None else len(list(r._r)), tb)
@@ -112,27 +117,13 @@ def _mk_title_p(doc, text, red=False, size=15):
     rpr.append(rf)
     if red: r.font.color.rgb=RGBColor(0xC0,0x00,0x00)
     return p
-def _fix_widths(t, widths):
-    """Ép layout cố định + đặt bề rộng từng ô (python-docx column.width một mình không chắc)."""
-    tblPr=t._tbl.tblPr
-    lay=tblPr.find(qn('w:tblLayout'))
-    if lay is None: lay=OxmlElement('w:tblLayout'); tblPr.append(lay)
-    lay.set(qn('w:type'),'fixed')
-    for row in t.rows:
-        for cell,w in zip(row.cells,widths): cell.width=w
-    for col,w in zip(t.columns,widths):
-        try: col.width=w
-        except Exception: pass
-
 def _mk_khung(doc):
-    from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
+    from docx.enum.table import WD_TABLE_ALIGNMENT
     t=doc.add_table(rows=1,cols=2); t.alignment=WD_TABLE_ALIGNMENT.CENTER; _tbl_borders(t)
-    _fix_widths(t,[Cm(11.0),Cm(7.4)])
-    c0=t.cell(0,0); c0.text=""; c0.vertical_alignment=WD_ALIGN_VERTICAL.CENTER
-    p0=c0.paragraphs[0]; r=p0.add_run("Họ và tên: "); r.bold=True; p0.add_run("…"*18)
-    p1=c0.add_paragraph(); r=p1.add_run("Điểm: "); r.bold=True; p1.add_run("…"*8)
-    c1=t.cell(0,1); c1.text=""; c1.vertical_alignment=WD_ALIGN_VERTICAL.CENTER
-    r=c1.paragraphs[0].add_run("Nhận xét của giáo viên:"); r.bold=True
+    t.columns[0].width=Cm(8.0); t.columns[1].width=Cm(10.4)
+    c0=t.cell(0,0); c0.text=""; rr=c0.paragraphs[0].add_run("Họ và tên: "); rr.bold=True
+    rr2=c0.add_paragraph().add_run("Điểm:"); rr2.bold=True
+    c1=t.cell(0,1); c1.text=""; r=c1.paragraphs[0].add_run("Nhận xét của GV:"); r.bold=True
     for cell in (c0,c1):
         for p in cell.paragraphs:
             for rn in p.runs:
@@ -203,11 +194,9 @@ def bang_dungsai(doc):
             if t.startswith("PHẦN"):
                 in_ds = ("ĐÚNG" in t.upper() and "SAI" in t.upper())
             elif in_ds and (t.startswith("Câu")):
-                # nhay qua hinh ve / BẢNG SỐ LIỆU / dong trong giua dong dan va menh de dau
+                # nhay qua hinh ve / dong trong giua dong dan va menh de dau
                 j=i+1
-                while j < len(kids):
-                    if kids[j].tag==qn('w:tbl'): j+=1; continue   # bỏ qua bảng số liệu (Đ/S thống kê)
-                    if kids[j].tag!=qn('w:p'): break
+                while j < len(kids) and kids[j].tag==qn('w:p'):
                     tj=Paragraph(kids[j],doc).text.strip()
                     if _is_menhde(tj): break
                     if tj.startswith("Câu") or tj.startswith("PHẦN"): break
@@ -224,6 +213,7 @@ def bang_dungsai(doc):
 def _dung_bang(doc, menhde_ps):
     from docx.enum.table import WD_TABLE_ALIGNMENT
     t=doc.add_table(rows=1, cols=3); t.alignment=WD_TABLE_ALIGNMENT.CENTER; _tbl_borders(t)
+    t.columns[0].width=Cm(13.0); t.columns[1].width=Cm(2.2); t.columns[2].width=Cm(2.2)
     hd=t.rows[0].cells
     for c,txt in zip(hd,["Mệnh đề","Đúng","Sai"]):
         c.paragraphs[0].text=""; r=c.paragraphs[0].add_run(txt); r.bold=True
@@ -239,8 +229,6 @@ def _dung_bang(doc, menhde_ps):
         for pe in list(cell._tc.iterchildren()):
             if pe.tag==qn('w:p'): cell._tc.remove(pe)
         mp.getparent().remove(mp); cell._tc.append(mp)
-    # cột Đúng/Sai nhỏ tối đa, nhường chỗ cho Mệnh đề
-    _fix_widths(t,[Cm(14.8),Cm(1.6),Cm(1.6)])
 
 
 
@@ -265,9 +253,6 @@ TEN_PHAN = {
  "TOÁN 9": {"I":"TRẮC NGHIỆM CHỌN ĐÁP ÁN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
  "TOÁN 7": {"I":"TRẮC NGHIỆM KHÁCH QUAN","II":"TỰ LUẬN"},
  "TOÁN 8": {"I":"TRẮC NGHIỆM KHÁCH QUAN","II":"TỰ LUẬN"},
- "TOÁN 10": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
- "TOÁN 11": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
- "TOÁN 12": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN"},
 }
 def chuan_nhan_phan(doc, mon):
     names=TEN_PHAN.get(mon.upper())
@@ -282,30 +267,6 @@ def chuan_nhan_phan(doc, mon):
             if t!=full:
                 p.runs[0].text=full
                 for r in p.runs[1:]: r.text=""
-
-def dam_phan(doc):
-    """In đậm toàn bộ dòng tiêu đề PHẦN I/II/III/IV."""
-    for p in doc.paragraphs:
-        if p.text.strip().startswith("PHẦN ") and p.runs:
-            for r in p.runs: r.bold=True
-
-def can_bang_bang_dulieu(doc):
-    """Cân đều cột các bảng SỐ LIỆU (tần số ghép nhóm…) — chừa khung đầu + bảng Đúng/Sai."""
-    from docx.enum.text import WD_ALIGN_PARAGRAPH
-    from docx.enum.table import WD_TABLE_ALIGNMENT
-    for t in doc.tables:
-        hdr=[c.text.strip() for c in t.rows[0].cells]
-        if (not hdr) or hdr[0]=="Mệnh đề" or any("Họ và tên" in c.text for c in t.rows[0].cells):
-            continue
-        nc=len(t.columns)
-        if nc<2: continue
-        t.alignment=WD_TABLE_ALIGNMENT.CENTER
-        first=Cm(2.8); rest=int((Cm(18.0)-first)/(nc-1))
-        _fix_widths(t,[first]+[rest]*(nc-1))
-        for row in t.rows:
-            for ci,cell in enumerate(row.cells):
-                for p in cell.paragraphs:
-                    p.alignment=WD_ALIGN_PARAGRAPH.LEFT if ci==0 else WD_ALIGN_PARAGRAPH.CENTER
 
 def dung_khoi_dau(doc, mon, ki):
     if any(p.text.strip().startswith("ĐỀ KIỂM TRA CUỐI HỌC KÌ") for p in doc.paragraphs): return
@@ -388,31 +349,33 @@ def _ins_breaks(p):
     # Chen xuong dong truoc B./C./D. -> moi phuong an 1 dong (cot 1)
     runs=p.runs
     for idx,r in enumerate(runs):
-        if r.bold and r.text.strip() in ("B.","C.","D."):
+        if r.text.strip() in ("B.","C.","D."):
             if idx>0 and runs[idx-1].text.endswith(' '): runs[idx-1].text=runs[idx-1].text.rstrip(' ')
             wt=r._r.find(qn('w:t')); br=OxmlElement('w:br')
             r._r.insert(list(r._r).index(wt) if wt is not None else len(list(r._r)), br)
-def _opt_rat_dai(p):
-    # Đo bề rộng HIỂN THỊ của phương án DÀI NHẤT (kể cả công thức OMML),
-    # KHÔNG đếm chuỗi LaTeX thô, KHÔNG tính câu dẫn trước marker A. (vá 2026-12-25).
-    segs=[]; cur=-1
-    for ch in p._p:
-        tag=ch.tag
-        if tag==qn('w:r'):
-            txt=''.join((t.text or '') for t in ch.findall(qn('w:t')))
-            rpr=ch.find(qn('w:rPr'))
-            is_marker=(rpr is not None and rpr.find(qn('w:b')) is not None
-                       and txt.strip() in ("A.","B.","C.","D."))
-            if is_marker:
-                cur+=1; segs.append(0)
-            elif cur>=0:
-                segs[cur]+=len(txt)
-        elif tag==qn('m:oMath'):
-            mt=''.join((t.text or '') for t in ch.findall('.//'+qn('m:t')))
-            if cur>=0: segs[cur]+=len(mt)
-    if len(segs)<4:  # không tách được 4 phương án -> giữ heuristic cũ (an toàn)
-        txt=p.text; return len(txt)>70 or (bool(p._p.findall('.//'+qn('m:oMath'))) and len(txt)>40)
-    return max(segs) > 18  # phương án dài nhất > ~18 ký tự hiển thị -> 1 cột; còn lại 4 cột
+import re as _re_cot
+def _so_cot(p):
+    # LUAT②: UU TIEN 4 cot; do theo BE RONG HIEN THI that cua phuong an dai nhat
+    # (phan chu; math khong nam trong p.text nen math-only -> ngan -> 4 cot).
+    # A4 vung 18,4cm, Times 13: 4 cot~4,6cm(~20 kt) | 2 cot~9,2cm(~42 kt) | con lai 1 cot.
+    parts=[x.strip() for x in _re_cot.split(r'[ABCD]\.', p.text) if x.strip()]
+    maxlen=max((len(x) for x in parts), default=0)
+    if maxlen<=20: return 4
+    if maxlen<=42: return 2
+    return 1
+def _ins_2cot(p):
+    # 2 cot: tab truoc B. ; xuong dong truoc C. ; tab truoc D.
+    runs=p.runs
+    for idx,r in enumerate(runs):
+        s=r.text.strip()
+        if s in ("B.","D."):
+            if idx>0 and runs[idx-1].text.endswith(' '): runs[idx-1].text=runs[idx-1].text.rstrip(' ')
+            wt=r._r.find(qn('w:t')); el=OxmlElement('w:tab')
+            r._r.insert(list(r._r).index(wt) if wt is not None else len(list(r._r)), el)
+        elif s=="C.":
+            if idx>0 and runs[idx-1].text.endswith(' '): runs[idx-1].text=runs[idx-1].text.rstrip(' ')
+            wt=r._r.find(qn('w:t')); el=OxmlElement('w:br')
+            r._r.insert(list(r._r).index(wt) if wt is not None else len(list(r._r)), el)
 
 def dongbo_nhan_gv(doc):
     """Ep nhan loi giai ban GV ve chuan: 'Đáp án:' (I·II·III) va 'Lời giải:' (IV); TN them dau cham cuoi."""
@@ -458,15 +421,20 @@ def chuan_hoa(path_in, path_out, mon="Toán", ki="I", diem=None):
     _expand_markers(d); _strip_text(d)
     normalize_title(d, mon, ki); dung_khoi_dau(d, mon, ki); chuan_nhan_phan(d, mon); clean_phan_labels(d)
     xoa_ghichu_phanhinh(d); dam_bao_khung(d)
-    ghi_diem_phan(d, diem); bang_dungsai(d); can_bang_bang_dulieu(d); bo_dam_ycon_tl(d); dongbo_tn_hinh(d); dongbo_nhan_gv(d); dam_phan(d)
+    ghi_diem_phan(d, diem); bang_dungsai(d); bo_dam_ycon_tl(d); dongbo_tn_hinh(d); dongbo_nhan_gv(d)
     # 3) can cot phuong an: rat dai -> 1 cot (moi PA 1 dong); dai vua -> 2 cot; ngan -> 4 cot
     for p in d.paragraphs:
         if _is_opt(p):
-            if _opt_rat_dai(p):
+            _rebold_markers(p)
+            nc=_so_cot(p)
+            if nc==1:
                 if not _has_br(p): _ins_breaks(p)
+            elif nc==2:
+                if not (_has_tab(p) or _has_br(p)): _ins_2cot(p)
+                _set_stops(p, TWO)
             else:
                 if not _has_tab(p): _ins_tabs(p)
-                _set_stops(p, TWO if _has_br(p) else FOUR)
+                _set_stops(p, FOUR)
     # 4) header + footer (idempotent)
     sec=d.sections[0]
     sec.header.is_linked_to_previous=False; _clear_hf(sec.header)

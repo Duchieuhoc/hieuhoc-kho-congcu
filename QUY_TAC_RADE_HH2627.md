@@ -2,7 +2,7 @@
 
 *Tài liệu dùng chung mọi môn, mọi lớp (6–12) và cả 4 Project. Quy định CÁCH SINH NỘI DUNG đề — đi cùng `CHUAN_TRINHBAY_DE_TOAN_HH2627.md` (quy định trình bày) và công cụ `gen_khung.py` + `chuan_hoa_de.py`.*
 
-> **Mục đích:** để 10 đề của một đợt (và các đợt sau) KHÔNG na ná nhau, CÓ tầng vận dụng cao, và ĐỘ KHÓ TĂNG DẦN — thành quy tắc bắt buộc thay vì phụ thuộc người soạn.
+> **Mục đích:** để 10 đề của một đợt (và các đợt sau) KHÔNG na ná nhau, CÓ tầng vận dụng cao, và ĐỘ KHÓ ĐỒNG ĐỀU giữa các đề (bộ chính) — thành quy tắc bắt buộc thay vì phụ thuộc người soạn. Dạng nâng cao/HSG **tách thành gói riêng**, không trộn vào bộ chính.
 
 ---
 
@@ -44,12 +44,14 @@ Mỗi loại có ma trận/đặc tả riêng; các mục dưới áp dụng chu
 - Mỗi dạng gắn đúng **một mức**: **NB** (Nhận biết) · **TH** (Thông hiểu) · **VD** (Vận dụng) · **VDC** (Vận dụng cao).
 - Dạng chỉ sinh **tham số** (số liệu) ngẫu nhiên; **không** đổi tham số rồi coi là dạng mới.
 
-## 2. Độ khó tăng dần đề 01 → 10 (bắt buộc)
+## 2. Độ khó ĐỒNG ĐỀU giữa 10 đề của bộ chính (bắt buộc)
 
-- Gán mỗi dạng một điểm mức (NB=1, TH=2, VD=3, VDC=4). **Tổng mức mỗi đề KHÔNG GIẢM** theo số đề (ép đơn điệu 01→10).
-- Đề số nhỏ ưu tiên dạng mức thấp; đề số lớn ưu tiên mức cao.
-- **Mỗi đề có ít nhất 1 câu VDC thật** để phân loại học sinh giỏi (thường đặt ở bài rút gọn + câu hỏi phụ, hoặc bài hình nâng cao).
-- **Mỗi đề phủ đủ phổ NB→VDC (sát đề thật).** "Tăng dần" chỉ siết **ĐUÔI** (mật độ VD–VDC + độ sâu câu cuối) ở đề số lớn; **KHÔNG đề nào — kể cả đề 01 — rỗng câu khó hay toàn NB**. Phổ mức tham chiếu đề TN thật: ~41% NB · 32% TH · 27% VD.
+*Chốt 2026-12-26: BỎ ép "tổng mức tăng dần 01→10". Lý do: (a) đá với mục 6 "giữ ma trận mức cố định cho công bằng khi chấm"; (b) 10 đề dùng để HS luyện thi và dùng song song giữa các lớp → đề 01 quá dễ thì không sát thi, đề 10 dồn VDC thì bất công + khó phủ đều chương trình. Thay bằng ĐỒNG ĐỀU.*
+
+- Gán mỗi dạng một điểm mức (NB=1, TH=2, VD=3, VDC=4). **10 đề bộ chính có tổng mức TƯƠNG ĐƯƠNG nhau** (chênh lệch trong ngưỡng nhỏ) — không đề nào dễ hơn/khó hơn hẳn.
+- **Mỗi đề phủ đủ phổ NB→TH→VD→VDC (sát đề thật)**; **mỗi đề có ít nhất 1 câu VDC thật** để phân loại học sinh giỏi (thường ở câu VDC cuối hoặc bài hình nâng cao). Phổ mức tham chiếu đề TN thật: ~41% NB · 32% TH · 27% VD.
+- **Giữ cố định ma trận mức theo từng vị trí câu** qua cả 10 đề (công bằng khi chấm, dùng song song được); **chỉ XOAY DẠNG cụ thể** để chống na ná (ăn khớp mục 3 & ⑥).
+- "Tăng dần" **chỉ còn áp dụng TRONG MỘT bài tự luận nhiều ý** (ý a: TH · ý b: VD · ý cuối: VDC — ⑤), KHÔNG áp giữa các đề.
 
 ## 3. Chống "na ná" (bắt buộc)
 
@@ -58,16 +60,16 @@ Mỗi loại có ma trận/đặc tả riêng; các mục dưới áp dụng chu
 - **Chống trùng ĐÁP SỐ:** đáp số/kết quả ở cùng vị trí **không lặp lại đáng ngờ** qua 10 đề (dễ lộ/đoán), kể cả khi khác dạng.
 - Kiểm chứng bằng **bảng ma trận dạng** (10 đề × các vị trí) trước khi chốt.
 
-## 4. Bám chương trình & 2 đề cuối nâng cao (bắt buộc)
+## 4. Bám chương trình & TÁCH GÓI NÂNG CAO / HSG (bắt buộc)
 
-- **Đề 01–08:** bám sát chương trình/cấu trúc chính khóa; chỉ ra dạng **có trong chương trình** của học kỳ/kỳ thi; phủ đủ các chương theo ma trận.
-- **Hai đề cuối (đề 09 và 10):** dành cho **dạng nâng cao phù hợp**, có thể **ngoài chương trình chính khóa** (ví dụ ca nô xuôi–ngược dòng ở Toán 9 HK I, hoặc câu vận dụng cao mở rộng) — đặt như **câu phân loại học sinh giỏi**, **không rải** xuống các đề đầu.
+- **Cả 10 đề bộ chính:** bám sát chương trình/cấu trúc chính khóa; chỉ ra dạng **có trong chương trình** của học kỳ/kỳ thi; phủ đủ các chương theo ma trận. **Không đề nào trong bộ chính** chứa dạng ngoài chương trình chính khóa.
+- **Gói đề luyện HSG (mặc định 3–5 đề, linh hoạt theo nhu cầu)** → **KHÔNG trộn vào bộ chính**. Yêu cầu **khó đều TOÀN ĐỀ** (TN vận dụng, tự luận nhiều bước + VDC — không chỉ một câu khó). Nâng cao bằng **độ sâu: nhiều bước, nhiều điều kiện, suy luận, chứng minh** trong phạm vi chương trình, **và/hoặc dạng mở rộng ngoài chương trình chính khóa** khi hợp cấp/kỳ (ví dụ ca nô xuôi–ngược dòng ở Toán 9 HK I). Đánh nhãn riêng (vd "ĐỀ HSG 0X"), giao kèm nhưng **tách khỏi bộ chính**.
 
 ## 5. QC bắt buộc trước khi giao
 
 1. **QC giải-lại-mù:** đáp án sinh/kiểm độc lập bằng `sympy` — không nhập đáp án bằng tay.
-2. **Kiểm độ khó:** in tổng mức 10 đề, xác nhận không đề nào giảm.
-3. **Kiểm phân bố dạng:** không dạng nào áp đảo; đề 01 và đề 10 khác nhau rõ.
+2. **Kiểm độ khó đồng đều:** in tổng mức 10 đề, xác nhận các đề **tương đương** (chênh lệch trong ngưỡng nhỏ), không đề nào lệch hẳn dễ/khó.
+3. **Kiểm phân bố dạng:** không dạng nào áp đảo (≤~4/10 cùng vị trí); các đề khác nhau rõ về **dạng** (không về độ khó).
 4. **Kiểm cấu trúc:** đủ số câu/bài mỗi phần, công thức OMML còn đủ.
 5. **Quét phương án trùng (⚠️①):** gọi mỗi hàm TN ≥300 lần với seed ngẫu nhiên, báo lỗi nếu `len(set(4 phương án)) ≠ 4`. Phải SẠCH 0 lỗi mới giao.
 6. **Kiểm tự luận TH trở lên (⚠️⑤):** không ý tự luận nào mang mức NB; mỗi Bài có ý VD–VDC.
@@ -81,7 +83,7 @@ Mỗi loại có ma trận/đặc tả riêng; các mục dưới áp dụng chu
 
 ## 6. Công cụ
 
-- **`gen_khung.py`** (khung chung — đang xây): mỗi lớp chỉ **khai báo ngân hàng dạng + mức**; khung lo việc bốc dạng, ép độ khó tăng dần, xoay vòng chống na ná, và chạy QC. Mỗi lớp **không viết lại cơ chế** từ đầu → cách ra đề đồng nhất giữa các lớp và các môn.
+- **`gen_khung.py`** (khung chung — đang xây): mỗi lớp chỉ **khai báo ngân hàng dạng + mức**; khung lo việc bốc dạng, giữ **phổ mức đồng đều** giữa các đề, xoay vòng chống na ná, và chạy QC. Mỗi lớp **không viết lại cơ chế** từ đầu → cách ra đề đồng nhất giữa các lớp và các môn.
 - Trình bày và lời giải bản GV do `chuan_hoa_de.py` chuẩn hóa (xem `CHUAN_TRINHBAY_DE_TOAN_HH2627.md`).
 
 ## 7. Nguồn soạn đề — THEO ĐỢT + LƯU BÀI TÁI SỬ DỤNG
