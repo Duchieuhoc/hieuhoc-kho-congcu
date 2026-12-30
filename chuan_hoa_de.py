@@ -17,6 +17,7 @@ from docx.oxml import OxmlElement
 
 FOUR=[Cm(4.6),Cm(9.2),Cm(13.8)]; TWO=[Cm(9.2)]; RIGHT=Cm(18.4); MID=Cm(9.2)
 GREY=RGBColor(0x55,0x55,0x55)
+LOAI="cuối"; PHUT=90; NHAN_DE="ĐỀ"   # [VA 30/12/2026] doi qua --loai giữa|cuối, --phut 60|90
 
 # ---------- helpers ----------
 def _font(r,size=13,color=None):
@@ -121,9 +122,12 @@ def _mk_khung(doc):
     from docx.enum.table import WD_TABLE_ALIGNMENT
     t=doc.add_table(rows=1,cols=2); t.alignment=WD_TABLE_ALIGNMENT.CENTER; _tbl_borders(t)
     t.columns[0].width=Cm(8.0); t.columns[1].width=Cm(10.4)
-    c0=t.cell(0,0); c0.text=""; rr=c0.paragraphs[0].add_run("Họ và tên: "); rr.bold=True
-    rr2=c0.add_paragraph().add_run("Điểm:"); rr2.bold=True
-    c1=t.cell(0,1); c1.text=""; r=c1.paragraphs[0].add_run("Nhận xét của GV:"); r.bold=True
+    c0=t.cell(0,0); c0.text=""; rr=c0.paragraphs[0].add_run("Họ và tên: "); rr.bold=True; c0.paragraphs[0].add_run("."*46)
+    pl=c0.add_paragraph(); pl.add_run("Lớp: ").bold=True; pl.add_run("."*20+"  "); pl.add_run("Điểm: ").bold=True; pl.add_run("."*18)
+    c1=t.cell(0,1); c1.text=""; r=c1.paragraphs[0].add_run("Nhận xét của giáo viên:"); r.bold=True
+    # [VA 30/12/2026] neo ca hai o len TREN: kieu bang mac dinh cua pandoc canh hang dau xuong day, Word day "Nhan xet" xuong duoi
+    from docx.enum.table import WD_ALIGN_VERTICAL
+    c0.vertical_alignment=c1.vertical_alignment=WD_ALIGN_VERTICAL.TOP
     for cell in (c0,c1):
         for p in cell.paragraphs:
             for rn in p.runs:
@@ -150,8 +154,8 @@ def normalize_title(doc, mon="Toán", ki="I"):
         m=_re2.search(r'ĐỀ\s*S[ỐO]\s*0*(\d+)', txts) or _re2.search(r'ĐỀ\s*0*(\d+)', txts)
         n=int(m.group(1)) if m else 1
         # dựng khối chuẩn, chèn trước a
-        tp=_mk_title_p(doc, f"ĐỀ KIỂM TRA CUỐI HỌC KÌ {ki} - {mon.upper()} - ĐỀ {n:02d}", size=15)
-        timep=_mk_title_p(doc, "THỜI GIAN: 90 PHÚT (không kể thời gian phát đề)", red=True, size=13)
+        tp=_mk_title_p(doc, f"ĐỀ KIỂM TRA {LOAI.upper()} HỌC KÌ {ki} - {mon.upper()} - {NHAN_DE} {n:02d}", size=15)
+        timep=_mk_title_p(doc, f"THỜI GIAN: {PHUT} PHÚT (không kể thời gian phát đề)", red=True, size=13)
         khung=_mk_khung(doc)
         a._p.addprevious(tp._p); a._p.addprevious(timep._p); a._p.addprevious(khung._tbl)
         for p in block: p._p.getparent().remove(p._p)
@@ -210,10 +214,10 @@ def bang_dungsai(doc):
                 i=j; continue
         i+=1
 
+RONG_BANG_DS=(Cm(15.0),Cm(1.6),Cm(1.6))   # Menh de | Dung | Sai (tong 18,2 cm, le trang cho 18,4 cm)
 def _dung_bang(doc, menhde_ps):
     from docx.enum.table import WD_TABLE_ALIGNMENT
     t=doc.add_table(rows=1, cols=3); t.alignment=WD_TABLE_ALIGNMENT.CENTER; _tbl_borders(t)
-    t.columns[0].width=Cm(13.0); t.columns[1].width=Cm(2.2); t.columns[2].width=Cm(2.2)
     hd=t.rows[0].cells
     for c,txt in zip(hd,["Mệnh đề","Đúng","Sai"]):
         c.paragraphs[0].text=""; r=c.paragraphs[0].add_run(txt); r.bold=True
@@ -229,6 +233,17 @@ def _dung_bang(doc, menhde_ps):
         for pe in list(cell._tc.iterchildren()):
             if pe.tag==qn('w:p'): cell._tc.remove(pe)
         mp.getparent().remove(mp); cell._tc.append(mp)
+    # [VA 30/12/2026] cot Dung, Sai hep lai. Word doc be rong o TUNG O (tcW), LibreOffice doc o luoi cot (gridCol): phai ghi ca hai + khoa co dinh.
+    t.autofit=False
+    for col,w in zip(t.columns, RONG_BANG_DS):
+        col.width=w
+        for c in col.cells: c.width=w
+    tw=t._tbl.tblPr.find(qn('w:tblW'))
+    if tw is None: tw=OxmlElement('w:tblW'); t._tbl.tblPr.append(tw)
+    tw.set(qn('w:type'),'dxa'); tw.set(qn('w:w'),str(sum(w.twips for w in RONG_BANG_DS)))
+    # xep dung thu tu the theo chuan OOXML de Word chac chan nhan "fixed"
+    pr=t._tbl.tblPr; tt=['tblStyle','tblW','jc','tblInd','tblBorders','shd','tblLayout','tblCellMar','tblLook']
+    for e in sorted(list(pr), key=lambda e: tt.index(e.tag.split('}')[1]) if e.tag.split('}')[1] in tt else 99): pr.append(e)
 
 
 
@@ -250,6 +265,9 @@ def dam_bao_khung(doc):
 
 TEN_PHAN = {
  "TOÁN 6": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG / SAI","III":"TRẮC NGHIỆM TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
+ "TOÁN 10": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẮC NGHIỆM TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
+ "TOÁN 11": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẮC NGHIỆM TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
+ "TOÁN 12": {"I":"TRẮC NGHIỆM NHIỀU LỰA CHỌN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẮC NGHIỆM TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
  "TOÁN 9": {"I":"TRẮC NGHIỆM CHỌN ĐÁP ÁN","II":"TRẮC NGHIỆM ĐÚNG/SAI","III":"TRẢ LỜI NGẮN","IV":"TỰ LUẬN"},
  "TOÁN 7": {"I":"TRẮC NGHIỆM KHÁCH QUAN","II":"TỰ LUẬN"},
  "TOÁN 8": {"I":"TRẮC NGHIỆM KHÁCH QUAN","II":"TỰ LUẬN"},
@@ -268,8 +286,25 @@ def chuan_nhan_phan(doc, mon):
                 p.runs[0].text=full
                 for r in p.runs[1:]: r.text=""
 
+# [VA 30/12] dòng dẫn chuẩn in nghiêng dưới tên phần (khung CV7991: 12 TN · 2 Đ/S · 4 TLN · TL)
+DONG_DAN = {
+ "I":"Học sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi học sinh chỉ chọn một phương án.",
+ "II":"Học sinh trả lời câu 1 và câu 2. Trong mỗi ý a), b), c), d), học sinh chọn đúng hoặc sai.",
+ "III":"Học sinh trả lời từ câu 1 đến câu 4. Nếu đề yêu cầu làm tròn, chỉ làm tròn ở kết quả cuối cùng.",
+ "IV":"Học sinh trình bày lời giải cho mỗi câu.",
+}
+def them_dong_dan(doc):
+    from docx.text.paragraph import Paragraph
+    for p in list(doc.paragraphs):
+        m=_re2.match(r"^PHẦN\s+([IVX]+)\.", p.text.strip())
+        if not m or m.group(1) not in DONG_DAN: continue
+        nxt=p._p.getnext()   # idempotent: đã có dòng dẫn thì bỏ qua
+        if nxt is not None and nxt.tag==qn('w:p') and Paragraph(nxt,doc).text.strip().startswith("Học sinh"): continue
+        newp=OxmlElement('w:p'); p._p.addnext(newp)
+        r=Paragraph(newp,doc).add_run(DONG_DAN[m.group(1)]); r.italic=True; _font(r,13)
+
 def dung_khoi_dau(doc, mon, ki):
-    if any(p.text.strip().startswith("ĐỀ KIỂM TRA CUỐI HỌC KÌ") for p in doc.paragraphs): return
+    if any(p.text.strip().startswith(("ĐỀ KIỂM TRA CUỐI HỌC KÌ","ĐỀ KIỂM TRA GIỮA HỌC KÌ")) for p in doc.paragraphs): return
     n=1
     for p in doc.paragraphs:
         m=_re2.search(r"ĐỀ\s*S?[ỐO]?\s*0*(\d+)", p.text)
@@ -285,8 +320,8 @@ def dung_khoi_dau(doc, mon, ki):
     for ch in body.iterchildren():
         if ch.tag in (qn("w:p"), qn("w:tbl")): first=ch; break
     if first is None: return
-    tp=_mk_title_p(doc, f"ĐỀ KIỂM TRA CUỐI HỌC KÌ {ki} - {mon.upper()} - ĐỀ {n:02d}", size=15)
-    timep=_mk_title_p(doc, "THỜI GIAN: 90 PHÚT (không kể thời gian phát đề)", red=True, size=13)
+    tp=_mk_title_p(doc, f"ĐỀ KIỂM TRA {LOAI.upper()} HỌC KÌ {ki} - {mon.upper()} - {NHAN_DE} {n:02d}", size=15)
+    timep=_mk_title_p(doc, f"THỜI GIAN: {PHUT} PHÚT (không kể thời gian phát đề)", red=True, size=13)
     first.addprevious(tp._p); first.addprevious(timep._p)
 
 
@@ -355,11 +390,26 @@ def _ins_breaks(p):
             r._r.insert(list(r._r).index(wt) if wt is not None else len(list(r._r)), br)
 import re as _re_cot
 def _so_cot(p):
-    # LUAT②: UU TIEN 4 cot; do theo BE RONG HIEN THI that cua phuong an dai nhat
-    # (phan chu; math khong nam trong p.text nen math-only -> ngan -> 4 cot).
+    # LUAT②: UU TIEN 4 cot; do BE RONG HIEN THI phuong an DAI NHAT, KE CA cong thuc OMML (m:t),
+    # bo qua cau dan truoc marker A. (vá 30-12: truoc chi do p.text -> math dai bi tuong ngan -> tran).
     # A4 vung 18,4cm, Times 13: 4 cot~4,6cm(~20 kt) | 2 cot~9,2cm(~42 kt) | con lai 1 cot.
-    parts=[x.strip() for x in _re_cot.split(r'[ABCD]\.', p.text) if x.strip()]
-    maxlen=max((len(x) for x in parts), default=0)
+    segs=[]; cur=-1
+    for ch in p._p:
+        tag=ch.tag
+        if tag==qn('w:r'):
+            txt=''.join((t.text or '') for t in ch.findall(qn('w:t')))
+            rpr=ch.find(qn('w:rPr'))
+            ism=(rpr is not None and rpr.find(qn('w:b')) is not None and txt.strip() in ("A.","B.","C.","D."))
+            if ism: cur+=1; segs.append(0)
+            elif cur>=0: segs[cur]+=len(txt)
+        elif tag==qn('m:oMath'):
+            mt=''.join((t.text or '') for t in ch.findall('.//'+qn('m:t')))
+            if cur>=0: segs[cur]+=len(mt)
+    if len(segs)>=4:
+        maxlen=max(segs)
+    else:  # fallback: khong tach duoc 4 PA -> do p.text nhu cu
+        parts=[x.strip() for x in _re_cot.split(r'[ABCD]\.', p.text) if x.strip()]
+        maxlen=max((len(x) for x in parts), default=0)
     if maxlen<=20: return 4
     if maxlen<=42: return 2
     return 1
@@ -407,6 +457,20 @@ def dongbo_nhan_gv(doc):
             r0.text=r0.text.replace(h[:len(h)], pre+rest, 1) if r0.text.strip()==h else (pre+rest)
     return doc
 
+def giu_lien(doc):
+    """[VA 30/12/2026] Khong bo roi ten phan o cuoi trang."""
+    ps=doc.paragraphs
+    for i,p in enumerate(ps):
+        if re.match(r'PHẦN [IVX]+\.',p.text.strip()):
+            p.paragraph_format.keep_with_next=True
+            if i+1<len(ps) and ps[i+1].text.strip().startswith("Học sinh"): ps[i+1].paragraph_format.keep_with_next=True
+    # bang Dung/Sai: di lien mot khoi, hang tieu de khong roi le o cuoi trang
+    for t in doc.tables:
+        if t.rows[0].cells[0].text.strip()=="Mệnh đề":
+            for r in t.rows[:-1]:
+                for c in r.cells:
+                    for p in c.paragraphs: p.paragraph_format.keep_with_next=True
+
 def chuan_hoa(path_in, path_out, mon="Toán", ki="I", diem=None):
     d=Document(path_in)
     # 1) le + font mac dinh
@@ -421,7 +485,7 @@ def chuan_hoa(path_in, path_out, mon="Toán", ki="I", diem=None):
     _expand_markers(d); _strip_text(d)
     normalize_title(d, mon, ki); dung_khoi_dau(d, mon, ki); chuan_nhan_phan(d, mon); clean_phan_labels(d)
     xoa_ghichu_phanhinh(d); dam_bao_khung(d)
-    ghi_diem_phan(d, diem); bang_dungsai(d); bo_dam_ycon_tl(d); dongbo_tn_hinh(d); dongbo_nhan_gv(d)
+    ghi_diem_phan(d, diem); them_dong_dan(d); bang_dungsai(d); bo_dam_ycon_tl(d); dongbo_tn_hinh(d); dongbo_nhan_gv(d)
     # 3) can cot phuong an: rat dai -> 1 cot (moi PA 1 dong); dai vua -> 2 cot; ngan -> 4 cot
     for p in d.paragraphs:
         if _is_opt(p):
@@ -440,7 +504,7 @@ def chuan_hoa(path_in, path_out, mon="Toán", ki="I", diem=None):
     sec.header.is_linked_to_previous=False; _clear_hf(sec.header)
     hp=sec.header.paragraphs[0]; hp.paragraph_format.tab_stops.add_tab_stop(RIGHT,WD_TAB_ALIGNMENT.RIGHT)
     _font(hp.add_run("HỆ THỐNG PHÁT TRIỂN NGUỒN LỰC HIẾU HỌC"),10,GREY); hp.add_run("\t")
-    _font(hp.add_run(f"Đề kiểm tra cuối học kì {ki} - {mon}"),10,GREY); _pbdr(hp,'bottom')
+    _font(hp.add_run(f"Đề kiểm tra {LOAI} học kì {ki} - {mon}"),10,GREY); _pbdr(hp,'bottom')
     sec.footer.is_linked_to_previous=False; _clear_hf(sec.footer)
     fp=sec.footer.paragraphs[0]
     ts=fp.paragraph_format.tab_stops; ts.add_tab_stop(MID,WD_TAB_ALIGNMENT.CENTER); ts.add_tab_stop(RIGHT,WD_TAB_ALIGNMENT.RIGHT)
@@ -448,6 +512,7 @@ def chuan_hoa(path_in, path_out, mon="Toán", ki="I", diem=None):
     _font(fp.add_run("© Hiếu Học - TL nội bộ"),10,GREY); fp.add_run("\t")
     _font(fp.add_run("Tập trung - Tự Tin - Chiến thắng"),10,GREY); fp.add_run("\t")
     _font(fp.add_run("Trang "),10,GREY); _pagefield(fp)
+    giu_lien(d)
     d.save(path_out)
     return path_out
 
@@ -456,7 +521,9 @@ if __name__=="__main__":
     ap.add_argument("input"); ap.add_argument("output",nargs="?")
     ap.add_argument("--mon",default="Toán"); ap.add_argument("--ki",default="I")
     ap.add_argument("--diem",default="")
-    a=ap.parse_args()
+    ap.add_argument("--loai",default="cuối",choices=["giữa","cuối"]); ap.add_argument("--phut",type=int,default=90)
+    ap.add_argument("--nhan-de",default="ĐỀ")   # "ĐỀ HSG" cho goi hoc sinh gioi
+    a=ap.parse_args(); LOAI=a.loai; PHUT=a.phut; NHAN_DE=a.nhan_de
     out=a.output or a.input.replace(".docx","_chuan.docx")
     dmap={}
     for kv in a.diem.split(';'):
