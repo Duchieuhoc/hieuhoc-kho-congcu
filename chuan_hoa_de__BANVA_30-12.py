@@ -17,7 +17,7 @@ from docx.oxml import OxmlElement
 
 FOUR=[Cm(4.6),Cm(9.2),Cm(13.8)]; TWO=[Cm(9.2)]; RIGHT=Cm(18.4); MID=Cm(9.2)
 GREY=RGBColor(0x55,0x55,0x55)
-LOAI="cuối"; PHUT=90   # [VA 30/12/2026] doi qua --loai giữa|cuối, --phut 60|90
+LOAI="cuối"; PHUT=90; NHAN_DE="ĐỀ"   # [VA 30/12/2026] doi qua --loai giữa|cuối, --phut 60|90
 
 # ---------- helpers ----------
 def _font(r,size=13,color=None):
@@ -154,7 +154,7 @@ def normalize_title(doc, mon="Toán", ki="I"):
         m=_re2.search(r'ĐỀ\s*S[ỐO]\s*0*(\d+)', txts) or _re2.search(r'ĐỀ\s*0*(\d+)', txts)
         n=int(m.group(1)) if m else 1
         # dựng khối chuẩn, chèn trước a
-        tp=_mk_title_p(doc, f"ĐỀ KIỂM TRA {LOAI.upper()} HỌC KÌ {ki} - {mon.upper()} - ĐỀ {n:02d}", size=15)
+        tp=_mk_title_p(doc, f"ĐỀ KIỂM TRA {LOAI.upper()} HỌC KÌ {ki} - {mon.upper()} - {NHAN_DE} {n:02d}", size=15)
         timep=_mk_title_p(doc, f"THỜI GIAN: {PHUT} PHÚT (không kể thời gian phát đề)", red=True, size=13)
         khung=_mk_khung(doc)
         a._p.addprevious(tp._p); a._p.addprevious(timep._p); a._p.addprevious(khung._tbl)
@@ -214,10 +214,10 @@ def bang_dungsai(doc):
                 i=j; continue
         i+=1
 
+RONG_BANG_DS=(Cm(15.0),Cm(1.6),Cm(1.6))   # Menh de | Dung | Sai (tong 18,2 cm, le trang cho 18,4 cm)
 def _dung_bang(doc, menhde_ps):
     from docx.enum.table import WD_TABLE_ALIGNMENT
     t=doc.add_table(rows=1, cols=3); t.alignment=WD_TABLE_ALIGNMENT.CENTER; _tbl_borders(t)
-    t.columns[0].width=Cm(13.0); t.columns[1].width=Cm(2.2); t.columns[2].width=Cm(2.2)
     hd=t.rows[0].cells
     for c,txt in zip(hd,["Mệnh đề","Đúng","Sai"]):
         c.paragraphs[0].text=""; r=c.paragraphs[0].add_run(txt); r.bold=True
@@ -233,6 +233,17 @@ def _dung_bang(doc, menhde_ps):
         for pe in list(cell._tc.iterchildren()):
             if pe.tag==qn('w:p'): cell._tc.remove(pe)
         mp.getparent().remove(mp); cell._tc.append(mp)
+    # [VA 30/12/2026] cot Dung, Sai hep lai. Word doc be rong o TUNG O (tcW), LibreOffice doc o luoi cot (gridCol): phai ghi ca hai + khoa co dinh.
+    t.autofit=False
+    for col,w in zip(t.columns, RONG_BANG_DS):
+        col.width=w
+        for c in col.cells: c.width=w
+    tw=t._tbl.tblPr.find(qn('w:tblW'))
+    if tw is None: tw=OxmlElement('w:tblW'); t._tbl.tblPr.append(tw)
+    tw.set(qn('w:type'),'dxa'); tw.set(qn('w:w'),str(sum(w.twips for w in RONG_BANG_DS)))
+    # xep dung thu tu the theo chuan OOXML de Word chac chan nhan "fixed"
+    pr=t._tbl.tblPr; tt=['tblStyle','tblW','jc','tblInd','tblBorders','shd','tblLayout','tblCellMar','tblLook']
+    for e in sorted(list(pr), key=lambda e: tt.index(e.tag.split('}')[1]) if e.tag.split('}')[1] in tt else 99): pr.append(e)
 
 
 
@@ -289,7 +300,7 @@ def dung_khoi_dau(doc, mon, ki):
     for ch in body.iterchildren():
         if ch.tag in (qn("w:p"), qn("w:tbl")): first=ch; break
     if first is None: return
-    tp=_mk_title_p(doc, f"ĐỀ KIỂM TRA {LOAI.upper()} HỌC KÌ {ki} - {mon.upper()} - ĐỀ {n:02d}", size=15)
+    tp=_mk_title_p(doc, f"ĐỀ KIỂM TRA {LOAI.upper()} HỌC KÌ {ki} - {mon.upper()} - {NHAN_DE} {n:02d}", size=15)
     timep=_mk_title_p(doc, f"THỜI GIAN: {PHUT} PHÚT (không kể thời gian phát đề)", red=True, size=13)
     first.addprevious(tp._p); first.addprevious(timep._p)
 
@@ -418,6 +429,12 @@ def giu_lien(doc):
         if re.match(r'PHẦN [IVX]+\.',p.text.strip()):
             p.paragraph_format.keep_with_next=True
             if i+1<len(ps) and ps[i+1].text.strip().startswith("Học sinh"): ps[i+1].paragraph_format.keep_with_next=True
+    # bang Dung/Sai: di lien mot khoi, hang tieu de khong roi le o cuoi trang
+    for t in doc.tables:
+        if t.rows[0].cells[0].text.strip()=="Mệnh đề":
+            for r in t.rows[:-1]:
+                for c in r.cells:
+                    for p in c.paragraphs: p.paragraph_format.keep_with_next=True
 
 def chuan_hoa(path_in, path_out, mon="Toán", ki="I", diem=None):
     d=Document(path_in)
@@ -470,7 +487,8 @@ if __name__=="__main__":
     ap.add_argument("--mon",default="Toán"); ap.add_argument("--ki",default="I")
     ap.add_argument("--diem",default="")
     ap.add_argument("--loai",default="cuối",choices=["giữa","cuối"]); ap.add_argument("--phut",type=int,default=90)
-    a=ap.parse_args(); LOAI=a.loai; PHUT=a.phut
+    ap.add_argument("--nhan-de",default="ĐỀ")   # "ĐỀ HSG" cho goi hoc sinh gioi
+    a=ap.parse_args(); LOAI=a.loai; PHUT=a.phut; NHAN_DE=a.nhan_de
     out=a.output or a.input.replace(".docx","_chuan.docx")
     dmap={}
     for kv in a.diem.split(';'):
