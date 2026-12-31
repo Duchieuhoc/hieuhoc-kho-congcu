@@ -273,7 +273,8 @@ TEN_PHAN = {
  "TOÁN 8": {"I":"TRẮC NGHIỆM KHÁCH QUAN","II":"TỰ LUẬN"},
 }
 def chuan_nhan_phan(doc, mon):
-    names=TEN_PHAN.get(mon.upper())
+    _base=re.split(r'\s*[·|]\s*', mon)[0].strip()   # cắt hậu tố "· HSG" khi tra TEN_PHAN
+    names=TEN_PHAN.get(_base.upper()) or TEN_PHAN.get(mon.upper())
     if not names: return
     for p in doc.paragraphs:
         t=p.text.strip()
@@ -335,6 +336,34 @@ def bo_dam_ycon_tl(doc):
         elif t.startswith("PHẦN "): in4=False
         if in4 and _re2.match(r"^[a-dA-D]\)", t):
             for r in p.runs: r.bold=False
+
+_PAT_MID=_re2.compile(r'(?<=\S)\s+(?=[a-d]\)\s?)')   # khoảng trắng ngay trước ý con a)/b)/c)/d) GIỮA w:t
+_PAT_HEAD=_re2.compile(r'^\s*[a-d]\)\s?')             # w:t MỞ ĐẦU bằng ý con (ở run khác)
+def xuong_dong_ycon_tl(doc):
+    # PHẦN IV: ý con tự luận a)/b)/c)/d) -> chèn xuống dòng (w:br) ngay trước mỗi ý, dù marker nằm
+    # giữa / đầu / cuối một w:t (text tách qua nhiều run do công thức OMML). Không đụng run toán.
+    in4=False
+    for p in doc.paragraphs:
+        t=p.text.strip()
+        if t.startswith("PHẦN IV"): in4=True
+        elif t.startswith("PHẦN "): in4=False
+        if not in4: continue
+        wts=[wt for r in p.runs for wt in r._r.findall(qn('w:t'))]
+        for i,wt in enumerate(wts):
+            txt=wt.text or ""
+            segs=_PAT_MID.split(txt)
+            if len(segs)>=2:                       # marker GIỮA w:t -> tách + chèn br
+                par=wt.getparent(); idx=list(par).index(wt); par.remove(wt)
+                for j,seg in enumerate(segs):
+                    if j>0: par.insert(idx, OxmlElement('w:br')); idx+=1
+                    if seg:
+                        el=OxmlElement('w:t'); el.set(qn('xml:space'),'preserve'); el.text=seg
+                        par.insert(idx, el); idx+=1
+                continue
+            if i>0 and _PAT_HEAD.match(txt):        # marker MỞ ĐẦU w:t (sau w:t đầu câu) -> chèn br trước
+                prev=wt.getprevious()
+                if prev is None or prev.tag!=qn('w:br'):
+                    wt.addprevious(OxmlElement('w:br'))
 
 
 
@@ -485,7 +514,7 @@ def chuan_hoa(path_in, path_out, mon="Toán", ki="I", diem=None):
     _expand_markers(d); _strip_text(d)
     normalize_title(d, mon, ki); dung_khoi_dau(d, mon, ki); chuan_nhan_phan(d, mon); clean_phan_labels(d)
     xoa_ghichu_phanhinh(d); dam_bao_khung(d)
-    ghi_diem_phan(d, diem); them_dong_dan(d); bang_dungsai(d); bo_dam_ycon_tl(d); dongbo_tn_hinh(d); dongbo_nhan_gv(d)
+    ghi_diem_phan(d, diem); them_dong_dan(d); bang_dungsai(d); bo_dam_ycon_tl(d); xuong_dong_ycon_tl(d); dongbo_tn_hinh(d); dongbo_nhan_gv(d)
     # 3) can cot phuong an: rat dai -> 1 cot (moi PA 1 dong); dai vua -> 2 cot; ngan -> 4 cot
     for p in d.paragraphs:
         if _is_opt(p):
